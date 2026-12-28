@@ -24,6 +24,7 @@ MENU = """\nFreefall for Windows (preview)
   5. Open an installed Windows app
   6. Blender: inspect, edit a project copy, or create a demo car
   7. List visible Windows app instances (local only)
+  8. YouTube Shorts: create and verify local clips (no upload)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -255,6 +256,27 @@ def blender_menu() -> None:
         print(f"Blender operation stopped: {exc}")
 
 
+def youtube_menu() -> None:
+    from .youtube_workflow import produce, read_plan
+
+    print("Local production only. Use trusted, rights-reviewed source files. No downloads or publication.")
+    try:
+        manifest = Path(input("Local JSON manifest: ").strip().strip('"'))
+        plan = read_plan(manifest)
+        count = "automatic splitting" if plan["auto_split"] else f"{len(plan['clips'])} clip ranges"
+        print(f"Validated rights declaration and {count}.")
+        ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
+        ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
+        output = Path(input("New output directory: ").strip().strip('"'))
+        if input("Create local clips? Type CREATE to continue: ").strip() != "CREATE":
+            print("Cancelled. Nothing was created.")
+            return
+        report = produce(manifest, output, ffmpeg, ffprobe)
+        print(f"Verified {len(report['clips'])} local clips. Review the videos and review.json; nothing uploaded.")
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        print(f"Shorts workflow stopped: {exc}")
+
+
 def menu(client: Path) -> int:
     """Run until the user quits, preserving the native client's safety gates."""
     try:
@@ -276,8 +298,11 @@ def menu(client: Path) -> int:
             if choice == "7":
                 list_open_apps(client)
                 continue
+            if choice == "8":
+                youtube_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1, 2, 3, 4, 5, 6, 7 or Q.")
+                print("Choose 1–8 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":
