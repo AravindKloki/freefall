@@ -145,3 +145,48 @@ def test_native_animation_copy_and_render(tmp_path):
     with pytest.raises(RuntimeError):
         ba.render_clip(blender, animated, "missing", 1, 6, "draft", 4, ffmpeg, ffprobe, tmp_path / "bad")
     assert not (tmp_path / "bad").exists()
+
+
+def test_native_blender_hd_60_camera_clip(tmp_path):
+    blender, ffmpeg, ffprobe = (shutil.which(name) for name in ("blender", "ffmpeg", "ffprobe"))
+    if not all((blender, ffmpeg, ffprobe)):
+        pytest.skip("Native Blender and FFmpeg required")
+    blender, ffmpeg, ffprobe = map(Path, (blender, ffmpeg, ffprobe))
+    source = tmp_path / "native60.blend"
+    fixture = tmp_path / "make.py"
+    fixture.write_text(
+        "import bpy\nfrom mathutils import Vector\n"
+        "bpy.ops.wm.read_factory_settings(use_empty=True)\n"
+        "s=bpy.context.scene; s.frame_start=1; s.frame_end=3; s.render.fps=60\n"
+        "bpy.ops.mesh.primitive_cube_add(size=1.4); o=bpy.context.object; o.name='Cube'\n"
+        "o.location.x=-.6; o.keyframe_insert(data_path='location',frame=1)\n"
+        "o.location.x=.6; o.keyframe_insert(data_path='location',frame=3)\n"
+        "bpy.ops.object.camera_add(location=(4,-5,3)); c=bpy.context.object; c.name='Camera'; "
+        "c.rotation_euler=(Vector((0,0,0))-c.location).to_track_quat('-Z','Y').to_euler(); s.camera=c\n"
+        "bpy.ops.object.light_add(type='AREA',location=(2,-2,5)); bpy.context.object.data.energy=1000\n"
+        "s.world=bpy.data.worlds.new('World'); s.world.use_nodes=True\n"
+        "s.world.node_tree.nodes['Background'].inputs[0].default_value=(.2,.25,.3,1)\n"
+        f"bpy.ops.wm.save_as_mainfile(filepath={str(source)!r})\n",
+        encoding="utf-8",
+    )
+    subprocess.run(
+        [
+            str(blender),
+            "--background",
+            "--factory-startup",
+            "--disable-autoexec",
+            "--python-exit-code",
+            "1",
+            "--python",
+            str(fixture),
+        ],
+        check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.PIPE,
+        timeout=90,
+    )
+    original = yt.sha256(source)
+    result = ba.render_clip(blender, source, "Camera", 1, 3, "vertical-hd", 4, ffmpeg, ffprobe, tmp_path / "out")
+    assert (result["width"], result["height"]) == (1080, 1920)
+    assert result["fps_exact"] == "60" and result["frames"] == 3
+    assert result["unique_pixel_frames"] == 3 and yt.sha256(source) == original

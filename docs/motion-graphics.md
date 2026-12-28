@@ -33,7 +33,7 @@ facts, visual design, production, and review.
 }
 ```
 
-- Canvas: landscape 1280×720 or vertical 720×1280 at fixed 30 fps; 30–360 frames
+- Canvas: landscape 1280×720 or vertical 720×1280 at 30 fps; landscape-hd 1920×1080 or vertical-hd 1080×1920 at native 60 fps. 30–360 or 60–720 frames
   (one to twelve seconds). Compose longer films with the timeline.
 - Back-to-front layer order, pixel coordinates of layer centers, scale 0.05–2,
   clockwise rotation, opacity 0–1. Each keyframe list spans frame 0 to last frame.
@@ -49,8 +49,8 @@ facts, visual design, production, and review.
   Hashes are rechecked before reading; no URLs, linked paths or directories.
 - Output: motion.mp4 (silent), contact.png (six labelled frames for visual review) and
   review.json (actual decoded frame count, duration, output and contact hashes,
-  measured frame/composition and encode-review durations, temporary frame bytes).
-  Frames, assets, layer count, render time and disk use are bounded. No new dependencies.
+  measured frame/composition, encoding and review durations, temporary frame bytes and streamed RGB bytes).
+  Frames, assets, layer count, render time and disk use are bounded. No new dependencies. Full-HD scenes are independently composed per frame and streamed directly to the local encoder without a full PNG sequence; legacy 720p scenes retain tested staged PNG encoding and reuse unchanged layer surfaces.
 
 Use the generated clip as a rights-reviewed input to menu 11. A shot can now
 optionally select transition_style from `dissolve`, `wipe`, `slide`, `aperture`,
@@ -83,3 +83,16 @@ Next enhancements: keyframed masks, path motion, coordinated scene cameras, real
 native Blender 3D animation sequences, richer text/shape layout, waveform/voice
 alignment and independent visual review. No claim of professional parity solely
 from passing technical checks.
+
+## Render performance checkpoint
+
+A fixed 90-frame 720p scene was rerendered with identical manifest and asset
+hashes. Staged compressed PNG, streamed RGB and staged uncompressed PNG all
+produced the same MP4 SHA-256 and matching decoded frames. On this specific
+cloud fixture the compressed PNG baseline was faster than the other candidates;
+uncompressed staging also used much more temporary disk. It was rejected.
+Legacy 720p keeps the verified compressed staging path. The Full-HD path
+streams native RGB frames directly to the encoder and uses zero intermediate
+PNG frame bytes, avoiding a potentially multi-gigabyte staging sequence.
+This is a bounded storage/resource improvement, not a claimed universal
+wall-clock speedup. Record comparable timings on the intended hardware.

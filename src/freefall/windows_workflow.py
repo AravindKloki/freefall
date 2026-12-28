@@ -248,8 +248,10 @@ def blender_menu() -> None:
 
             camera = input("Exact camera name in the active scene: ")
             first = int(input("First source frame: "))
-            last = int(input("Last source frame (up to 90 total): "))
-            preset = input("Preset (draft/preview/landscape/vertical-preview/vertical): ").strip()
+            last = int(input("Last source frame (90 total, 180 HD): "))
+            preset = input(
+                "Preset (draft/preview/landscape/vertical-preview/vertical/landscape-hd/vertical-hd): "
+            ).strip()
             samples = int(input("Cycles CPU samples (4–64): "))
             ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
             ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
@@ -392,7 +394,7 @@ def editorial_timeline_menu() -> None:
     try:
         manifest = Path(input("Local timeline JSON: ").strip().strip('"'))
         plan = read_timeline(manifest)
-        print(f"Validated {len(plan['shots'])} shots, {plan['frames'] / 30:.2f} seconds.")
+        print(f"Validated {len(plan['shots'])} shots, {plan['frames'] / plan['fps']:.2f} seconds.")
         ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
         ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
         output = Path(input("New output directory: ").strip().strip('"'))
@@ -412,7 +414,7 @@ def motion_graphics_menu() -> None:
     try:
         manifest = Path(input("Local motion scene JSON: ").strip().strip('"'))
         plan = read_scene(manifest)
-        print(f"Validated {len(plan['layers'])} layers, {plan['frames'] / 30:.2f} seconds.")
+        print(f"Validated {len(plan['layers'])} layers, {plan['frames'] / plan['fps']:.2f} seconds.")
         ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
         ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
         output = Path(input("New output directory: ").strip().strip('"'))

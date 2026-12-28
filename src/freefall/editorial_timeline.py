@@ -6,10 +6,12 @@ import hashlib
 import json
 import re
 import shutil
+from fractions import Fraction
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from . import youtube_workflow as yt
+from .media_profiles import get_profile
 
 FPS = 30
 MAX_FRAMES = 60 * FPS
@@ -69,8 +71,9 @@ def read_timeline(manifest: Path) -> dict:
     plan = json.loads(raw, object_pairs_hook=yt._unique_pairs)
     if not isinstance(plan, dict) or set(plan) != {"version", "format", "shots", "narration"}:
         raise ValueError("Unexpected timeline fields")
-    if type(plan["version"]) is not int or plan["version"] != 1 or plan["format"] not in ("vertical", "landscape"):
+    if type(plan["version"]) is not int or plan["version"] != 1:
         raise ValueError("Unsupported timeline format")
+    width, height, fps = get_profile(plan["format"])
     if not isinstance(plan["shots"], list) or not 2 <= len(plan["shots"]) <= MAX_SHOTS:
         raise ValueError("Use two to twelve shot ranges")
     shots = []
@@ -86,9 +89,9 @@ def read_timeline(manifest: Path) -> dict:
             "purpose",
         }:
             raise ValueError("Unexpected shot fields")
-        frames = _frames(shot["frames"], "shot duration", 15, 450)
-        start = _frames(shot["start_frame"], "source in-point", 0, 108000)
-        transition = _frames(shot["transition_frames"], "transition", 0, 15)
+        frames = _frames(shot["frames"], "shot duration", fps // 2, 15 * fps)
+        start = _frames(shot["start_frame"], "source in-point", 0, 3600 * fps)
+        transition = _frames(shot["transition_frames"], "transition", 0, fps // 2)
         if transition > frames // 3 or (i == 0 and transition) or (i and transition > shots[-1]["frames"] // 3):
             raise ValueError("Transition must fit both neighboring shots")
         style = shot.get("transition_style", "dissolve" if transition else "cut")
@@ -109,7 +112,7 @@ def read_timeline(manifest: Path) -> dict:
             }
         )
         total += frames - transition
-    if not 30 <= total <= MAX_FRAMES:
+    if not fps <= total <= 60 * fps:
         raise ValueError("Timeline must last one to sixty seconds")
     narration = plan["narration"]
     if narration is not None:
@@ -126,6 +129,9 @@ def read_timeline(manifest: Path) -> dict:
         "shots": shots,
         "format": plan["format"],
         "frames": total,
+        "fps": fps,
+        "width": width,
+        "height": height,
         "narration": narration,
         "manifest_sha256": hashlib.sha256(raw).hexdigest(),
     }
@@ -150,6 +156,56 @@ def _public_asset(asset: dict) -> dict:
     return {k: v for k, v in asset.items() if k != "path"}
 
 
+def _verify_native_hd(ffprobe: Path, source: Path, info: dict, width: int, height: int) -> int:
+    """Require real full-resolution CFR 60 material; never enlarge/duplicate SD input.
+
+    Timestamp regularity is technical verification, not proof of the original
+    camera provenance or that every scene pixel changes.
+    """
+    video = info["video"]
+    if video["width"] < width or video["height"] < height:
+        raise ValueError("HD timeline requires source resolution at least the target; no upscaling")
+    if info["duration"] > 60.05:
+        raise ValueError("HD timeline accepts bounded source clips up to 60 seconds")
+    result = json.loads(
+        yt._run(
+            ffprobe,
+            [
+                "-v",
+                "error",
+                "-protocol_whitelist",
+                "file",
+                "-format_whitelist",
+                "mov,matroska,webm",
+                "-select_streams",
+                "v:0",
+                "-show_frames",
+                "-show_entries",
+                "stream=avg_frame_rate,time_base:frame=best_effort_timestamp",
+                "-of",
+                "json",
+                str(source),
+            ],
+            timeout=120,
+        )
+    )
+    stream = result["streams"][0]
+    if Fraction(stream["avg_frame_rate"]) != 60:
+        raise ValueError("HD timeline requires actual 60 fps source clips; no frame duplication")
+    base = Fraction(stream["time_base"])
+    rows = result.get("frames", [])
+    if not 1 <= len(rows) <= 3600 or not 0 < base <= Fraction(1, 60):
+        raise ValueError("Invalid native 60 fps source frame inventory")
+    pts = [int(row["best_effort_timestamp"]) for row in rows]
+    # Strictly increasing frame times, aligned to a 60 Hz clock within
+    # one source timestamp tick (for millisecond-based containers).
+    if any(b <= a for a, b in zip(pts, pts[1:])) or any(
+        abs((q - pts[0]) * base - Fraction(j, 60)) > base for j, q in enumerate(pts)
+    ):
+        raise ValueError("HD source has irregular timestamps; no variable-rate duplication")
+    return len(pts)
+
+
 def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
     plan = read_timeline(manifest)
     ffmpeg, ffprobe = yt._tool(ffmpeg, "ffmpeg"), yt._tool(ffprobe, "ffprobe")
@@ -161,10 +217,11 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
     try:
         with TemporaryDirectory(prefix=".timeline-", dir=output) as tmp:
             work = Path(tmp)
-            width, height = (720, 1280) if plan["format"] == "vertical" else (1280, 720)
+            width, height, fps = get_profile(plan["format"])
             inputs = []
             filters = []
             paths = {}
+            checked_hd = {}
             size_budget = yt.MAX_BYTES
             total_frames = 0
             current = ""
@@ -180,7 +237,12 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                 info = yt.probe(ffprobe, source)
                 if info["video"].get("sample_aspect_ratio") not in (None, "N/A", "1:1"):
                     raise ValueError("Convert anamorphic footage to square pixels first")
-                if (shot["start_frame"] + shot["frames"]) / FPS > info["duration"] + 0.001:
+                if fps == 60:
+                    if key not in checked_hd:
+                        checked_hd[key] = _verify_native_hd(ffprobe, source, info, width, height)
+                    if shot["start_frame"] + shot["frames"] > checked_hd[key]:
+                        raise ValueError("Shot exceeds actual native source frames")
+                if (shot["start_frame"] + shot["frames"]) / fps > info["duration"] + 0.001:
                     raise ValueError("Shot exceeds source duration")
                 inputs += [
                     "-protocol_whitelist",
@@ -197,17 +259,17 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                 else:
                     framing = f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height}"
                 filters.append(
-                    f"[{i}:v:0]setpts=PTS-STARTPTS,fps={FPS},trim=start_frame={shot['start_frame']}:end_frame={shot['start_frame'] + shot['frames']},"
-                    f"setpts=PTS-STARTPTS,{framing},setsar=1,format=yuv420p{GRADES[shot['grade']]},fps={FPS},settb=1/{FPS}[s{i}]"
+                    f"[{i}:v:0]setpts=PTS-STARTPTS,fps={fps},trim=start_frame={shot['start_frame']}:end_frame={shot['start_frame'] + shot['frames']},"
+                    f"setpts=PTS-STARTPTS,{framing},setsar=1,format=yuv420p{GRADES[shot['grade']]},fps={fps},settb=1/{fps}[s{i}]"
                 )
                 transition = shot["transition_frames"]
                 if i:
                     if transition:
                         filters.append(
-                            f"[{current}][s{i}]xfade=transition={TRANSITIONS[shot['transition_style']]}:duration={transition / FPS:.9f}:offset={(total_frames - transition) / FPS:.9f},fps={FPS},format=yuv420p,settb=1/{FPS}[t{i}]"
+                            f"[{current}][s{i}]xfade=transition={TRANSITIONS[shot['transition_style']]}:duration={transition / fps:.9f}:offset={(total_frames - transition) / fps:.9f},fps={fps},format=yuv420p,settb=1/{fps}[t{i}]"
                         )
                     else:
-                        filters.append(f"[{current}][s{i}]concat=n=2:v=1:a=0,fps={FPS},settb=1/{FPS}[t{i}]")
+                        filters.append(f"[{current}][s{i}]concat=n=2:v=1:a=0,fps={fps},settb=1/{fps}[t{i}]")
                     current = f"t{i}"
                 else:
                     current = "s0"
@@ -215,7 +277,7 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                     {**shot, "asset": _public_asset(asset), "timeline_start_frame": total_frames - transition}
                 )
                 total_frames += shot["frames"] - transition
-            duration = total_frames / FPS
+            duration = total_frames / fps
             narration = plan["narration"]
             audio_map = ["-an"]
             if narration:
@@ -282,7 +344,7 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                     "-pix_fmt",
                     "yuv420p",
                     "-r",
-                    str(FPS),
+                    str(fps),
                     "-threads",
                     "2",
                     "-t",
@@ -291,7 +353,7 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                     "+faststart",
                     str(target),
                 ],
-                timeout=max(90, int(duration * 12)),
+                timeout=max(90, int(duration * (18 if fps == 60 else 12))),
             )
             info = yt.probe(ffprobe, target)
             if (
@@ -313,14 +375,15 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                     "v:0",
                     "-count_frames",
                     "-show_entries",
-                    "stream=nb_read_frames",
+                    "stream=nb_read_frames,avg_frame_rate",
                     "-of",
-                    "csv=p=0",
+                    "json",
                     str(target),
                 ],
                 timeout=90,
             )
-            if int(frames.strip()) != total_frames:
+            encoded = json.loads(frames)["streams"][0]
+            if int(encoded["nb_read_frames"]) != total_frames or Fraction(encoded["avg_frame_rate"]) != fps:
                 raise ValueError("Rendered frame count differs from editorial timeline")
             yt._run(
                 ffmpeg,
@@ -347,6 +410,9 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                 "shots": records,
                 "frames": total_frames,
                 "duration": duration,
+                "fps": fps,
+                "width": width,
+                "height": height,
                 "format": plan["format"],
                 "sha256": yt.sha256(target),
                 "source_audio": "omitted",
@@ -354,9 +420,20 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                 "narration_loudness_target_lufs": -16 if narration else None,
                 "uploaded": False,
             }
-            if plan["format"] == "vertical":
+            if plan["format"] in ("vertical", "vertical-hd", "landscape-hd"):
                 sheet = work / "contact.png"
-                yt.make_contact_sheet(ffmpeg, target, duration, sheet)
+                if fps == 60:
+                    yt.make_contact_sheet(
+                        ffmpeg,
+                        target,
+                        duration,
+                        sheet,
+                        fps=fps,
+                        exact_frames=total_frames,
+                        vertical=plan["format"] == "vertical-hd",
+                    )
+                else:
+                    yt.make_contact_sheet(ffmpeg, target, duration, sheet)
                 report["contact_sheet_sha256"] = yt.sha256(sheet)
                 sheet.rename(output / "contact.png")
             target.rename(output / "film.mp4")

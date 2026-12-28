@@ -285,7 +285,15 @@ def _perm_checks_macos() -> list[tuple[str, str, str]]:
 def _perm_checks() -> list[tuple[str, str, str]]:
     if sys.platform == "win32":
         return _perm_checks_windows()
-    return _perm_checks_macos()
+    if sys.platform == "darwin":
+        return _perm_checks_macos()
+    return [
+        (
+            "Desktop CLI",
+            "UNSUPPORTED",
+            "Python desktop capture/input requires macOS or Windows; use a supported native client.",
+        )
+    ]
 
 
 def _ping_specs(cfg: Config) -> list[str]:
@@ -412,29 +420,38 @@ async def _local_servers(cfg: Config, transport=None) -> list[tuple[str, str]]:
     # Ollama may serve cloud models that do not appear in the local list.
     tag = selected_model.rsplit("/", 1)[-1].partition(":")[2].lower()
     local_ollama_model = selected_model if tag != "cloud" and not tag.endswith("-cloud") else ""
-    # Loopback servers skip HTTP(S)_PROXY: a proxy cannot reach this Mac's localhost.
-    async with (
-        httpx.AsyncClient(timeout=0.5, trust_env=False, transport=transport) as local_c,
-        httpx.AsyncClient(timeout=0.5, transport=transport) as remote_c,
-    ):
-        for vendor in ("ollama", "lmstudio", "vllm"):
-            try:
-                url = cfg.base_url(vendor)
-            except ValueError as exc:
-                out.append((vendor, f"misconfigured: {exc}"))
-                continue
-            loopback = _is_loopback(url)
-            c = local_c if loopback else remote_c
-            model = local_ollama_model if loopback and vendor == selected_vendor == "ollama" else ""
-            # A gateway that asks for a key (public #1283): the vendor's own key,
-            # to that vendor's configured address only.
-            key = cfg.api_key(vendor)
-            headers = {"authorization": f"Bearer {key}"} if key else None
-            try:
-                r = await c.get(f"{url}/models", headers=headers)
-                out.append((vendor, _local_server_status(r, url, ollama_model=model)))
-            except Exception:
-                out.append((vendor, f"not running ({url})"))
+    # Loopback servers skip HTTP(S)_PROXY: a proxy cannot reach localhost.
+    # Create a proxy-aware client only for a configured remote server, so
+    # an optional SOCKS dependency cannot crash unrelated local diagnostics.
+    async with httpx.AsyncClient(timeout=0.5, trust_env=False, transport=transport) as local_c:
+        remote_c = None
+        try:
+            for vendor in ("ollama", "lmstudio", "vllm"):
+                try:
+                    url = cfg.base_url(vendor)
+                except ValueError as exc:
+                    out.append((vendor, f"misconfigured: {exc}"))
+                    continue
+                loopback = _is_loopback(url)
+                if not loopback and remote_c is None:
+                    try:
+                        remote_c = httpx.AsyncClient(timeout=0.5, transport=transport)
+                    except ImportError:
+                        out.append((vendor, "proxy transport unavailable (check configured SOCKS support)"))
+                        continue
+                c = local_c if loopback else remote_c
+                model = local_ollama_model if loopback and vendor == selected_vendor == "ollama" else ""
+                # The vendor's own key, to that vendor's configured address only.
+                key = cfg.api_key(vendor)
+                headers = {"authorization": f"Bearer {key}"} if key else None
+                try:
+                    r = await c.get(f"{url}/models", headers=headers)
+                    out.append((vendor, _local_server_status(r, url, ollama_model=model)))
+                except Exception:
+                    out.append((vendor, f"not running ({url})"))
+        finally:
+            if remote_c is not None:
+                await remote_c.aclose()
     return out
 
 
@@ -631,6 +648,11 @@ def terminal_permission_fixes(
     fixes: list[str] = []
     mac = mac or app_status.mac_version()
     for name, status, _why in perms:
+        if name == "Desktop CLI" and status == "UNSUPPORTED":
+            fixes.append(
+                "The Python desktop CLI cannot control this platform. Use the supported native client or Windows/macOS for the actual desktop benchmark."
+            )
+            continue
         if name == "Screen capture" and status == "MISSING":
             fixes.append(
                 "Windows screen capture needs mss. Reinstall Freefall's dependencies in this Python environment."

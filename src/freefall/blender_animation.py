@@ -23,6 +23,8 @@ PRESETS = {
     "landscape": (1280, 720),
     "vertical-preview": (360, 640),
     "vertical": (720, 1280),
+    "landscape-hd": (1920, 1080),
+    "vertical-hd": (1080, 1920),
 }
 
 
@@ -120,8 +122,13 @@ def render_clip(
 ) -> dict:
     if not isinstance(camera, str) or not camera.strip() or len(camera) > 1024 or "\0" in camera:
         raise ValueError("Choose an exact camera name")
-    if type(first) is not int or type(last) is not int or not 1 <= first <= last <= 100000 or last - first >= 90:
-        raise ValueError("Choose 1–90 consecutive source frames")
+    if (
+        type(first) is not int
+        or type(last) is not int
+        or not 1 <= first <= last <= 100000
+        or last - first >= (180 if preset in ("landscape-hd", "vertical-hd") else 90)
+    ):
+        raise ValueError("Choose 1–90 consecutive source frames (1–180 for HD)")
     if preset not in PRESETS or type(samples) is not int or not 4 <= samples <= 64:
         raise ValueError("Invalid render preset or sample count")
     source = bw._existing_blend(source)

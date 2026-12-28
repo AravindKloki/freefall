@@ -424,10 +424,31 @@ def sha256(path: Path) -> str:
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
-def make_contact_sheet(exe: Path, video: Path, duration: float, output: Path) -> None:
+def make_contact_sheet(
+    exe: Path,
+    video: Path,
+    duration: float,
+    output: Path,
+    *,
+    fps: int = 30,
+    exact_frames: int | None = None,
+    vertical: bool = True,
+) -> None:
     """Sample six output frames into a small visual-review contact sheet."""
-    # Rendered output is fixed 30fps. Sample approximately equal frame intervals.
-    step = max(1, int(duration * 30) // 6)
+    # Older callers use the 30fps Shorts interval. Native HD timelines supply
+    # the verified frame count and rate: six evenly spaced positions including
+    # the ending, not just the first half of a 60fps sequence.
+    if fps not in (30, 60) or type(vertical) is not bool:
+        raise ValueError("Unsupported contact sheet profile")
+    if exact_frames is not None:
+        if type(exact_frames) is not int or not 6 <= exact_frames <= 3600:
+            raise ValueError("Invalid exact contact frame count")
+        chosen = [round((exact_frames - 1) * i / 5) for i in range(6)]
+        select = "+".join(f"eq(n,{n})" for n in chosen)
+    else:
+        step = max(1, int(duration * fps) // 6)
+        select = f"not(mod(n,{step}))"
+    tw, th = (180, 320) if vertical else (320, 180)
     _run(
         exe,
         [
@@ -451,7 +472,7 @@ def make_contact_sheet(exe: Path, video: Path, duration: float, output: Path) ->
             "-filter_threads",
             "2",
             "-vf",
-            f"select='not(mod(n,{step}))',scale=180:320,tile=3x2",
+            f"select='{select}',scale={tw}:{th},tile=3x2",
             "-frames:v",
             "1",
             "-threads",
@@ -466,7 +487,7 @@ def make_contact_sheet(exe: Path, video: Path, duration: float, output: Path) ->
         len(header) != 24
         or header[:8] != b"\x89PNG\r\n\x1a\n"
         or header[12:16] != b"IHDR"
-        or struct.unpack(">II", header[16:24]) != (540, 640)
+        or struct.unpack(">II", header[16:24]) != (tw * 3, th * 2)
         or not 24 < output.stat().st_size <= 2 * 1024**2
     ):
         raise ValueError("Contact sheet did not pass format verification")

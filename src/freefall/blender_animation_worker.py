@@ -83,14 +83,25 @@ def render_frames(camera_name, first, last, width, height, samples, destination)
     camera = scene.objects.get(camera_name)
     if camera is None or camera.type != "CAMERA":
         raise ValueError("Choose an exact camera in the active scene")
-    if not scene.frame_start <= first <= last <= scene.frame_end or not 1 <= last - first + 1 <= 90:
-        raise ValueError("Requested interval must fit the active scene and 90-frame limit")
-    if (width, height) not in {(320, 180), (640, 360), (1280, 720), (360, 640), (720, 1280)} or not 4 <= samples <= 64:
+    hd = (width, height) in {(1920, 1080), (1080, 1920)}
+    if not scene.frame_start <= first <= last <= scene.frame_end or not 1 <= last - first + 1 <= (180 if hd else 90):
+        raise ValueError("Requested interval must fit the active scene and frame limit")
+    if (width, height) not in {
+        (320, 180),
+        (640, 360),
+        (1280, 720),
+        (360, 640),
+        (720, 1280),
+        (1920, 1080),
+        (1080, 1920),
+    } or not 4 <= samples <= 64:
         raise ValueError("Invalid render preset")
     folder = Path(destination)
     if not folder.is_dir() or folder.is_symlink() or any(folder.iterdir()):
         raise ValueError("Expected an empty host-created staging directory")
     fps = scene.render.fps / scene.render.fps_base
+    if hd and fps != 60:
+        raise ValueError("Full-HD motion requires a native 60 fps Blender scene")
     if not math.isfinite(fps) or not 12 <= fps <= 60:
         raise ValueError("Source frame rate must be 12–60 fps")
     # Only authored transforms/rigs and non-simulation geometry are accepted

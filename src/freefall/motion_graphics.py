@@ -20,9 +20,11 @@ from PIL import Image, ImageDraw, ImageFont
 
 from . import editorial_timeline as ed
 from . import youtube_workflow as yt
+from .media_profiles import PROFILES, get_profile
+from .raw_video import encode_frames
 
 FPS = 30
-FORMATS = {"vertical": (720, 1280), "landscape": (1280, 720)}
+FORMATS = {name: profile[:2] for name, profile in PROFILES.items()}
 MAX_FRAMES = 360
 MAX_LAYERS = 12
 MAX_ASSET = 12 * 1024 * 1024
@@ -68,7 +70,7 @@ def _load_asset(raw, root, suffixes):
     return a
 
 
-def _keyframes(raw, frames):
+def _keyframes(raw, frames, extent=1280):
     if not isinstance(raw, list) or not 2 <= len(raw) <= 24:
         raise ValueError("Each layer needs 2–24 keyframes")
     keys = []
@@ -82,8 +84,8 @@ def _keyframes(raw, frames):
         keys.append(
             dict(
                 frame=frame,
-                x=_num(key["x"], -1280, 2560, "x"),
-                y=_num(key["y"], -1280, 2560, "y"),
+                x=_num(key["x"], -extent, extent * 2, "x"),
+                y=_num(key["y"], -extent, extent * 2, "y"),
                 scale=_num(key["scale"], 0.05, 2, "scale"),
                 rotation=_num(key["rotation"], -360, 360, "rotation"),
                 opacity=_num(key["opacity"], 0, 1, "opacity"),
@@ -110,7 +112,9 @@ def read_scene(manifest: Path) -> dict:
         or plan["format"] not in FORMATS
     ):
         raise ValueError("Unsupported motion scene format")
-    frames = _int(plan["frames"], 30, MAX_FRAMES, "frame count")
+    width, height, fps = get_profile(plan["format"])
+    extent = max(width, height)
+    frames = _int(plan["frames"], fps, fps * 12, "frame count")
     if not isinstance(plan["layers"], list) or not 1 <= len(plan["layers"]) <= MAX_LAYERS:
         raise ValueError("Provide 1–12 ordered motion layers")
     layers = []
@@ -131,10 +135,10 @@ def read_scene(manifest: Path) -> dict:
         if extra is None:
             raise ValueError("Unsupported motion layer")
         _fields(layer, "kind keyframes " + extra, "layer")
-        item = {**layer, "keyframes": _keyframes(layer["keyframes"], frames)}
+        item = {**layer, "keyframes": _keyframes(layer["keyframes"], frames, extent)}
         if kind in {"rect", "ellipse", "image"}:
-            item["width"] = _int(layer["width"], 1, 1280, "layer width")
-            item["height"] = _int(layer["height"], 1, 1280, "layer height")
+            item["width"] = _int(layer["width"], 1, extent, "layer width")
+            item["height"] = _int(layer["height"], 1, extent, "layer height")
         if kind != "image":
             item["color"] = _color(layer["color"])
         if kind == "rect":
@@ -143,7 +147,8 @@ def read_scene(manifest: Path) -> dict:
             item["asset"] = _load_asset(layer["asset"], manifest.parent, {".png", ".jpg", ".jpeg"})
             budget += item["asset"]["path"].stat().st_size
         elif kind in {"counter", "text"}:
-            item["size"] = _int(layer["size"], 14, 180, "font size")
+            item["size"] = _int(layer["size"], 14, 270 if fps == 60 else 180, "font size")
+            item["text_limit"] = (1920, 1080) if fps == 60 else (1280, 720)
             if layer["font"] is not None:
                 item["font"] = _load_asset(layer["font"], manifest.parent, {".ttf", ".otf"})
                 budget += item["font"]["path"].stat().st_size
@@ -162,6 +167,7 @@ def read_scene(manifest: Path) -> dict:
     return dict(
         format=plan["format"],
         frames=frames,
+        fps=fps,
         background=_color(plan["background"]),
         layers=layers,
         manifest_sha256=hashlib.sha256(raw).hexdigest(),
@@ -196,11 +202,11 @@ def state_at(keys, frame):
     raise ValueError("Frame outside scene")
 
 
-def _text_surface(text, font, color):
+def _text_surface(text, font, color, limit=(1280, 720)):
     # Check bounds before creating the surface (malformed or huge font metrics).
     box = font.getbbox(text)
     w, h = box[2] - box[0], box[3] - box[1]
-    if not 0 < w <= 1280 or not 0 < h <= 720:
+    if not 0 < w <= limit[0] or not 0 < h <= limit[1]:
         raise ValueError("Text exceeds motion-layer bounds; shorten or resize it")
     surface = Image.new("RGBA", (w + 8, h + 8))
     ImageDraw.Draw(surface).text((4 - box[0], 4 - box[1]), text, font=font, fill=(*color, 255))
@@ -218,9 +224,9 @@ def _prepare(layer):
         if kind == "counter":
             # Verify both endpoint strings before rendering the first frame.
             for n in (layer["start"], layer["end"]):
-                _text_surface(f"{layer['prefix']}{n:,}{layer['suffix']}", font, layer["color"])
+                _text_surface(f"{layer['prefix']}{n:,}{layer['suffix']}", font, layer["color"], layer["text_limit"])
             return font
-        return _text_surface(layer["text"], font, layer["color"])
+        return _text_surface(layer["text"], font, layer["color"], layer["text_limit"])
     if kind == "image":
         with Image.open(io.BytesIO(_checked_bytes(layer["asset"]))) as im:
             if im.format not in {"PNG", "JPEG"} or im.width * im.height > 16_000_000 or getattr(im, "n_frames", 1) != 1:
@@ -238,25 +244,43 @@ def _prepare(layer):
     return surface
 
 
-def compose(plan, prepared, frame):
+def compose(plan, prepared, frame, cache=None):
     """Draw back-to-front layers; x/y are the layer center in canvas pixels."""
     canvas = Image.new("RGBA", FORMATS[plan["format"]], (*plan["background"], 255))
-    for layer, surface in zip(plan["layers"], prepared):
+    for index, (layer, surface) in enumerate(zip(plan["layers"], prepared)):
         state = state_at(layer["keyframes"], frame)
         if state["opacity"] <= 0:
             continue
+        value = None
         if layer["kind"] == "counter":
             t = _eased(frame / (plan["frames"] - 1), "smooth")
-            n = round(layer["start"] + (layer["end"] - layer["start"]) * t)
-            surface = _text_surface(f"{layer['prefix']}{n:,}{layer['suffix']}", surface, layer["color"])
-        w, h = max(1, round(surface.width * state["scale"])), max(1, round(surface.height * state["scale"]))
-        if (w, h) != surface.size:
-            surface = surface.resize((w, h), Image.Resampling.LANCZOS)
-        if state["rotation"] % 360:
-            surface = surface.rotate(-state["rotation"], resample=Image.Resampling.BICUBIC, expand=True)
-        if state["opacity"] < 1:
-            surface = surface.copy()
-            surface.putalpha(surface.getchannel("A").point([round(n * state["opacity"]) for n in range(256)]))
+            value = round(layer["start"] + (layer["end"] - layer["start"]) * t)
+        key = (value, state["scale"], state["rotation"], state["opacity"])
+        saved = cache.get(index) if cache is not None else None
+        if saved is not None and saved[0] == key:
+            surface = saved[1]
+        else:
+            if value is not None:
+                surface = _text_surface(
+                    f"{layer['prefix']}{value:,}{layer['suffix']}", surface, layer["color"], layer["text_limit"]
+                )
+            w, h = max(1, round(surface.width * state["scale"])), max(1, round(surface.height * state["scale"]))
+            # Bound the worst-case rotated RGBA surface before allocation.
+            if w * h > 16_000_000 or (state["rotation"] % 360 and (w + h) ** 2 > 32_000_000):
+                raise ValueError("Transformed layer exceeds pixel budget")
+            if (w, h) != surface.size:
+                surface = surface.resize((w, h), Image.Resampling.LANCZOS)
+            if state["rotation"] % 360:
+                surface = surface.rotate(-state["rotation"], resample=Image.Resampling.BICUBIC, expand=True)
+            if state["opacity"] < 1:
+                surface = surface.copy()
+                surface.putalpha(surface.getchannel("A").point([round(n * state["opacity"]) for n in range(256)]))
+            # One recent surface per layer; don't accumulate cached animation frames.
+            if cache is not None:
+                if surface.width * surface.height <= 2_000_000:
+                    cache[index] = (key, surface)
+                else:
+                    cache.pop(index, None)
         x = round(state["x"] - surface.width / 2)
         y = round(state["y"] - surface.height / 2)
         canvas.alpha_composite(surface, dest=(x, y))
@@ -276,65 +300,91 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
         prepared = [_prepare(layer) for layer in plan["layers"]]
         with TemporaryDirectory(prefix=".motion-", dir=output) as tmp:
             work = Path(tmp)
-            budget = 0
-            for f in range(plan["frames"]):
-                if time.monotonic() - started > 240:
-                    raise ValueError("Motion frame rendering timed out")
-                frame = compose(plan, prepared, f)
-                path = work / f"frame-{f:05d}.png"
-                frame.save(path, compress_level=1)
-                budget += path.stat().st_size
-                if budget > MAX_FRAME_BYTES:
-                    raise ValueError("Motion frame disk budget exceeded")
-            frame_seconds = time.monotonic() - started
-            # A still review with exact frame labels; works for either aspect ratio.
-            width, height = FORMATS[plan["format"]]
+            # Compose at the requested resolution and cadence, streaming
+            # one full RGB frame at a time. No intermediate PNG sequence.
+            width, height, fps = get_profile(plan["format"])
             tw, th = width // 4, height // 4
             contact = Image.new("RGB", (tw * 3, (th + 24) * 2), (18, 24, 30))
             draw = ImageDraw.Draw(contact)
-            for i in range(6):
-                f = round((plan["frames"] - 1) * i / 5)
-                with Image.open(work / f"frame-{f:05d}.png") as image:
-                    image.thumbnail((tw, th), Image.Resampling.LANCZOS)
-                    x, y = (i % 3) * tw, (i // 3) * (th + 24)
-                    contact.paste(image, (x, y))
-                    draw.text((x + 6, y + th + 4), f"Frame {f} | {f / FPS:.2f}s", fill="white")
+            selected = [round((plan["frames"] - 1) * i / 5) for i in range(6)]
+            cache = {}
+
+            def frames():
+                for f in range(plan["frames"]):
+                    frame = compose(plan, prepared, f, cache)
+                    if f in selected:
+                        image = frame.copy()
+                        image.thumbnail((tw, th), Image.Resampling.LANCZOS)
+                        for i, chosen in enumerate(selected):
+                            if chosen == f:
+                                x, y = (i % 3) * tw, (i // 3) * (th + 24)
+                                contact.paste(image, (x, y))
+                                draw.text((x + 6, y + th + 4), f"Frame {f} | {f / fps:.2f}s", fill="white")
+                    yield frame
+
+            target = work / "motion.mp4"
+            budget = 0
+            duration = plan["frames"] / fps
+            if fps == 60:
+                # Full-HD motion can generate gigabytes of intermediate
+                # PNGs. The bounded direct pipe avoids those disk writes.
+                timing = encode_frames(
+                    ffmpeg, target, width, height, fps, plan["frames"], (f.tobytes() for f in frames()), timeout=720
+                )
+                frame_seconds = timing["feed_seconds"]
+                streamed = timing["streamed_bytes"]
+                encoder = "streamed-rgb"
+            else:
+                # The baseline on the CI/cloud CPU is faster via staged
+                # 720p PNGs than an uncompressed pipe. Keep the proven
+                # legacy path, now with reuse of unchanged layer surfaces.
+                # Keep fast PNG compression: uncompressed staging used
+                # considerably more disk and was slower on the measured fixture.
+                for f, image in enumerate(frames()):
+                    if time.monotonic() - started > 240:
+                        raise ValueError("Motion frame rendering timed out")
+                    path = work / f"frame-{f:05d}.png"
+                    image.save(path, compress_level=1)
+                    budget += path.stat().st_size
+                    if budget > MAX_FRAME_BYTES:
+                        raise ValueError("Motion frame disk budget exceeded")
+                frame_seconds = time.monotonic() - started
+                yt._run(
+                    ffmpeg,
+                    [
+                        "-nostdin",
+                        "-v",
+                        "error",
+                        "-n",
+                        "-protocol_whitelist",
+                        "file",
+                        "-framerate",
+                        str(fps),
+                        "-i",
+                        str(work / "frame-%05d.png"),
+                        "-an",
+                        "-c:v",
+                        "libx264",
+                        "-preset",
+                        "fast",
+                        "-crf",
+                        "18",
+                        "-pix_fmt",
+                        "yuv420p",
+                        "-threads",
+                        "2",
+                        "-frames:v",
+                        str(plan["frames"]),
+                        "-movflags",
+                        "+faststart",
+                        str(target),
+                    ],
+                    timeout=120,
+                )
+                streamed = 0
+                encoder = "staged-png"
             contact_path = work / "contact.png"
             contact.save(contact_path)
-            target = work / "motion.mp4"
-            duration = plan["frames"] / FPS
-            yt._run(
-                ffmpeg,
-                [
-                    "-nostdin",
-                    "-v",
-                    "error",
-                    "-n",
-                    "-protocol_whitelist",
-                    "file",
-                    "-framerate",
-                    str(FPS),
-                    "-i",
-                    str(work / "frame-%05d.png"),
-                    "-an",
-                    "-c:v",
-                    "libx264",
-                    "-preset",
-                    "fast",
-                    "-crf",
-                    "18",
-                    "-pix_fmt",
-                    "yuv420p",
-                    "-threads",
-                    "2",
-                    "-frames:v",
-                    str(plan["frames"]),
-                    "-movflags",
-                    "+faststart",
-                    str(target),
-                ],
-                timeout=120,
-            )
             info = yt.probe(ffprobe, target)
             frames = yt._run(
                 ffprobe,
@@ -349,15 +399,17 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                     "v:0",
                     "-count_frames",
                     "-show_entries",
-                    "stream=nb_read_frames",
+                    "stream=nb_read_frames,avg_frame_rate",
                     "-of",
-                    "csv=p=0",
+                    "json",
                     str(target),
                 ],
                 timeout=60,
             )
+            encoded = json.loads(frames)["streams"][0]
             if (
-                int(frames.strip()) != plan["frames"]
+                int(encoded["nb_read_frames"]) != plan["frames"]
+                or encoded["avg_frame_rate"] != f"{fps}/1"
                 or info["audio"]
                 or (info["video"]["width"], info["video"]["height"]) != FORMATS[plan["format"]]
                 or abs(info["duration"] - duration) > 0.05
@@ -387,6 +439,9 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                 format=plan["format"],
                 frames=plan["frames"],
                 duration=duration,
+                fps=fps,
+                width=width,
+                height=height,
                 layers=len(plan["layers"]),
                 sha256=yt.sha256(target),
                 manifest_sha256=plan["manifest_sha256"],
@@ -394,6 +449,8 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                 frame_render_seconds=round(frame_seconds, 3),
                 encode_review_seconds=round(time.monotonic() - started - frame_seconds, 3),
                 temporary_frame_bytes=budget,
+                streamed_frame_bytes=streamed,
+                encoder=encoder,
                 contact_sheet_sha256=yt.sha256(contact_path),
                 uploaded=False,
             )

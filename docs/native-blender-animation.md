@@ -30,9 +30,9 @@ author scene-specific production choreography automatically.
 
 In menu **6 → 13**, select a trusted .blend, exact camera, 1–90 consecutive
 source frames within the active scene, draft (320×180), preview (640×360),
-landscape (1280×720), vertical-preview (360×640), or vertical (720×1280), 4–64
+landscape (1280×720), vertical-preview (360×640), or vertical (720×1280), landscape-hd (1920×1080) or vertical-hd (1080×1920), 4–64
 Cycles CPU samples, installed FFmpeg/FFprobe and a new output directory. Confirm
-CREATE. Native evaluated camera animation and object/armature animation in
+CREATE. Full-HD requires an existing authored 60 fps Blender scene and up to 180 consecutive frames; no lower-rate duplication or upscaled render. Native evaluated camera animation and object/armature animation in
 trusted projects can be rendered at the source frame rate (12–60 fps) without
 saving the source. It does not fabricate a 30fps animation from sparse
 keyframes or change playback speed. The edit timeline can resample the verified
