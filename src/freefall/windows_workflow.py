@@ -188,13 +188,13 @@ def blender_menu() -> None:
     print("Use only a trusted Blender project. Automatic Python execution is disabled.")
     choice = (
         input(
-            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   9. Ardent GT   10. Prepare Ardent GT   11. Audit mesh quality   12. Keyframe object/camera in a new copy   13. Render a native camera clip   Q. Back [1]: "
+            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   9. Ardent GT   10. Prepare Ardent GT   11. Audit mesh quality   12. Keyframe object/camera in a new copy   13. Render a native camera clip   14. Material, lights and camera in a verified copy   Q. Back [1]: "
         )
         .strip()
         .lower()
         or "1"
     )
-    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"}:
+    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"}:
         return
     try:
         if choice == "8":
@@ -234,7 +234,20 @@ def blender_menu() -> None:
             print(json.dumps(operation(exe, output), indent=2))
             return
         source = Path(input("Full path of the original .blend: ").strip().strip('"'))
-        if choice == "12":
+        if choice == "14":
+            from .blender_lookdev import create_copy, read_plan
+
+            recipe = Path(input("Local look-development JSON: ").strip().strip('"'))
+            plan, digest = read_plan(recipe)
+            original = blender_workflow._digest(blender_workflow._existing_blend(source))
+            print(f"Recipe: {len(plan['materials'])} whole-mesh material replacements, {len(plan['lights'])} new area lights.")
+            print(f"New camera: {plan['camera'] is not None}; new world: {plan['world'] is not None}. Existing original stays unchanged.")
+            output = Path(input("New look-development .blend path: ").strip().strip('"'))
+            if input("Apply the reviewed recipe to a separate copy? Type CREATE: ").strip() != "CREATE":
+                print("Cancelled. Nothing was edited.")
+                return
+            result = create_copy(exe, source, recipe, output, expected_plan_sha256=digest, expected_source_sha256=original)
+        elif choice == "12":
             from .blender_animation import create_copy, read_plan
 
             plan_path = Path(input("Local transform keyframes JSON: ").strip().strip('"'))

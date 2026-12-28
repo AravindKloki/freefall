@@ -84,6 +84,16 @@ def main() -> None:
             result = render_frames(args[2], *(int(x) for x in args[3:8]), args[8])
         else:
             raise ValueError("Invalid fixed animation operation")
+    elif operation in {"lookdev-copy", "lookdev-inspect"}:
+        sys.path.insert(0, str(Path(__file__).parent))
+        from blender_lookdev_worker import apply, snapshot
+
+        if operation == "lookdev-copy" and len(args) == 4:
+            result = apply(json.loads(args[2]), args[3])
+        elif operation == "lookdev-inspect" and len(args) == 3:
+            result = snapshot(json.loads(args[2]), final=True)
+        else:
+            raise ValueError("Invalid fixed look-development operation")
     elif operation == "inspect" and len(args) == 2:
         objects = list(scene.objects)
         result = {
