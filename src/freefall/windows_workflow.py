@@ -9,15 +9,17 @@ command, preserving quotes and Unicode.
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 MENU = """\nFreefall for Windows (preview)
   1. Preview a task (default; no input)
   2. Guide me (no input)
   3. Act inside one open app (Background)
   4. Connection and model diagnostics
+  5. Open an installed Windows app
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -49,6 +51,106 @@ def _run(args: list[str]) -> int:
         return 1
 
 
+# A launched desktop app does not need the agent's owner token or provider
+# credentials. Preserve only normal Windows desktop/path variables; an app
+# requiring specialized license variables can be opened normally by the user.
+APP_ENV_NAMES = frozenset(
+    {
+        "ALLUSERSPROFILE",
+        "APPDATA",
+        "COMMONPROGRAMFILES",
+        "COMMONPROGRAMFILES(X86)",
+        "COMMONPROGRAMW6432",
+        "COMPUTERNAME",
+        "COMSPEC",
+        "HOMEDRIVE",
+        "HOMEPATH",
+        "LOCALAPPDATA",
+        "NUMBER_OF_PROCESSORS",
+        "OS",
+        "PATH",
+        "PATHEXT",
+        "PROCESSOR_ARCHITECTURE",
+        "PROGRAMDATA",
+        "PROGRAMFILES",
+        "PROGRAMFILES(X86)",
+        "PROGRAMW6432",
+        "PUBLIC",
+        "SESSIONNAME",
+        "SYSTEMDRIVE",
+        "SYSTEMROOT",
+        "TEMP",
+        "TMP",
+        "USERDOMAIN",
+        "USERNAME",
+        "USERPROFILE",
+        "WINDIR",
+    }
+)
+
+
+def desktop_app_env(env: dict[str, str]) -> dict[str, str]:
+    return {key: value for key, value in env.items() if key.upper() in APP_ENV_NAMES}
+
+
+def local_exe_path(raw: str) -> PureWindowsPath:
+    """Accept one absolute drive-qualified EXE path, never shell syntax."""
+    text = raw.strip()
+    if len(text) >= 2 and text.startswith('"') and text.endswith('"'):
+        text = text[1:-1]
+    path = PureWindowsPath(text)
+    if (
+        not path.is_absolute()
+        or len(path.drive) != 2
+        or not path.drive[0].isascii()
+        or not path.drive[0].isalpha()
+        or path.drive[1] != ":"
+        or path.suffix.lower() != ".exe"
+        or any(ord(ch) < 32 or ch in '"<>|?*' for ch in text)
+        or ":" in text[2:]
+    ):
+        raise ValueError("Use an absolute local .exe path, without arguments")
+    return path
+
+
+def open_app() -> None:
+    """A separate user-approved launch; no model output becomes a command."""
+    if sys.platform != "win32":
+        print("Opening installed apps is available on Windows only.")
+        return
+    raw = input("Paste the full path of an installed, trusted .exe: ")
+    try:
+        path = Path(local_exe_path(raw)).resolve(strict=True)
+        # Revalidate after resolving junctions/symlinks and reject directories.
+        local_exe_path(str(path))
+        if not path.is_file():
+            raise ValueError("Not a file")
+    except (ValueError, OSError):
+        print("No valid local executable found. Nothing was opened.")
+        return
+    if input(f"Open {str(path)!r} without arguments? Type YES to continue: ").strip() != "YES":
+        print("Cancelled. Nothing was opened.")
+        return
+    try:
+        subprocess.Popen(
+            [str(path)],
+            shell=False,
+            cwd=str(path.parent),
+            env=desktop_app_env(dict(os.environ)),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
+        )
+    except (OSError, ValueError) as exc:
+        print(f"Application could not start: {exc}")
+        return
+    # Some executables forward to an existing process or hand off to a Store
+    # app. A process launch is not proof that a usable window is visible.
+    print(f"Launch requested for {path.name}. Wait for its window to open.")
+    print("Then choose Background and enter the actual executable name. Freefall will bind and check the target.")
+
+
 def menu(client: Path) -> int:
     """Run until the user quits, preserving the native client's safety gates."""
     try:
@@ -61,8 +163,11 @@ def menu(client: Path) -> int:
                 # No --ping: the doctor must not make paid hosted model calls.
                 _run([sys.executable, "-I", "-B", "-m", "freefall.cli", "doctor"])
                 continue
+            if choice == "5":
+                open_app()
+                continue
             if choice not in MODES:
-                print("Choose 1, 2, 3, 4 or Q.")
+                print("Choose 1, 2, 3, 4, 5 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":

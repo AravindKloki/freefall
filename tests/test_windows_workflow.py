@@ -3,7 +3,7 @@
 from pathlib import Path
 import sys
 import unittest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from freefall import windows_workflow as workflow
 
@@ -86,6 +86,88 @@ class TestWorkflow(unittest.TestCase):
         result, calls = self.menu(["4", "q"])
         self.assertEqual(result, 0)
         self.assertEqual(calls, [[sys.executable, "-I", "-B", "-m", "freefall.cli", "doctor"]])
+
+    def test_open_app_local_path_requires_one_exe_and_no_arguments(self):
+        valid = r'"C:\Program Files\My App\app.exe"'
+        self.assertEqual(workflow.local_exe_path(valid).name, "app.exe")
+        for invalid in [
+            r"app.exe",
+            r"..\app.exe",
+            r"C:app.exe",
+            r"\\server\share\app.exe",
+            r"C:\app.exe --flag",
+            r"C:\app.cmd",
+            r"C:\app.exe:stream",
+            "https://example.com/app.exe",
+            "C:\app.exe\x00",
+        ]:
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                workflow.local_exe_path(invalid)
+
+    def test_app_environment_does_not_inherit_agent_credentials(self):
+        env = {
+            "SystemRoot": r"C:\Windows",
+            "Path": "test",
+            "FREEFALL_OWNER_TOKEN": "dummy",
+            "OPENAI_API_KEY": "dummy",
+            "ANTHROPIC_API_KEY": "dummy",
+            "UNKNOWN_SECRET": "dummy",
+        }
+        self.assertEqual(workflow.desktop_app_env(env), {"SystemRoot": r"C:\Windows", "Path": "test"})
+
+    def test_open_app_is_not_available_on_other_platforms(self):
+        with (
+            patch.object(workflow.sys, "platform", "linux"),
+            patch("builtins.print"),
+            patch.object(workflow.subprocess, "Popen") as run,
+        ):
+            workflow.open_app()
+            run.assert_not_called()
+
+    def test_open_app_launch_is_explicit_argument_vector_and_clean_env(self):
+        raw = r"C:\Program Files\My App\app.exe"
+        path = MagicMock()
+        path.__str__.return_value = raw
+        path.parent = workflow.PureWindowsPath(raw).parent
+        path.name = "app.exe"
+        path.is_file.return_value = True
+        with (
+            patch.object(workflow.sys, "platform", "win32"),
+            patch.object(workflow, "Path") as path_type,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=[raw, "YES"]),
+            patch.dict(workflow.os.environ, {"SystemRoot": r"C:\Windows", "OPENAI_API_KEY": "dummy"}, clear=True),
+            patch.object(workflow.subprocess, "Popen") as run,
+        ):
+            path_type.return_value.resolve.return_value = path
+            workflow.open_app()
+            run.assert_called_once_with(
+                [raw],
+                shell=False,
+                cwd=str(path.parent),
+                env={"SystemRoot": r"C:\Windows"},
+                stdin=workflow.subprocess.DEVNULL,
+                stdout=workflow.subprocess.DEVNULL,
+                stderr=workflow.subprocess.DEVNULL,
+                creationflags=getattr(workflow.subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
+            )
+        with (
+            patch.object(workflow.sys, "platform", "win32"),
+            patch.object(workflow, "Path") as path_type,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=[raw, "no"]),
+            patch.object(workflow.subprocess, "Popen") as run,
+        ):
+            path_type.return_value.resolve.return_value = path
+            workflow.open_app()
+            run.assert_not_called()
+
+    def test_menu_can_request_app_launch_separately_from_task(self):
+        with patch.object(workflow, "open_app") as launch:
+            result, calls = self.menu(["5", "q"])
+        self.assertEqual(result, 0)
+        self.assertEqual(calls, [])
+        launch.assert_called_once()
 
     def test_owner_conflict_stops_without_starting_again(self):
         result, calls = self.menu(["1", "", "SCREEN", "task", ""], code=3)

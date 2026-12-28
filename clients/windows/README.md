@@ -193,7 +193,14 @@ and `freefall-windows` both work by name in a new terminal (public #1105).
      never be launched with `--yes` or `--show-password-managers`.
   4. **Connection and model diagnostics**: runs the existing doctor
      without paid provider pings.
-  5. **Q**: exits the menu; close the "Freefall brain" window to stop
+  5. **Open an installed Windows app**: paste its absolute local EXE path
+     and type `YES`. No command shell or arguments are used, and the new app
+     does not inherit provider API keys or the brain-owner token. Wait for
+     the actual app window, then choose Background to let Freefall act in it.
+     Apps that need specialized license environment variables should be opened
+     normally instead. This is a user-approved launcher, not automatic
+     cross-app model control.
+  6. **Q**: exits the menu; close the "Freefall brain" window to stop
      the bundled brain as well.
 
   Each task can specify a 1–600 second time limit (default 30). Preview and
