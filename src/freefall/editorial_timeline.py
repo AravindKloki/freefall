@@ -19,6 +19,15 @@ GRADES = {
     "studio": ",eq=contrast=1.04:saturation=1.06",
     "cinematic": ",eq=contrast=1.08:saturation=0.92",
 }
+# Names are a fixed allowlist mapped to FFmpeg's native xfade presets.
+TRANSITIONS = {
+    "dissolve": "fade",
+    "wipe": "wipeleft",
+    "slide": "slideleft",
+    "aperture": "circleopen",
+    "diagonal": "diagtl",
+    "dip": "fadeblack",
+}
 DIRECTIONS = {"neutral", "warm", "energetic", "confident", "calm", "dramatic"}
 
 
@@ -67,7 +76,7 @@ def read_timeline(manifest: Path) -> dict:
     shots = []
     total = 0
     for i, shot in enumerate(plan["shots"]):
-        if not isinstance(shot, dict) or set(shot) != {
+        if not isinstance(shot, dict) or set(shot) - {"transition_style"} != {
             "asset",
             "start_frame",
             "frames",
@@ -82,11 +91,23 @@ def read_timeline(manifest: Path) -> dict:
         transition = _frames(shot["transition_frames"], "transition", 0, 15)
         if transition > frames // 3 or (i == 0 and transition) or (i and transition > shots[-1]["frames"] // 3):
             raise ValueError("Transition must fit both neighboring shots")
+        style = shot.get("transition_style", "dissolve" if transition else "cut")
+        if not isinstance(style, str) or (style not in TRANSITIONS if transition else style != "cut"):
+            raise ValueError("Choose a supported transition style matching its frame duration")
         if shot["framing"] not in ("fit", "center-crop") or shot["grade"] not in GRADES:
             raise ValueError("Use a supported fixed framing and grade")
         asset = _asset(shot["asset"], manifest.parent, yt.VIDEO_SUFFIXES)
         purpose = yt._string(shot["purpose"], "editorial purpose", 160)
-        shots.append({**shot, "asset": asset, "start_frame": start, "frames": frames, "purpose": purpose})
+        shots.append(
+            {
+                **shot,
+                "asset": asset,
+                "start_frame": start,
+                "frames": frames,
+                "purpose": purpose,
+                "transition_style": style,
+            }
+        )
         total += frames - transition
     if not 30 <= total <= MAX_FRAMES:
         raise ValueError("Timeline must last one to sixty seconds")
@@ -183,7 +204,7 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                 if i:
                     if transition:
                         filters.append(
-                            f"[{current}][s{i}]xfade=transition=fade:duration={transition / FPS:.9f}:offset={(total_frames - transition) / FPS:.9f},fps={FPS},format=yuv420p,settb=1/{FPS}[t{i}]"
+                            f"[{current}][s{i}]xfade=transition={TRANSITIONS[shot['transition_style']]}:duration={transition / FPS:.9f}:offset={(total_frames - transition) / FPS:.9f},fps={FPS},format=yuv420p,settb=1/{FPS}[t{i}]"
                         )
                     else:
                         filters.append(f"[{current}][s{i}]concat=n=2:v=1:a=0,fps={FPS},settb=1/{FPS}[t{i}]")

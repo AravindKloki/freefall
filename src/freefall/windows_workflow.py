@@ -28,6 +28,7 @@ MENU = """\nFreefall for Windows (preview)
   9. Quick Shorts from a local video file
   10. Review a private YouTube upload (offline only)
   11. Edit a multi-shot cinematic timeline
+  12. Render a keyframed motion-graphics scene (local only)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -379,6 +380,26 @@ def editorial_timeline_menu() -> None:
         print(f"Timeline stopped: {exc}")
 
 
+def motion_graphics_menu() -> None:
+    from .motion_graphics import read_scene, render
+
+    print("Local motion design: declarative keyframes and rights-reviewed assets; no scripts or downloads.")
+    try:
+        manifest = Path(input("Local motion scene JSON: ").strip().strip('"'))
+        plan = read_scene(manifest)
+        print(f"Validated {len(plan['layers'])} layers, {plan['frames'] / 30:.2f} seconds.")
+        ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
+        ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
+        output = Path(input("New output directory: ").strip().strip('"'))
+        if input("Render the local graphics clip? Type CREATE: ").strip() != "CREATE":
+            print("Cancelled. Nothing was created.")
+            return
+        report = render(manifest, output, ffmpeg, ffprobe)
+        print(f"Verified {report['frames']} frames. Review motion.mp4 and review.json. Nothing uploaded.")
+    except (ValueError, OSError, KeyError, TypeError, RecursionError) as exc:
+        print(f"Motion graphics stopped: {exc}")
+
+
 def menu(client: Path) -> int:
     """Run until the user quits, preserving the native client's safety gates."""
     try:
@@ -412,8 +433,11 @@ def menu(client: Path) -> int:
             if choice == "11":
                 editorial_timeline_menu()
                 continue
+            if choice == "12":
+                motion_graphics_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–11 or Q.")
+                print("Choose 1–12 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":

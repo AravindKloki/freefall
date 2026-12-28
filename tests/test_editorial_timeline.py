@@ -164,3 +164,11 @@ def test_menu_cancel_preserves_source(project, monkeypatch, capsys):
     editorial_timeline_menu()
     assert "Cancelled" in capsys.readouterr().out
     assert not (root / "out").exists()
+
+
+@pytest.mark.parametrize("style", ["custom", "fade;movie=http://ex", "cut"])
+def test_reject_untrusted_transition_style(project, style):
+    data, root, _, _ = project
+    data["shots"][1]["transition_style"] = style
+    with pytest.raises(ValueError, match="transition style"):
+        ed.read_timeline(save(data, root))

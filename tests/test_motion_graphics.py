@@ -1,0 +1,159 @@
+"""Motion design: native local render, validation, frame-level movement and cleanup."""
+
+import json
+import shutil
+from pathlib import Path
+
+import pytest
+from PIL import Image
+
+from freefall import motion_graphics as mg
+from freefall import youtube_workflow as yt
+from freefall import editorial_timeline as ed
+
+
+def key(frame, x, y, **changes):
+    return dict(frame=frame, x=x, y=y, scale=1, rotation=0, opacity=1, ease="smooth", **{}) | changes
+
+
+def fixture(root):
+    asset = root / "tile.png"
+    Image.new("RGB", (100, 80), "#CB6048").save(asset)
+    return {
+        "version": 1,
+        "format": "landscape",
+        "frames": 30,
+        "background": "#102534",
+        "layers": [
+            dict(
+                kind="rect",
+                width=160,
+                height=120,
+                color="#51E5D5",
+                radius=12,
+                keyframes=[key(0, 140, 300), key(29, 620, 300, scale=1.2, rotation=8)],
+            ),
+            dict(
+                kind="image",
+                width=100,
+                height=100,
+                asset=dict(file=asset.name, sha256=yt.sha256(asset), rights="owned", rights_note="Original fixture"),
+                keyframes=[key(0, 1050, 300, opacity=0), key(29, 1000, 300)],
+            ),
+            dict(
+                kind="text",
+                text="Motion",
+                size=54,
+                color="#FFFFFF",
+                font=None,
+                keyframes=[key(0, 380, 100, opacity=0), key(29, 380, 100)],
+            ),
+            dict(
+                kind="counter",
+                start=0,
+                end=1200,
+                prefix="",
+                suffix=" units",
+                size=38,
+                font=None,
+                color="#FFFFFF",
+                keyframes=[key(0, 1000, 550), key(29, 1000, 550)],
+            ),
+        ],
+    }
+
+
+def save(root, scene):
+    path = root / "scene.json"
+    path.write_text(json.dumps(scene), encoding="utf-8")
+    return path
+
+
+def test_motion_eases_and_changes_pixels(tmp_path):
+    data = fixture(tmp_path)
+    plan = mg.read_scene(save(tmp_path, data))
+    keys = plan["layers"][0]["keyframes"]
+    assert mg.state_at(keys, 0)["x"] == 140
+    assert mg.state_at(keys, 29)["x"] == 620
+    assert mg.state_at(keys, 4)["x"] < 140 + 480 * 4 / 29  # smooth start
+    layers = [mg._prepare(x) for x in plan["layers"]]
+    a, b = mg.compose(plan, layers, 0), mg.compose(plan, layers, 29)
+    assert a.getpixel((140, 300)) == (81, 229, 213)
+    assert b.getpixel((140, 300)) == (16, 37, 52)
+    assert b.getpixel((620, 300)) == (81, 229, 213)
+    assert b.getpixel((1000, 300)) == (203, 96, 72)
+    assert a.tobytes() != b.tobytes()
+
+
+@pytest.mark.parametrize(
+    "edit",
+    [
+        lambda d: d.update(frames=361),
+        lambda d: d["layers"][0].update(kind="exec"),
+        lambda d: d["layers"][0]["keyframes"][1].update(frame=0),
+        lambda d: d["layers"][0]["keyframes"][1].update(opacity=2),
+        lambda d: d["layers"][0]["keyframes"][1].update(ease="eval"),
+        lambda d: d["layers"][1]["asset"].update(file="../tile.png"),
+        lambda d: d["layers"][0].update(color="url(http://x)"),
+        lambda d: d["layers"][2].update(text="a\nb"),
+    ],
+)
+def test_rejected_motion_manifests(tmp_path, edit):
+    data = fixture(tmp_path)
+    edit(data)
+    with pytest.raises(ValueError):
+        mg.read_scene(save(tmp_path, data))
+
+
+def test_actual_motion_and_transition(tmp_path):
+    ffmpeg, ffprobe = shutil.which("ffmpeg"), shutil.which("ffprobe")
+    if not ffmpeg or not ffprobe:
+        pytest.skip("Local FFmpeg required")
+    ffmpeg, ffprobe = Path(ffmpeg), Path(ffprobe)
+    data = fixture(tmp_path)
+    manifest = save(tmp_path, data)
+    original = yt.sha256(tmp_path / "tile.png")
+    out = tmp_path / "clip"
+    result = mg.render(manifest, out, ffmpeg, ffprobe)
+    assert result["frames"] == 30 and result["duration"] == 1 and result["render_seconds"] > 0
+    assert not result["uploaded"] and result["sha256"] == yt.sha256(out / "motion.mp4")
+    assert yt.sha256(tmp_path / "tile.png") == original
+    with pytest.raises(ValueError, match="fresh"):
+        mg.render(manifest, out, ffmpeg, ffprobe)
+    clip = tmp_path / "motion.mp4"
+    shutil.copyfile(out / "motion.mp4", clip)
+    asset = dict(file=clip.name, sha256=yt.sha256(clip), rights="owned", rights_note="Original rendered fixture")
+    shots = [
+        dict(
+            asset=asset,
+            frames=20,
+            start_frame=i % 2 * 5,
+            transition_frames=5 if i else 0,
+            transition_style=style,
+            framing="fit",
+            grade="neutral",
+            purpose=style,
+        )
+        for i, style in enumerate(("cut", "wipe", "slide", "aperture", "diagonal", "dip", "dissolve"))
+    ]
+    timeline = tmp_path / "timeline.json"
+    timeline.write_text(json.dumps(dict(version=1, format="landscape", shots=shots, narration=None)))
+    final = ed.render(timeline, tmp_path / "film", ffmpeg, ffprobe)
+    assert final["frames"] == 110
+    assert [x["transition_style"] for x in final["shots"]] == [x["transition_style"] for x in shots]
+    # Changed bytes must not be accepted as a previously approved asset.
+    (tmp_path / "tile.png").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="changed"):
+        mg.render(manifest, tmp_path / "not-created", ffmpeg, ffprobe)
+    assert not (tmp_path / "not-created").exists()
+
+
+def test_menu_cancel(tmp_path, monkeypatch, capsys):
+    from freefall.windows_workflow import motion_graphics_menu
+
+    file = save(tmp_path, fixture(tmp_path))
+    answers = iter([str(file), "ffmpeg", "ffprobe", str(tmp_path / "no"), "NO"])
+    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    motion_graphics_menu()
+    assert "Cancelled" in capsys.readouterr().out
+    assert not (tmp_path / "no").exists()
