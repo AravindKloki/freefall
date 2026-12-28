@@ -38,6 +38,18 @@ file name, and why each did not count); titles can name your files, so edit
 them before sharing that list.
 Esc twice stops everything.
 
+If the selected app is minimized, off the selected display, or temporarily
+fails to provide a Windows.Graphics.Capture frame, Freefall holds the task's
+screen updates. It releases any held input, invalidates old frame mappings and
+element tables, and drops cached Private-mode capture streams. Commands and
+accessibility queries cannot use the held picture; input after recovery must
+cite a newly captured frame. Recovery is limited by the existing task/hold
+timeouts, with no automatic replay, app restart, or switch of capture scope.
+If the exact process exited, became unreadable or was replaced, the session
+stops and asks for a new selection. Only the explicit temporary no-window or
+no-frame capture errors are retried; device, ownership, permission and other
+capture failures still stop the native runner.
+
 Command results and replies go to stdout. The exit status is 0 when the task
 is reported done by the brain, when you stopped it with Esc twice, or when
 there was no `--text` (a connection check); 1 when any requested task stopped,

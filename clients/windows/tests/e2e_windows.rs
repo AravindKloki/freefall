@@ -479,6 +479,62 @@ fn app_inventory_and_exact_instance_selection_on_windows() {
     assert_eq!(win::find_target(&second_token).unwrap(), second_binding);
 }
 
+/// Real WGC recovery against the owned fixture only. The same process
+/// becomes minimized and is restored; a fresh capture is required and
+/// closing it latches the identity failure rather than reopening anything.
+#[test]
+fn minimized_fixture_holds_until_restored_and_closed_fixture_stops() {
+    if !enabled() {
+        return;
+    }
+    use freefall_client_core::transport::{Transport, mem_pair};
+    use windows::Win32::UI::WindowsAndMessaging::{IsIconic, SW_MINIMIZE, SW_RESTORE, ShowWindow};
+    win::init().unwrap();
+    let fx = fixture();
+    let target = fixture_target(&fx);
+    let (hwnd, _) = fixture_window(target);
+    let (transport, mut peer) = mem_pair();
+    peer.send_text(
+        r#"{"type":"session.created","id":"evt_fixture","session":"s_fixture","ts":0.0,"data":{"session":"s_fixture","brain":"fixture"}}"#.into(),
+    ).unwrap();
+    let mut cfg = ClientConfig::new(CLIENT_NAME);
+    cfg.scope = CaptureScope::Private {
+        display: 1,
+        binding: target,
+        name: "freefall-fixture".into(),
+    };
+    cfg.mode = Mode::Background;
+    let mut client = Client::new(cfg, transport, win::backends(Some(target), true).unwrap());
+    client.start(Duration::from_secs(5)).unwrap();
+    assert!(client.capture_once().unwrap());
+    // SAFETY: operates on the owned fixture's window only.
+    let hwnd = win::probe::hwnd(hwnd);
+    let _ = unsafe { ShowWindow(hwnd, SW_MINIMIZE) };
+    let deadline = Instant::now() + Duration::from_secs(5);
+    while !unsafe { IsIconic(hwnd).as_bool() } {
+        assert!(Instant::now() < deadline, "fixture did not minimize");
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    assert!(!client.capture_once().unwrap(), "minimized fixture must hold");
+    assert!(client.capture_failure().is_none(), "same process is still running");
+    let _ = unsafe { ShowWindow(hwnd, SW_RESTORE) };
+    let deadline = Instant::now() + Duration::from_secs(12);
+    loop {
+        if client.capture_once().unwrap() {
+            break;
+        }
+        assert!(client.capture_failure().is_none());
+        assert!(
+            Instant::now() < deadline,
+            "restored fixture never provided a fresh frame"
+        );
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    drop(fx);
+    assert!(!client.capture_once().unwrap());
+    assert!(client.capture_failure().is_some(), "exited target must latch");
+}
+
 /// Windows only sends a frame when the window changed, and a capture's
 /// buffers keep the size it started with. A window made larger must still be
 /// captured whole at once, not cut off at its old size until it next redraws.

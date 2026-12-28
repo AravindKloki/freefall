@@ -355,24 +355,31 @@ impl FrameGuard {
     pub fn tripped(&self) -> Option<&str> {
         self.tripped.as_deref()
     }
+    /// Recheck the exact process even when no window/frame exists. A hidden
+    /// live app may recover; an exited, unreadable or reused process cannot.
+    pub fn check_target(&mut self, probe: &dyn ProcessProbe) -> bool {
+        if self.tripped.is_some() {
+            return false;
+        }
+        if let Some(binding) = self.binding
+            && probe.start_time(binding.pid) != Some(binding.start_time)
+        {
+            self.tripped = Some("target exited, became unreadable, or its pid was reused".into());
+            return false;
+        }
+        true
+    }
+
     /// `owner` is the process the capture backend says the frame came from.
     pub fn allow(&mut self, owner: Option<TargetBinding>, probe: &dyn ProcessProbe) -> bool {
         if self.tripped.is_some() {
             return false;
         }
-        let Some(binding) = self.binding else { return true };
-        let why = if owner != Some(binding) {
-            Some("frame not from the bound target")
-        } else if probe.start_time(binding.pid) != Some(binding.start_time) {
-            Some("target exited or its pid was reused")
-        } else {
-            None
-        };
-        if let Some(why) = why {
-            self.tripped = Some(why.to_string());
+        if self.binding.is_some() && owner != self.binding {
+            self.tripped = Some("frame not from the bound target".into());
             return false;
         }
-        true
+        self.check_target(probe)
     }
 }
 
