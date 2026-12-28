@@ -139,3 +139,7 @@ the official YouTube discovery key for platform statistics, nor independently
 certify source claims. A reviewed evidence handoff produces the existing
 story-planner brief format only after a separate reviewer attests factual
 evidence from at least two distinct publisher groups.
+
+### Structural export workflow (U48)
+
+CSI official table export, unique-name and display-unit documentation plus the pinned MIT ETABS MCP README reviewed. Menu 14 and CLI compare explicitly normalized local joint/frame CSV snapshots with source receipts, consistent model identity declarations, metric coordinate/endpoint changes and bounded samples. No app COM call, engineering judgment, raw workbook parser, or source edits. See [structural export review](structural-export-review.md).

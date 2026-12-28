@@ -30,6 +30,7 @@ MENU = """\nFreefall for Windows (preview)
   11. Edit a multi-shot cinematic timeline
   12. Render a keyframed motion-graphics scene (local only)
   13. Render an original local music score (WAV, stems, MIDI)
+  14. Compare normalized structural frame exports (read-only inputs)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -476,6 +477,28 @@ def music_score_menu() -> None:
 
 
 
+def structural_review_menu() -> None:
+    import csv
+    from .structural_review import write_report
+
+    print("Compare local, normalized frame-object exports. Not an analysis or safety check.")
+    try:
+        before = Path(input("Before export directory: ").strip().strip('"'))
+        after = Path(input("After export directory: ").strip().strip('"'))
+        output = Path(input("New JSON report path: ").strip().strip('"'))
+        if input("Read these exports and create the new report? Type REVIEW: ").strip() != "REVIEW":
+            print("Cancelled. Nothing was created.")
+            return
+        report = write_report(before, after, output)
+        for key in ("joint_changes", "frame_changes"):
+            changes = report[key]
+            print(f"{key}: {changes['added_count']} added, {changes['removed_count']} removed, "
+                  f"{changes['changed_count']} changed.")
+        print("Review the local JSON. Export identity and completeness are user-declared.")
+    except (ValueError, OSError, csv.Error, RecursionError) as exc:
+        print(f"Structural export review stopped: {exc}")
+
+
 def menu(client: Path) -> int:
     """Run until the user quits, preserving the native client's safety gates."""
     try:
@@ -515,8 +538,11 @@ def menu(client: Path) -> int:
             if choice == "13":
                 music_score_menu()
                 continue
+            if choice == "14":
+                structural_review_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–13 or Q.")
+                print("Choose 1–14 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":
