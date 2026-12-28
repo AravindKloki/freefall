@@ -122,3 +122,25 @@ notation into non-executed Strudel text were tested against the actual
 unmodified package. The MCP inventory mechanism and official YouTube public
 metadata/evidence interfaces are implemented; live YouTube requires a key.
 The larger catalogue and real native device integrations remain pending.
+
+### Keyless discovery and additional MCP directories
+
+Real public-feed candidate discovery implemented and tested; see
+[news discovery](news-discovery.md). Feedparser source/docs/licence and
+YouTube Automation Agent evidence/review workflow reviewed at pinned
+commits. Original code only; no source or external media copied.
+
+User additionally supplied the [100 free MCP servers](https://github.com/MustafaYamin/100-free-mcp-servers/tree/ff14825265b2e8ff93ec94c82729c519ba431106)
+collection (MIT README/LICENSE), [MCP.so free listings](https://mcp.so/collections/free-mcp-servers)
+and [Awesome MCP Servers](https://mcpservers.org/). All 100 numbered
+directory display names from the pinned GitHub README are recorded in
+[mcp-directory-catalog.json](mcp-directory-catalog.json), not their install
+commands. The two live web directories were opened and screened at category
+level. Use them for candidate discovery, not as verified providers or proof
+that every listed package exists, is free or can run on Windows. Hosted
+no-login endpoints can still expose sent data; free source code can require a
+paid API, credentials or a separate licensed app. Prioritize official
+GitHub/Playwright/Blender native documentation, safe RSS/news discovery,
+scoped filesystem/document tools, and local audio candidates over scraping,
+arbitrary code or third-party account changes. Actual source-by-source
+licence, schema, permission and result validation is still required.

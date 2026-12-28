@@ -132,3 +132,10 @@ copying or installation. Assess further sources individually, verify exact
 server identity, version and schema, and use small approved app-specific
 capability profiles. Do not import global agent config or bypass the existing
 controlled provider MCP disable policy.
+
+Keyless public-news candidate discovery is now available through the
+[fixed-source RSS/Atom workflow](news-discovery.md). It does not replace
+the official YouTube discovery key for platform statistics, nor independently
+certify source claims. A reviewed evidence handoff produces the existing
+story-planner brief format only after a separate reviewer attests factual
+evidence from at least two distinct publisher groups.

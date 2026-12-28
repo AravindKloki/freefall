@@ -270,6 +270,27 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
             approved=True,
         )
 
+    public_news_scans = deque()
+
+    @m.tool()
+    async def freefall_discover_public_news(profile: str = "all", days: int = 7, limit: int = 12) -> dict:
+        """Fetch only a fixed reviewed set of public RSS/Atom headlines.
+        Local opt-in required. No credentials, arbitrary URLs, article text,
+        media, measured popularity, facts certification or publication.
+        Up to four discovery scans per hour per running MCP instance."""
+        from ..news_discovery import discover_news
+
+        if os.environ.get("FREEFALL_PUBLIC_NEWS_ENABLED") != "1":
+            raise ValueError("Enable public news discovery locally before using it")
+        now = time.monotonic()
+        while public_news_scans and public_news_scans[0] <= now - 3600:
+            public_news_scans.popleft()
+        if len(public_news_scans) >= 4:
+            raise ValueError("Public news discovery budget reached")
+        public_news_scans.append(now)
+        report = await discover_news(profile=profile, days=days, limit=limit, approved=True)
+        return {k: v for k, v in report.items() if k != "candidates"} | {"candidate_count": len(report["candidates"])}
+
     @m.tool()
     async def freefall_search_local_video_evidence(transcripts: list[dict], query: str, limit: int = 5) -> dict:
         """Locate timed evidence in supplied, authorized transcripts (Tamil or
