@@ -125,3 +125,88 @@ fixture is explicitly a tone, not spoken text, and cannot establish real
 voice quality or paid-account readiness. The separate assisted video used
 five genuinely generated MCP voice takes, not that fixture. No paid API
 request or subscription was made.
+
+
+## Local multilingual synthesis and mixer-ready output
+
+The existing command now has an explicit `--provider espeak-ng` choice. Install
+a trusted eSpeak NG executable separately (no bundle or auto-install), then:
+
+```powershell
+python -m freefall.narration_speech --provider espeak-ng --espeak-path 'C:\Program Files\eSpeak NG\espeak-ng.exe' --doctor
+python -m freefall.narration_speech --provider espeak-ng --espeak-path 'C:\Program Files\eSpeak NG\espeak-ng.exe' --text-file cue-ta.txt --language ta --profile-id ta --direction excited --job-id ta1 --output TAKE_DIR --mix-ffmpeg /path/to/ffmpeg --confirm GENERATE
+```
+
+Use the exact installed executable and FFmpeg paths. On POSIX, an explicitly
+trusted unpacked local eSpeak bundle can additionally declare its installed
+data parent and library directory; no inherited linker paths or credentials.
+Read-only doctor returns actual installed locale entries. For English use
+`en` with a reported built-in locale such as `en-gb`. Tamil `ta`, Hindi,
+Malayalam, Kannada and other locales are supported only if installed and
+listed. Per-cue direction maps to actual rate, pitch and word-gap parameters;
+this is lightweight **non-neural speech**, not natural human emotion or
+automatic code switching. Explicitly split Tamil and English cues, then
+listen and mix. No hidden profile or provider fallback.
+
+Optional `--mix-ffmpeg` preserves the exact original provider WAV and
+produces a separate validated 48 kHz mono PCM16 take, with its actual sample
+count, duration and SHA-256 in take.json. Its duration must match the original
+within two output samples. Rejected conversion leaves no take directory.
+This works for all selected non-sandbox providers.
+
+Source: [eSpeak NG 1.52.0](https://github.com/espeak-ng/espeak-ng/tree/4870adfa25b1a32b4361592f1be8a40337c58d6c)
+GPL-3.0 project, COPYING, language table and CLI manual reviewed. Adapter calls
+the separately installed program; no GPL source code or runtime is included
+in Freefall. Verified actual Debian 1.52.0+dfsg-5 packages in private scratch
+(checksums matched Debian package pages, no global install). Actual inventory
+included Tamil and English, and both calm/excited takes yielded different
+decoded durations and valid 22.05 kHz PCM. Tamil same text 6.302→3.824 seconds;
+English same text 4.138→2.459 seconds. Separate actual Tamil and English
+takes were normalized and mixed into a frame-exact 60 fps voice timeline.
+These are mechanical prosody controls, not native listener ratings.
+
+### Optional expressive neural route: Indic Parler-TTS
+
+The explicit `--provider indic-parler` adapter maps Tamil and Indian English
+cue directions into descriptive neural prosody prompts and uses documented
+built-in voices (Tamil Jaya/Kavitha; English Thoma/Mary), not voice cloning.
+It requires the separately obtained [Indic Parler-TTS model](https://huggingface.co/ai4bharat/indic-parler-tts)
+(Apache-2.0 model card), exactly revision
+`660bc53c64ae83150613264111708a0465211237`, and its matching description
+tokenizer folder. This model uses two different tokenizers. Its official
+metadata reports 937.8M float32 parameters and 3.75 GB of weights.
+**Access is gated:** the official metadata reported automatic gated access,
+and an unauthenticated config fetch returned HTTP 401. The user must accept
+the model's access conditions through the official model page and supply the
+local files; the build never enrolls, downloads, pays, or sends cue text.
+The weights and all inference dependencies are optional, not bundled.
+
+Use a trusted environment with compatible PyTorch, Transformers, Parler-TTS
+and NumPy installed separately. Confirm the matching description tokenizer
+from the pinned model config's `text_encoder._name_or_path` and supply its
+local folder. Copy the model files directly (no symlinked snapshot blobs).
+For example:
+
+```powershell
+python -m freefall.narration_speech --provider indic-parler --indic-model-dir MODEL_DIR --indic-tokenizer-dir DESCRIPTION_TOKENIZER_DIR --device cpu --doctor
+python -m freefall.narration_speech --provider indic-parler --indic-model-dir MODEL_DIR --indic-tokenizer-dir DESCRIPTION_TOKENIZER_DIR --device cpu --text-file cue-ta.txt --language ta --profile-id Jaya --direction excited --job-id ta1 --output TAKE_DIR --confirm GENERATE
+```
+
+Doctor checks model file size, config/tokenizer hashes and optional package
+availability but does not imply inference has been verified. Generation uses
+a separate bounded offline-configured process, verifies the full safetensors
+SHA-256 against official model metadata, loads the fixed model class and local
+tokenizers without remote custom code, and requests a short bounded waveform.
+It refuses a missing checkpoint, unsupported speaker/language, automatic
+fallback, overlong/silent or invalid output. CUDA is explicit, not an automatic
+fallback; 6 GB VRAM memory, CPU speed, actual intelligibility and emotional
+delivery remain to be measured. For Tamil use Tamil script; code-mixing is
+not verified. Never present a contract fixture or non-neural fallback as the
+neural result.
+
+References: [Parler-TTS source](https://github.com/huggingface/parler-tts/tree/d108732cd57788ec86bc857d99a6cabd66663d68)
+Apache-2.0, README, LICENSE, modeling generation interface reviewed; original
+adapter uses public model API, no source or weights copied. The local provider
+contract/blocked model and direction mapping were tested, but real neural
+inference could not run in the current cloud due to gated model access and
+missing optional dependencies.

@@ -95,3 +95,19 @@ README, COPYING and src/classes/timeline.py reviewed. Its project-to-timeline
 synchronization is a reference for future editable timelines, not imported
 code or an installed UI. The existing local manifest remains the authoritative
 Freefall scene, and the Qt/native app integration still needs device testing.
+
+### Local multilingual narration
+
+eSpeak NG `4870adfa25b1a32b4361592f1be8a40337c58d6c` GPL-3.0:
+manual, language table and licence reviewed. Implemented optional separate
+local process, actual Tamil/English cue tests and export to exact mixer
+timebase. No bundled code, paid service or neural-quality claim.
+
+HuggingFace/parler-tts `d108732cd57788ec86bc857d99a6cabd66663d68` Apache-2.0
+and ai4bharat/indic-parler-tts model
+`660bc53c64ae83150613264111708a0465211237` Apache-2.0 card/model metadata:
+README, licence, generation source and two-tokenizer model instructions
+reviewed. Optional original pinned local adapter implemented, contract tested;
+actual inference blocked until the user obtains gated model access and
+dependencies. No training, cloning, account changes or model distribution.
+See [narration mixing](narration-mixing.md).
