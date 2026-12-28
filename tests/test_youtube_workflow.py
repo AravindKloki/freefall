@@ -202,3 +202,53 @@ def test_automatic_split(media):
 def test_automatic_split_budget():
     with pytest.raises(ValueError, match="exceeds 20"):
         yt.expand_split({"seconds": 1, "title": "a", "description": "b"}, 21)
+
+
+def test_scene_snap_keeps_all_footage():
+    params = dict(seconds=30, title="Scenes", description="Test")
+    clips = yt.expand_split(params, 90, (28, 31, 58, 62, 89.8))
+    assert [c["start"] for c in clips] == [0, 31, 58]
+    assert sum(c["duration"] for c in clips) == 90
+    assert all(1 <= c["duration"] <= 180 for c in clips)
+    large = yt.expand_split(dict(params, seconds=179), 359, (174, 181))
+    assert all(1 <= c["duration"] <= 180 for c in large)
+
+
+def test_scene_aware_native(tmp_path):
+    ffmpeg, ffprobe = shutil.which("ffmpeg"), shutil.which("ffprobe")
+    if not ffmpeg or not ffprobe:
+        pytest.skip("Native FFmpeg and FFprobe required")
+    source = tmp_path / "source.mp4"
+    subprocess.run(
+        [
+            ffmpeg,
+            "-nostdin",
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=black:s=320x180:r=24:d=2",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=white:s=320x180:r=24:d=2",
+            "-filter_complex",
+            "[0:v][1:v]concat=n=2:v=1:a=0",
+            "-c:v",
+            "libx264",
+            "-threads",
+            "2",
+            str(source),
+        ],
+        timeout=30,
+        check=True,
+    )
+    data = plan()
+    del data["clips"]
+    data["auto_split"] = {"seconds": 2.5, "scene_aware": True, "title": "Scene", "description": "Synthetic"}
+    manifest = write_plan(tmp_path, data)
+    report = yt.produce(manifest, tmp_path / "shots", Path(ffmpeg), Path(ffprobe))
+    assert report["detected_scene_times"] == pytest.approx([2], abs=0.1)
+    assert report["clips"][1]["source_start"] == pytest.approx(2, abs=0.1)
+    assert sum(clip["source_duration"] for clip in report["clips"]) == pytest.approx(4)

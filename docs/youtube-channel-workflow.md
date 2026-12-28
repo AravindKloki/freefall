@@ -34,3 +34,9 @@ The pipeline copies the source into a temporary local staging area, rejects inva
 - [YouTube API samples](https://github.com/youtube/api-samples) (archived legacy scripts; do not run blindly), official provider docs and staged MCP Builder reference for future integration.
 
 No additional third-party skill execution or credential dependencies are installed.
+
+## Scene-aware cutting
+
+Set `"scene_aware": true` inside `auto_split` to prefer a detected hard edit near each intended cut. The local FFmpeg analysis samples 12 frames/second scaled to at most 320x320, scans up to 30 minutes, and seeks nearby cuts within a bounded window. It never removes footage and does not claim to detect interesting dialogue or highlights. Each final range remains within 1–180 seconds; the 20-clip cap still applies. If no appropriate cut is found, the uniform boundary is retained. Review JSON now records detected timestamps and each output's source range. The actual native regression uses a four-second two-scene synthetic clip, verifies the two-second cut, and decodes both results.
+
+See [video editing integration references](video-editor-integrations.md) for the editor and skill survey.

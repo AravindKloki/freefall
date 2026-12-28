@@ -102,8 +102,12 @@ def read_plan(manifest: Path) -> dict:
         seconds = _number(auto.get("seconds"), "split duration")
         if not 1 <= seconds <= 179:
             raise ValueError("Automatic clip duration must be 1–179 seconds")
+        scene_aware = auto.get("scene_aware", False)
+        if type(scene_aware) is not bool:
+            raise ValueError("scene_aware must be a boolean")
         auto = dict(
             seconds=seconds,
+            scene_aware=scene_aware,
             title=_string(auto.get("title"), "base title", 85),
             description=_string(auto.get("description"), "description", 5000),
         )
@@ -135,7 +139,7 @@ def read_plan(manifest: Path) -> dict:
     )
 
 
-def expand_split(auto: dict, duration: float) -> list[dict]:
+def expand_split(auto: dict, duration: float, scene_times: tuple[float, ...] = ()) -> list[dict]:
     # Keep a trailing subsecond fragment with its predecessor rather than drop it.
     if duration < 1:
         raise ValueError("Source must be at least one second")
@@ -146,10 +150,26 @@ def expand_split(auto: dict, duration: float) -> list[dict]:
         raise ValueError("Automatic split exceeds 20 clips; choose longer durations or explicit ranges")
     if any(c in auto["title"] + auto["description"] for c in "<>") or any(c in auto["title"] for c in "\n\t"):
         raise ValueError("Invalid title or description characters")
+    boundaries = [i * auto["seconds"] for i in range(count)] + [duration]
+    # Snap a boundary only to a nearby hard cut and only when both adjacent
+    # segments stay within the Shorts duration limits. No scenes are discarded.
+    window = min(5, auto["seconds"] / 4)
+    for i in range(1, count):
+        base = boundaries[i]
+        nearby = [
+            t
+            for t in scene_times
+            if math.isfinite(t)
+            and abs(t - base) <= window
+            and 1 <= t - boundaries[i - 1] <= 180
+            and 1 <= boundaries[i + 1] - t <= 180
+        ]
+        if nearby:
+            boundaries[i] = min(nearby, key=lambda t: (abs(t - base), t))
     return [
         dict(
-            start=i * auto["seconds"],
-            duration=auto["seconds"] if i < count - 1 else duration - i * auto["seconds"],
+            start=boundaries[i],
+            duration=boundaries[i + 1] - boundaries[i],
             title=f"{auto['title']} (Part {i + 1})",
             description=auto["description"],
         )
@@ -219,6 +239,48 @@ def probe(exe: Path, source: Path) -> dict:
     return dict(duration=duration, video=video, audio=any(s["codec_type"] == "audio" for s in streams))
 
 
+def detect_scenes(exe: Path, source: Path, duration: float) -> tuple[float, ...]:
+    """Bounded native hard-cut scan (not semantic highlight recognition)."""
+    if duration > 1800:
+        raise ValueError("Scene-aware analysis supports up to 30 minutes; use uniform or manual splits")
+    raw = _run(
+        exe,
+        [
+            "-nostdin",
+            "-v",
+            "error",
+            "-protocol_whitelist",
+            "file",
+            "-format_whitelist",
+            "mov,matroska,webm",
+            "-threads",
+            "2",
+            "-i",
+            str(source),
+            "-map",
+            "0:v:0",
+            "-an",
+            "-sn",
+            "-dn",
+            "-filter_threads",
+            "2",
+            "-vf",
+            "setpts=PTS-STARTPTS,fps=12,scale=320:320:force_original_aspect_ratio=decrease:force_divisible_by=2,"
+            "scdet=threshold=10,metadata=mode=print:key=lavfi.scd.time:file=-",
+            "-f",
+            "null",
+            "-",
+        ],
+        timeout=min(600, max(30, int(duration * 2))),
+    )
+    cuts = set()
+    for match in re.finditer(rb"(?m)^lavfi\.scd\.time=([0-9]+(?:\.[0-9]+)?)\r?$", raw):
+        value = float(match.group(1))
+        if 0 < value < duration:
+            cuts.add(value)
+    return tuple(sorted(cuts))
+
+
 def sha256(path: Path) -> str:
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
@@ -255,8 +317,11 @@ def produce(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
             info = probe(ffprobe, source)
             if info["video"].get("sample_aspect_ratio") not in (None, "N/A", "1:1"):
                 raise ValueError("Anamorphic source requires a square-pixel conversion first")
+            scene_times = ()
             if plan["auto_split"]:
-                plan["clips"] = expand_split(plan["auto_split"], info["duration"])
+                if plan["auto_split"]["scene_aware"]:
+                    scene_times = detect_scenes(ffmpeg, source, info["duration"])
+                plan["clips"] = expand_split(plan["auto_split"], info["duration"], scene_times)
             for clip in plan["clips"]:
                 if clip["start"] + clip["duration"] > info["duration"] + 0.02:
                     raise ValueError("A clip range exceeds the source duration")
@@ -359,6 +424,8 @@ def produce(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                 records.append(
                     dict(
                         file=filename,
+                        source_start=clip["start"],
+                        source_duration=clip["duration"],
                         sha256=sha256(target),
                         duration=checked["duration"],
                         width=v["width"],
@@ -378,6 +445,7 @@ def produce(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                 network_used=False,
                 uploaded=False,
                 source_sha256=source_hash,
+                detected_scene_times=list(scene_times),
                 rights=plan["rights"],
                 rights_note=plan["rights_note"],
                 source_url=plan["source_url"],
