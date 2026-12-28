@@ -1,0 +1,1868 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-28",
+  "topic_api_counts": {
+    "calling-agent": 12,
+    "voice-agent-framework": 10,
+    "ai-voice-assistant": 94
+  },
+  "unique_voice_repositories": 115,
+  "catalog_references": 66,
+  "note": "Repository metadata inventory, not source audit or working integrations. Exact licences and code must be reviewed before adapting.",
+  "voice_repositories": [
+    {
+      "repo": "team-telnyx/ai",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "viajatech/agente-isabella",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Java",
+      "archived": false,
+      "screen": "unlikely_video_fit_review",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Liwuyuee/xiaozhi-esp32-local",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "C",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "bentoml/BentoVoiceAgent",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": true,
+      "screen": "archived_hold",
+      "review_state": "README/reference reviewed; detailed code review pending if selected",
+      "note": "Repository archive verified; historical model pipeline reference, not suitable as active dependency."
+    },
+    {
+      "repo": "kaymen99/AI-Voice-assistant",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "vannu07/jarvis",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "TheSolaAI/sola-application",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "GPL-3.0",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "unlikely_video_fit_review",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Anil-matcha/AI-Voice-Agent",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Self-hosted voice agent candidate; source review pending."
+    },
+    {
+      "repo": "Bushido-Arik/arikexploit-ai",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "zeeshan020dev/Jarvis-AI-For-Windows-2026",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "ShaerWare/AI_Secretary_System",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "HTML",
+      "archived": false,
+      "screen": "unlikely_video_fit_review",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "DeekeScript/ad-voice",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "backblaze-labs/awesome-audio-generation",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "CC0-1.0",
+      "language": null,
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "priyanshusta/ZEHEN",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "naveed-gung/nova",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "CheickDiakite-yikes/my-ai-companion",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Xu123-Bob/Jarvis---AI-Desktop-Voice-Companion-",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Hunterdii/Oasis-InfoByte-Python-Tasks",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "mscbuild/ai-local-agents",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "alam025/AI-voice-assistant-with-RAG-powered-customer-support",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Yuan-ManX/Melo",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "lorem111/strawberry-voice",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Kotlin",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Ammaribrahimbinumar/AI-JARVIS-ASSISTANT-OFFLINE-MODE",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "ryanjordan11/open-avatar",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "robbie-wasabi/llmonade",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "FardinHash/ai-calling-agent",
+      "topics": [
+        "ai-voice-assistant",
+        "calling-agent"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "alfitranurr/VISION-MEDICINE",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "muhammedsaban/dudley",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "ibrahimm7004/AI-Voice-Agents",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "AbdulBasiTcs1/ilmzo",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "huangkehao88-bit/xiaozhi-esp32-cam",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "C++",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "buildwithanirudra/E.V.O",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Mahmood-Anaam/voca_grow_agent",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "moadel321/Pipecat-Starter-Kit",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "LankeSathwik7/Interview-Platform",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "partha-09/VenomX-Windows-Voice-Assistant",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "mohitchauhan1324325/Voxara",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "FrankJaco/homeassistant-wwino-addon",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "rohingosling/gem",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "mrstanger32-a11y/boss-ai",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "SChandu7/Voice-Assistant-AI",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "C++",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "harsha-yuvaraj/Iris-Voice-AI",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "LouisFernando1204/yuccAI-frontend",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "NayefNagib/Alan-AiAssistant-Backend",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Arjunheregeek/AimersVoice-The-Intelligent-Voice-of-Education",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "dlacheal/AI-VoiceAssistant",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Java",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "mk-2007/Voice_Agent",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Arnab-Pachal1234/VoiceAgentAI",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "ChingLo2025/call-ai",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Kotlin",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "RaptorBlingx/AVAROS",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "yessasvini23/VOCALIZE-AI-Powered-Speech-Therapy-Accent-Coaching-App",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "NeelPatel31/Customer-Support-Voice-Agent",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "chandurkars/Voice-Buddy-",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "sankalptirpudeex-gif/NavSphere",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "shawnq-msft/azure-voice-live-esp32",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "C",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "bb5667448-code/ai-live-assistant-kit",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": null,
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "antonio5-dev/Polyglot-AI",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "HTML",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "MahamYasir-ai/flexcare-ai-calling-assistant",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Suthar345Piyush/friday",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "chama-x/cortana-living-audio",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Jaweria-B/sophie",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "jay-doctor/full-stack-ai-voice-assistant",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "FarhanRajputFelix/aurexis-core",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "sehrishahmedsangrasi/AltheaLink",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "dui14/smart-home-iot",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "dipzz0/Nova-AI-Voice-Chat-Studio",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "LouisFernando1204/yuccAI-model",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Waris-Ali786/Jarvis-Ai-Voice-Assistant-",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "txhtxh11/pocket-esp-ai-zh",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "C++",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "jeshu1161-tech/Route-X",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "ctrl-rachel/SAHAYATA-AI-Voice-Assistant",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "neomarxcodes/neohealth",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "sdaniasdsd/lingua-pilot",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "lorem111/strawberry-li",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "mufi-ai-official/mufi-ai-official",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "saloprj/dialogbrain-examples",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Ajay-Maury/ai-call-assistant",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "LouisFernando1204/yuccAI-backend",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Go",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "arif6123/ai-voice-assistant-client",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "iamFantom/Personal-Voice-Assistant",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "MirrorFly/White-Label-AI-Chatbot",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "jralphdev/AI-Voice-Conversation",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "0xumutkk/baifrostWallet",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "unlikely_video_fit_review",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "JohnnyBai-1/Y-Board-Flirtbot",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "C++",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "laodou-xiaoyi/xiaoyi-harmony-voice",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "A0DV/AI_Voice_Assistant",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "cozcore07/ai-voice-agent",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "unlikely_video_fit_review",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Socap21/asistente-um",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "muhammadantor/typly-bangla-voice-typing",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "SperryTecnologia/debuga-voz-releases",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "Shell",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "malikhussain9786-code/ai-voice-assistant-vercel",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "HTML",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "arif6123/ai-voice-assistant-server",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "eFroD/wedding-phone-assistant",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "StackWise-Dev-Repo/assemblyai-voice-assistant",
+      "topics": [
+        "ai-voice-assistant"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "intellwe/ai-calling-agent",
+      "topics": [
+        "calling-agent"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "vasikmansuri/universal-calling-agent-toolkit",
+      "topics": [
+        "calling-agent"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "README/reference reviewed; detailed code review pending if selected",
+      "note": "Readme, Apache-2.0; bounded media pipeline and capability reporting; adapted local cue mix, no phone stack imported."
+    },
+    {
+      "repo": "Anupthakurr/callink-Website",
+      "topics": [
+        "calling-agent"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Bhargavi-hash/Sonder",
+      "topics": [
+        "calling-agent"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Ravishankerchaturvedi/voice-agent",
+      "topics": [
+        "calling-agent"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "shivambuildss/ai-lead-qualification-system",
+      "topics": [
+        "calling-agent"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "IHassanshaikh/Calling_agent",
+      "topics": [
+        "calling-agent"
+      ],
+      "observed_license": null,
+      "language": "CSS",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "shantanu-j/Vapi-Voice-Agent",
+      "topics": [
+        "calling-agent"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "adi2025a/Vectra-Orbit",
+      "topics": [
+        "calling-agent"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "muhammadmaroof11/A.L.F.I.E",
+      "topics": [
+        "calling-agent"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "unlikely_video_fit_review",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "gsavla6-hue/ai-voice-calling-agent",
+      "topics": [
+        "calling-agent"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "unpod-ai/unpod",
+      "topics": [
+        "voice-agent-framework"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "slng-ai/unmute",
+      "topics": [
+        "voice-agent-framework"
+      ],
+      "observed_license": "MIT",
+      "language": "Go",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "README/reference reviewed; detailed code review pending if selected",
+      "note": "Readme, MIT; typed declarative pipeline reference; adapted typed cue contract; no compiler imported."
+    },
+    {
+      "repo": "The-Swarm-Corporation/Voice-Agents",
+      "topics": [
+        "voice-agent-framework"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "README/reference reviewed; detailed code review pending if selected",
+      "note": "Readme, Apache-2.0; provider-neutral speech abstraction; adapted explicit provider protocol and timing, no library copied."
+    },
+    {
+      "repo": "analyticsinmotion/voxagent",
+      "topics": [
+        "voice-agent-framework"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Repository discovery, offline voice assistant reference; source/license review pending."
+    },
+    {
+      "repo": "unpod-ai/unpod-python-sdk",
+      "topics": [
+        "voice-agent-framework"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Impulse-Eval/impulse-eval",
+      "topics": [
+        "voice-agent-framework"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_voice",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "kuugy/unpod",
+      "topics": [
+        "voice-agent-framework"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "llmovoice/llmovoice-js",
+      "topics": [
+        "voice-agent-framework"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "abhisheksharma026/ai-phone-assistant",
+      "topics": [
+        "voice-agent-framework"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "unlikely_video_fit_review",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    },
+    {
+      "repo": "Kevin-D-L/aura-voice-agent",
+      "topics": [
+        "voice-agent-framework"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata screen only; no code imported."
+    }
+  ],
+  "existing_references": [
+    {
+      "id": "anthropics:algorithmic-art",
+      "group": "visual-design",
+      "source_repo": "anthropics/skills",
+      "license": "Apache-2.0 (skill LICENSE.txt)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "anthropics:brand-guidelines",
+      "group": "visual-design",
+      "source_repo": "anthropics/skills",
+      "license": "Apache-2.0 (skill LICENSE.txt)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "anthropics:canvas-design",
+      "group": "visual-design",
+      "source_repo": "anthropics/skills",
+      "license": "Apache-2.0 (skill LICENSE.txt)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "anthropics:docx",
+      "group": "documents",
+      "source_repo": "anthropics/skills",
+      "license": "Apache-2.0 (skill LICENSE.txt)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "anthropics:frontend-design",
+      "group": "visual-design",
+      "source_repo": "anthropics/skills",
+      "license": "Apache-2.0 (skill LICENSE.txt)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "anthropics:mcp-builder",
+      "group": "app-integration-primary",
+      "source_repo": "anthropics/skills",
+      "license": "Apache-2.0 (skill LICENSE.txt)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "anthropics:pdf",
+      "group": "documents",
+      "source_repo": "anthropics/skills",
+      "license": "Apache-2.0 (skill LICENSE.txt)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "anthropics:pptx",
+      "group": "documents",
+      "source_repo": "anthropics/skills",
+      "license": "Apache-2.0 (skill LICENSE.txt)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "anthropics:slack-gif-creator",
+      "group": "media-optional",
+      "source_repo": "anthropics/skills",
+      "license": "Apache-2.0 (skill LICENSE.txt)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "anthropics:xlsx",
+      "group": "documents",
+      "source_repo": "anthropics/skills",
+      "license": "Apache-2.0 (skill LICENSE.txt)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "augmentclaude:3d-car-builder",
+      "group": "web-reference-only",
+      "source_repo": null,
+      "license": "MIT declared in skill header",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "augmentclaude:animated-video-studio",
+      "group": "media-optional",
+      "source_repo": null,
+      "license": "License not confirmed; reference only",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "augmentclaude:cad-3d-print-prep",
+      "group": "engineering-cad",
+      "source_repo": null,
+      "license": "MIT declared in skill header",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "augmentclaude:cad-blender-python",
+      "group": "blender-primary",
+      "source_repo": null,
+      "license": "MIT declared in skill header",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "augmentclaude:cad-cadquery-python",
+      "group": "engineering-cad",
+      "source_repo": null,
+      "license": "MIT declared in skill header",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "augmentclaude:cad-fusion-360-design-review",
+      "group": "engineering-cad",
+      "source_repo": null,
+      "license": "MIT declared in skill header",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "augmentclaude:cad-generative-furniture",
+      "group": "engineering-cad",
+      "source_repo": null,
+      "license": "MIT declared in skill header",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "augmentclaude:cad-openscad-parametric",
+      "group": "engineering-cad",
+      "source_repo": null,
+      "license": "MIT declared in skill header",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "augmentclaude:racing-game-graphics",
+      "group": "web-reference-only",
+      "source_repo": null,
+      "license": "MIT declared in skill header",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "augmentclaude:realistic-game-graphics",
+      "group": "visual-design",
+      "source_repo": null,
+      "license": "MIT declared in skill header",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "brag:brag",
+      "group": "media-optional",
+      "source_repo": "latent-spaces/brag",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "brag:brag-slim",
+      "group": "media-optional",
+      "source_repo": "latent-spaces/brag",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "daymade:asr-transcribe-to-text",
+      "group": "audio-transcription-optional",
+      "source_repo": "daymade/claude-code-skills",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "daymade:ppt-creator",
+      "group": "documents",
+      "source_repo": "daymade/claude-code-skills",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "earshot:earshot",
+      "group": "audio-optional",
+      "source_repo": "Leonxlnx/earshot",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "figures4papers:scientific-figure-making",
+      "group": "academic-research",
+      "source_repo": "ChenLiu-1996/figures4papers",
+      "license": "CC BY-NC 4.0; noncommercial use only",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:audio-design",
+      "group": "game-design-engine-neutral",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:camera-systems",
+      "group": "game-design-engine-neutral",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:create-game-assets",
+      "group": "game-design-engine-neutral",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:dialogue-systems",
+      "group": "game-design-engine-neutral",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:game-feel",
+      "group": "game-design-engine-neutral",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:game-ui-ux",
+      "group": "game-design-engine-neutral",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:input-systems",
+      "group": "game-design-engine-neutral",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:level-design",
+      "group": "game-design-engine-neutral",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:physics-tuning",
+      "group": "game-design-engine-neutral",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:unreal-behavior-trees",
+      "group": "unreal-primary",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:unreal-blueprints",
+      "group": "unreal-primary",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:unreal-cpp-gameplay",
+      "group": "unreal-primary",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:unreal-enhanced-input",
+      "group": "unreal-primary",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:unreal-niagara",
+      "group": "unreal-primary",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:unreal-packaging",
+      "group": "unreal-primary",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:threejs-gltf-loading",
+      "group": "web-reference-only",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:game-docs",
+      "group": "game-design-engine-neutral",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gamedev-skills:prototype-fast",
+      "group": "game-design-engine-neutral",
+      "source_repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "gaussian-skills:3dgs-experiment-planner",
+      "group": "academic-research",
+      "source_repo": "jaccen/Awesome-Gaussian-Skills",
+      "license": "Apache-2.0",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "generative-media:muapi-ai-clipping",
+      "group": "media-optional",
+      "source_repo": "SamurAIGPT/Generative-Media-Skills",
+      "license": "MIT (external service terms separate)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "generative-media:muapi-cinema-director",
+      "group": "media-optional",
+      "source_repo": "SamurAIGPT/Generative-Media-Skills",
+      "license": "MIT (external service terms separate)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "generative-media:music-video",
+      "group": "media-optional",
+      "source_repo": "SamurAIGPT/Generative-Media-Skills",
+      "license": "MIT (external service terms separate)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "generative-media:one-shot-video",
+      "group": "media-optional",
+      "source_repo": "SamurAIGPT/Generative-Media-Skills",
+      "license": "MIT (external service terms separate)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "generative-media:product-ad-cinematic",
+      "group": "media-optional",
+      "source_repo": "SamurAIGPT/Generative-Media-Skills",
+      "license": "MIT (external service terms separate)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "generative-media:seedance-2",
+      "group": "media-optional",
+      "source_repo": "SamurAIGPT/Generative-Media-Skills",
+      "license": "MIT (external service terms separate)",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "marketingskills:copy-editing",
+      "group": "content-marketing",
+      "source_repo": "coreyhaines31/marketingskills",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "marketingskills:copywriting",
+      "group": "content-marketing",
+      "source_repo": "coreyhaines31/marketingskills",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "marketingskills:image",
+      "group": "content-marketing",
+      "source_repo": "coreyhaines31/marketingskills",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "superpowers:brainstorming",
+      "group": "engineering-process",
+      "source_repo": "obra/superpowers",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "superpowers:dispatching-parallel-agents",
+      "group": "engineering-process",
+      "source_repo": "obra/superpowers",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "superpowers:executing-plans",
+      "group": "engineering-process",
+      "source_repo": "obra/superpowers",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "superpowers:receiving-code-review",
+      "group": "engineering-process",
+      "source_repo": "obra/superpowers",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "superpowers:requesting-code-review",
+      "group": "engineering-process",
+      "source_repo": "obra/superpowers",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "superpowers:systematic-debugging",
+      "group": "engineering-process",
+      "source_repo": "obra/superpowers",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "superpowers:test-driven-development",
+      "group": "engineering-process",
+      "source_repo": "obra/superpowers",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "superpowers:verification-before-completion",
+      "group": "engineering-process",
+      "source_repo": "obra/superpowers",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "superpowers:writing-plans",
+      "group": "engineering-process",
+      "source_repo": "obra/superpowers",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "superpowers:writing-skills",
+      "group": "engineering-process",
+      "source_repo": "obra/superpowers",
+      "license": "MIT",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "visual-skills:image",
+      "group": "media-optional",
+      "source_repo": "smixs/visual-skills",
+      "license": "CC BY 4.0; attribution required",
+      "status": "reference_only_until_capability_mapped"
+    },
+    {
+      "id": "visual-skills:video",
+      "group": "media-optional",
+      "source_repo": "smixs/visual-skills",
+      "license": "CC BY 4.0; attribution required",
+      "status": "reference_only_until_capability_mapped"
+    }
+  ],
+  "other_topics_to_page_screen": [
+    "video-editor",
+    "video-automation",
+    "youtube-automation",
+    "copywriting",
+    "voice-generator",
+    "voice-ai",
+    "music-generation"
+  ]
+}

@@ -96,3 +96,14 @@ streams native RGB frames directly to the encoder and uses zero intermediate
 PNG frame bytes, avoiding a potentially multi-gigabyte staging sequence.
 This is a bounded storage/resource improvement, not a claimed universal
 wall-clock speedup. Record comparable timings on the intended hardware.
+
+## Trusted frame compositing primitive
+
+Local in-process callers can supply an already decoded, exact-size RGB frame
+through the keyword-only `compose(..., backdrop=frame)` API. The compositor
+retains its keyframed layers and cache while using the supplied frame instead
+of a solid background. The supplied frame is not mutated, and size/mode
+mismatches are refused. This is a composition primitive, not a new remote
+request type, network downloader, or manifest video layer. The caller must
+verify source permissions, frame identity, timing, decoding and resource
+limits separately. JSON manifests and local approval rules are unchanged.
