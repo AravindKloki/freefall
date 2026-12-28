@@ -479,3 +479,12 @@ def test_the_freefall_launcher_hands_every_argument_on_whole(tmp_path):
     done = subprocess.run([found, *tricky], env=env, capture_output=True, text=True, timeout=120)
     assert done.returncode == 7, (done.stdout, done.stderr)
     assert done.stdout.splitlines() == [json.dumps(tricky)], done.stdout
+
+
+def test_companion_worker_handshake_is_checked_both_staged_and_installed():
+    for script in (SCRIPT, CHECK):
+        assert "-I -B -m freefall.companion_worker" in script
+        assert '"request_id":"msi-smoke","action":"capabilities"' in script
+        assert '$Worker.status -ne "done"' in script
+        assert "$Worker.result.network_listener -ne $false" in script
+        assert "$Worker.result.publishes_content -ne $false" in script

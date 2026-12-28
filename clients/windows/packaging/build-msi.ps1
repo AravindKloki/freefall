@@ -245,6 +245,17 @@ Get-ChildItem -LiteralPath $PyDir -Recurse -Directory -Filter "__pycache__" | Re
 if ($LASTEXITCODE -ne 0) { throw "compileall failed" }
 & $Python -I -B -c "import freefall, sys; print('brain', freefall.__name__, sys.version)"
 if ($LASTEXITCODE -ne 0) { throw "the bundled brain does not import" }
+# Exercise the same installed local subprocess entry point a companion will use.
+# No network listener, credentials, model, camera or native screen input.
+$WorkerJson = '{"version":1,"request_id":"msi-smoke","action":"capabilities","params":{}}' |
+  & $Python -I -B -m freefall.companion_worker
+if ($LASTEXITCODE -ne 0) { throw "companion worker handshake failed" }
+$Worker = ($WorkerJson -join "`n") | ConvertFrom-Json
+if ($Worker.version -ne 1 -or $Worker.status -ne "done" -or $Worker.request_id -ne "msi-smoke" -or
+    $Worker.result.network_listener -ne $false -or $Worker.result.publishes_content -ne $false) {
+  throw "invalid companion worker handshake"
+}
+
 # What mcp needs of the pruned pywin32 (Job Objects for stdio child processes).
 & $Python -I -B -c "import pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities; print('pywin32 ok')"
 if ($LASTEXITCODE -ne 0) { throw "pywin32 as pruned does not import" }
