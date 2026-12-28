@@ -190,6 +190,17 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         return review_script(profile, script)
 
     @m.tool()
+    async def freefall_review_editorial_script(profile: dict, script: dict, editorial: dict) -> dict:
+        """Review a supplied source-declared script for factual-claim anchors,
+        evidence excerpts, recency declarations, speaking pace, overlay timing,
+        density and explicit style preferences. Deterministic review only:
+        no source fetching, fact certification, render, or publication.
+        """
+        from ..editorial_review import review_editorial_script
+
+        return review_editorial_script(profile, script, editorial)
+
+    @m.tool()
     async def freefall_review_youtube_reply(comment: str, draft: str, language: str) -> dict:
         """Stage one proposed reply to a supplied comment. Does not post or read accounts."""
         from ..channel_review import review_reply

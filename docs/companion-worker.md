@@ -92,6 +92,16 @@ the added actions and Full-HD profile in the handshake; actual Windows MSI
 installation and phone pairing remain separate acceptance gates.
 
 
+## Editorial review-only jobs
+
+`review_editorial` is a separate typed operation. Its local `plan.json`
+contains exactly `profile`, `script` and `editorial` (see
+[editorial quality review](editorial-quality-review.md)). It returns packet and
+manifest digests, issue codes with beat positions and timing/count summaries,
+not private draft content or source evidence. No output directory is created,
+no approval is issued/consumed, and `render_editorial` is not supported.
+Media rendering still requires its own explicit approved snapshot.
+
 ## Future companion integration acceptance criteria
 
 - Reuse the existing phone UI and keep current features intact; add a narrow versioned task action adapter only after authentication, authorization, local approval and remote cancellation are tested.

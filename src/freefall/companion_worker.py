@@ -145,6 +145,7 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
                 "render_motion",
                 "review_timeline",
                 "render_timeline",
+                "review_editorial",
             ],
             "motion_timeline_profiles": ["vertical", "landscape", "vertical-hd", "landscape-hd"],
             "media_asset_approval": "manifest-and-domain-separated-asset-set-sha256",
@@ -157,7 +158,15 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
             "background_audio_support": "local-hash-bound",
             "contact_sheet_support": "six-frame-png",
         }
-    actions = {"review_shorts", "render_shorts", "review_motion", "render_motion", "review_timeline", "render_timeline"}
+    actions = {
+        "review_shorts",
+        "render_shorts",
+        "review_motion",
+        "render_motion",
+        "review_timeline",
+        "render_timeline",
+        "review_editorial",
+    }
     if action not in actions or set(params) != {"job_id"}:
         raise Rejected("Unsupported action or unexpected parameters")
     kind = action.split("_", 1)[1]
@@ -174,6 +183,45 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
     if is_render and (args.ffmpeg is None or args.ffprobe is None):
         raise Rejected("Local operator must configure trusted media executables")
     job = _job_dir(args.workspace, job_id)
+    if kind == "editorial":
+        # Review-only structured report, not an approved render plan. Do
+        # not return private draft text, URLs, evidence or full error strings
+        # to the companion subprocess's caller.
+        from .editorial_review import review_editorial_script
+
+        raw = _manifest_bytes(job)
+        data = _json(raw)
+        if set(data) != {"profile", "script", "editorial"}:
+            raise Rejected("Invalid editorial job fields")
+        report = review_editorial_script(data["profile"], data["script"], data["editorial"])
+        return {
+            "job_id": job_id,
+            "job_kind": kind,
+            "manifest_sha256": hashlib.sha256(raw).hexdigest(),
+            "packet_sha256": report["packet_sha256"],
+            "editorial_status": report["status"],
+            "requires_review": True,
+            "facts_verified": False,
+            "sources_fetched": False,
+            "rendered": False,
+            "uploaded": False,
+            "linked_claims": report["summary"]["linked_claims"],
+            "linked_source_count": len(report["summary"]["linked_source_ids"]),
+            "issues": [{k: row[k] for k in ("code", "priority", "beat_index")} for row in report["issues"]],
+            "beats": [
+                {
+                    k: row[k]
+                    for k in (
+                        "beat_index",
+                        "duration_ms",
+                        "narration_word_units",
+                        "estimated_narration_ms",
+                        "peak_overlapping_overlays",
+                    )
+                }
+                for row in report["draft"]["beat_details"]
+            ],
+        }
     with TemporaryDirectory(prefix="freefall-worker-") as tmp:
         snapshot = Path(tmp)
         if kind == "shorts":

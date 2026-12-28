@@ -51,3 +51,5 @@ labels or HTTPS provenance, never fetched. Factual beats require declared source
 proof of accuracy, and even a creative beat could contain factual statements. Review separately. Actual voice
 length must be measured before editing; then use the local editorial timeline and independent private upload review.
 The operation does not generate prose itself, infer user preferences, record speech, access a channel, or send messages.
+
+For a more concrete source-claim, copy and timing pass, see [editorial quality review](editorial-quality-review.md). It is an offline review stage, not independent news research or a model-generated script.

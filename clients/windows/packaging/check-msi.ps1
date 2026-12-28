@@ -164,7 +164,8 @@ if ($Worker.version -ne 1 -or $Worker.status -ne "done" -or $Worker.request_id -
     $Worker.result.local_approval_store -ne "expiring-single-use" -or
     $Worker.result.actions -notcontains "review_motion" -or $Worker.result.actions -notcontains "render_motion" -or
     $Worker.result.actions -notcontains "review_timeline" -or $Worker.result.actions -notcontains "render_timeline" -or
-    $Worker.result.motion_timeline_profiles -notcontains "vertical-hd") {
+    $Worker.result.motion_timeline_profiles -notcontains "vertical-hd" -or
+    $Worker.result.actions -notcontains "review_editorial") {
   throw "invalid companion worker handshake"
 }
 
