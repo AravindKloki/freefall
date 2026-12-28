@@ -157,3 +157,23 @@ def test_menu_cancel(tmp_path, monkeypatch, capsys):
     motion_graphics_menu()
     assert "Cancelled" in capsys.readouterr().out
     assert not (tmp_path / "no").exists()
+
+
+def test_trusted_backdrop_keeps_live_frame_and_existing_layers(tmp_path):
+    plan = mg.read_scene(save(tmp_path, fixture(tmp_path)))
+    prepared = [mg._prepare(layer) for layer in plan["layers"]]
+    cache = {}
+    a = Image.new("RGB", (1280, 720), "#1428A0")
+    b = Image.new("RGB", (1280, 720), "#A02814")
+    original = a.tobytes()
+    first = mg.compose(plan, prepared, 0, cache, backdrop=a)
+    later = mg.compose(plan, prepared, 0, cache, backdrop=b)
+    assert first.getpixel((10, 10)) == (20, 40, 160)
+    assert later.getpixel((10, 10)) == (160, 40, 20)
+    assert first.getpixel((140, 300)) == later.getpixel((140, 300)) == (81, 229, 213)
+    assert a.tobytes() == original
+    assert mg.compose(plan, prepared, 0, cache).getpixel((10, 10)) == (16, 37, 52)
+    with pytest.raises(ValueError, match="exact canvas"):
+        mg.compose(plan, prepared, 0, backdrop=Image.new("RGB", (640, 360)))
+    with pytest.raises(ValueError, match="decoded RGB"):
+        mg.compose(plan, prepared, 0, backdrop=Image.new("RGBA", (1280, 720)))

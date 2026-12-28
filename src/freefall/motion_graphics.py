@@ -244,9 +244,20 @@ def _prepare(layer):
     return surface
 
 
-def compose(plan, prepared, frame, cache=None):
-    """Draw back-to-front layers; x/y are the layer center in canvas pixels."""
-    canvas = Image.new("RGBA", FORMATS[plan["format"]], (*plan["background"], 255))
+def compose(plan, prepared, frame, cache=None, *, backdrop=None):
+    """Draw layers over a solid canvas or an already decoded trusted RGB frame.
+
+    Backdrops are only accepted from an in-process caller, not manifest JSON.
+    The caller is responsible for source rights, identity, decoding and timebase.
+    The canvas is independent of the supplied image; the latter is never mutated.
+    """
+    size = FORMATS[plan["format"]]
+    if backdrop is None:
+        canvas = Image.new("RGBA", size, (*plan["background"], 255))
+    else:
+        if not isinstance(backdrop, Image.Image) or backdrop.mode != "RGB" or backdrop.size != size:
+            raise ValueError("Motion backdrop must be a decoded RGB image at the exact canvas size")
+        canvas = backdrop.convert("RGBA")
     for index, (layer, surface) in enumerate(zip(plan["layers"], prepared)):
         state = state_at(layer["keyframes"], frame)
         if state["opacity"] <= 0:
