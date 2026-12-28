@@ -147,3 +147,7 @@ CSI official table export, unique-name and display-unit documentation plus the p
 ### Document editing workflow (U49)
 
 Microsoft WordprocessingML documentation and python-docx MIT v1.2.0 source/license reviewed. Scoped native DOCX copy with exact source and recipe hashes, text escaping, retained formatting bytes, package reopening and no original edits. Independently exercised with python-docx; no additional runtime library or live Office MCP. See [document copy](document-copy.md).
+
+### Scoped game editor readiness (U51)
+
+Reviewed pinned Unity MCP 10.4.0 Python project-info and C# implementation, official Epic project format/directory docs, and retained Unreal MCP reference. Added direct Unity MCP fixed project-info resource with local identity/path/version checks (actual SDK fixture), avoiding nominal scene read tools that can refresh assets and editor-state scanner with extra package roots. Offline Unreal v3 descriptor and Content filename/size inventory. No engine-native live acceptance. See [game editor inspection](game-editor-inspection.md).

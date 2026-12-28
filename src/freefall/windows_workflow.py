@@ -32,6 +32,7 @@ MENU = """\nFreefall for Windows (preview)
   13. Render an original local music score (WAV, stems, MIDI)
   14. Compare normalized structural frame exports (read-only inputs)
   15. Edit exact paragraphs in a new local DOCX copy
+  16. Inspect Unreal project descriptor and Content file inventory
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -524,6 +525,17 @@ def document_copy_menu() -> None:
         print(f"Document copy stopped: {exc}")
 
 
+def game_project_menu() -> None:
+    from .game_project import inspect_unreal
+
+    print("Offline descriptor and file-size inventory only; no editor or asset contents.")
+    try:
+        descriptor = Path(input("Local .uproject path: ").strip().strip('"'))
+        print(json.dumps(inspect_unreal(descriptor), ensure_ascii=True, indent=2))
+    except (OSError, ValueError, RecursionError) as exc:
+        print(f"Unreal inventory stopped: {exc}")
+
+
 def menu(client: Path) -> int:
     """Run until the user quits, preserving the native client's safety gates."""
     try:
@@ -569,8 +581,11 @@ def menu(client: Path) -> int:
             if choice == "15":
                 document_copy_menu()
                 continue
+            if choice == "16":
+                game_project_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–15 or Q.")
+                print("Choose 1–16 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":

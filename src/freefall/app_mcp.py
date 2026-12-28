@@ -255,10 +255,12 @@ def main():
     import argparse
 
     p = argparse.ArgumentParser(description="Inspect a local app MCP or call the reviewed Music Studio profile")
-    p.add_argument("operation", choices=["inventory", "music-inventory", "music-harmony", "music-convert"])
+    p.add_argument("operation", choices=["inventory", "unity-project", "music-inventory", "music-harmony", "music-convert"])
     p.add_argument("--url")
     p.add_argument("--server-name")
     p.add_argument("--server-version")
+    p.add_argument("--project-root")
+    p.add_argument("--unity-version")
     p.add_argument("--bearer", action="store_true", help="Use FREEFALL_APP_MCP_TOKEN for this local endpoint")
     p.add_argument("--node", type=Path)
     p.add_argument("--music-studio-dir", type=Path)
@@ -278,6 +280,16 @@ def main():
         result = asyncio.run(
             inspect_loopback(args.url, name=args.server_name, version=args.server_version, approved=True, token=token)
         )
+    elif args.operation == "unity-project":
+        from .unity_project import inspect_unity
+        if not all((args.url, args.server_version, args.project_root, args.unity_version)):
+            p.error("Select reviewed local Unity server and exact project directory/editor version")
+        token = os.environ.get("FREEFALL_APP_MCP_TOKEN") if args.bearer else None
+        if args.bearer and not token:
+            p.error("Configured local app MCP token missing")
+        result = asyncio.run(inspect_unity(args.url, version=args.server_version,
+                                         project_root=args.project_root, unity_version=args.unity_version,
+                                         approved=True, token=token))
     else:
         if not args.node or not args.music_studio_dir:
             p.error("Select trusted Node and pinned Music Studio package")
