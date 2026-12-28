@@ -4,7 +4,7 @@ The v0.2.0 MSI had no setup screens and no Start menu entry: it copied files
 to Program Files and added bin\\ to PATH, so to a new user it looked like
 nothing happened. The installer now shows the license, its progress and a
 last page that names the install folder; a Start menu entry starts the brain
-and asks for tasks through a cmd launcher (no new program); and Apps and
+and runs a bundled Python workflow menu through a cmd launcher (no new program); and Apps and
 features lists Freefall. The CI and release msi jobs install the built MSI,
 check all of that and remove it (check-msi.ps1). These tests read the files;
 the MSI is built and installed on Windows in CI.
@@ -200,7 +200,7 @@ def test_freefall_brain_cmd_works_by_name_from_path():
         assert needle in CHECK, needle
 
 
-def test_the_launcher_starts_the_brain_once_and_runs_tasks_in_dry_run():
+def test_the_launcher_starts_the_brain_once_and_opens_the_workflow():
     assert START.isascii()
     lines = [ln.strip() for ln in START.splitlines() if not ln.strip().lower().startswith(("rem", "echo"))]
     body = "\n".join(lines)
@@ -215,14 +215,13 @@ def test_the_launcher_starts_the_brain_once_and_runs_tasks_in_dry_run():
     assert '"%CLIENT%" --fake 2>nul && goto ready' in body
     probes = re.findall(r'"%CLIENT%"[^\n]*>nul', body)
     assert len(probes) == 2 and all("--fake" in p for p in probes), probes
-    # Says plainly, before anything, that the Windows preview does not act yet.
-    notice = START.index("It does not click or type yet.")
-    assert notice < START.index('"%CLIENT%"') and "plans each task and shows what it would do" in START
+    # The menu defaults to Preview and only exposes scoped Background after
+    # approval. User requests no longer pass through cmd.exe.
+    notice = START.index("Preview and Guide do not click or type.")
+    assert notice < START.index('"%CLIENT%"')
     assert 'start "Freefall brain" /min "%HERE%freefall-brain.cmd" --only-named-hosted' in body
-    # A typed task stays text: delayed expansion, quotes dropped, one argument.
-    assert "setlocal EnableDelayedExpansion" in body and 'set "TASK=!TASK:"=!"' in body
-    assert '"!CLIENT!" --text "!TASK!"' in body
-    assert "--mode" not in body, "the Start menu entry runs in the client's default mode, dry-run"
+    assert '"%MISSING%" -I -B -m freefall.windows_workflow --client "%CLIENT%"' in body
+    assert "set /p" not in body and "EnableDelayedExpansion" not in body
 
 
 _FAKE_CLIENT = r"""@echo off
@@ -249,7 +248,9 @@ def test_the_launcher_stops_when_the_client_fails_and_never_says_ready(tmp_path)
     script = START.replace(r"bin\freefall-windows.exe", r"bin\freefall-windows.cmd")
     script = script.replace('"%CLIENT%" --fake', 'call "%CLIENT%" --fake')
     script = script.replace('start "Freefall brain" /min "%HERE%', 'call "%HERE%')
-    script = script.replace('set /p "TASK=What should Freefall do? "', "echo TASK-PROMPT& exit /b 0")
+    script = script.replace(
+        '"%MISSING%" -I -B -m freefall.windows_workflow --client "%CLIENT%"', "echo TASK-PROMPT& exit /b 0"
+    )
     # The owner token comes from the bundled Python; the stand-in prints a fixed one.
     token_call = 'call "%MISSING%" -I -B -c "import secrets; print(secrets.token_hex(32))"'
     assert token_call in script
@@ -310,9 +311,12 @@ def test_the_launcher_stops_when_the_client_fails_and_never_says_ready(tmp_path)
     assert code == 0 and started
     stopped(run([1], brain=False), "Free fall (x86) & co\\freefall-brain.cmd")
     stopped(run([1], python=False), "Free fall (x86) & co\\brain\\python\\python.exe")
-    # Unchanged: a brain that answers is reused without its files; one that
-    # starts is waited for, through a crash on a retry; 61 probes then stop.
+    # The menu needs the bundled Python even when a brain already answers.
+    # A responding brain can still be reused without its launcher.
     code, out, probes, started = run([0], brain=False, python=False)
+    assert code == 1 and "file is missing" in out and "TASK-PROMPT" not in out
+    assert probes == 1 and not started
+    code, out, probes, started = run([0], brain=False, python=True)
     assert code == 0 and connected in out and "TASK-PROMPT" in out and probes == 1 and not started
     code, out, probes, started = run([1, -1073741819])
     assert code == 0 and connected in out and probes == 3 and started

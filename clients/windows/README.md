@@ -178,19 +178,32 @@ and `freefall-windows` both work by name in a new terminal (public #1105).
   OpenAI-compatible server without one is named as "set in the brain's
   config". `freefall-brain.cmd` run by hand does not add the flag.
 
-- **What a user sees.** The installer shows the license, its progress and a
-  last page that says where Freefall was installed and that it is in the
-  Start menu (WiX's UI extension, pinned to the WiX version). The Start menu
-  entry "Freefall" (all users) runs `freefall.cmd`. It first says that the
-  Windows preview plans each task and shows what it would do, and does not
-  click or type yet. It starts the brain in its own minimized window through
-  `freefall-brain.cmd`, unless a brain already answers. It waits up to a
-  minute for the connection check to pass (`freefall-windows --fake` with no
-  task: fake backends, so the check installs no input hooks and captures no
-  screen), then asks for tasks and runs each one with `freefall-windows` in
-  dry-run. `cmd.exe` runs both launchers, so no new program ships for them;
-  the build writes them with CRLF line ends. Apps and features lists Freefall
-  with links to the project and its issues, and removes it.
+- **What a user sees.** The Start menu entry "Freefall" runs
+  `freefall.cmd`, checks the brain without capture and starts the bundled
+  brain in a minimized window when needed. Once connected, the installed
+  Python opens the interactive workflow menu:
+
+  1. **Preview** (default): plans only; no mouse or keyboard input.
+  2. **Guide**: asks for guidance; never acts. This is a console workflow,
+     not the macOS visual overlay.
+  3. **Background**: requires an already-open app executable name and an
+     explicit `YES` for that one task. The native client's Private-mode
+     binding, sharing notice and confirmation gate still apply; it will
+     never be launched with `--yes` or `--show-password-managers`.
+  4. **Connection and model diagnostics**: runs the existing doctor
+     without paid provider pings.
+  5. **Q**: exits the menu; close the "Freefall brain" window to stop
+     the bundled brain as well.
+
+  Each task can specify a 1–600 second time limit (default 30). Preview and
+  Guide can share one named app or the whole screen, subject to the client's
+  disclosure/consent. Task punctuation and Unicode are preserved using an
+  argument vector; the task is not interpreted by a command shell. The
+  native client retains its existing emergency stop (Esc twice) and
+  validates target identity and permissions. Drive mode remains unavailable.
+  The package still ships only the existing client and bundled Python;
+  the build writes cmd launchers with CRLF line endings.
+  Apps and features lists Freefall and removes it.
 - **Package check.** Before installing anything, the `msi` CI job and the
   release job run `scripts/ci/check_msi.py tables` on the built MSI. It reads
   the MSI's own database and fails unless it ships `freefall.cmd`, both
