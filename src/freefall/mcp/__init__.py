@@ -171,6 +171,22 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         return {"status": "validated", "cue_count": len(captions), "srt": caption_srt(captions)}
 
     @m.tool()
+    async def freefall_review_youtube_package(package: dict) -> dict:
+        """Validate an inline Shorts/long-form publishing draft and rights declarations.
+        No network, files, account or publishing access; rights are self-declared.
+        """
+        from ..channel_review import review_package
+
+        return review_package(package)
+
+    @m.tool()
+    async def freefall_review_youtube_reply(comment: str, draft: str, language: str) -> dict:
+        """Stage one proposed reply to a supplied comment. Does not post or read accounts."""
+        from ..channel_review import review_reply
+
+        return review_reply(comment, draft, language)
+
+    @m.tool()
     async def freefall_observe():
         """Return the latest JPEG, frame sequence, mode, label and task states."""
         data = await bridge.call("observe")

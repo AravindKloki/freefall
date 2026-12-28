@@ -64,3 +64,38 @@ All are reviewed references, not activated plugins. No third-party code, credent
 If the source is already on your PC, choose **Quick Shorts from a local video file**. Enter its absolute local video path, a fresh output folder, the trusted FFmpeg and FFprobe paths, target clip duration, base title/description, and the actual rights and audience declarations. Uniform or scene-aware splits are supported. The operator explicitly confirms creation; Freefall makes one bounded private source copy for rendering and leaves the original and its folder untouched. URLs and UNC network shares are not accepted by this local path entry point. No custom manifest needs to be written by hand. The phone-facing companion still accepts only approved workspace jobs, not arbitrary paths received over a remote interface.
 
 For offline multilingual draft captions and audio model evaluation, see [multilingual media and voice integration](multilingual-media.md). Auto-caption timing is estimated and always requires review. Recent trend discovery and creator comment replies are not equivalent to media rights or publishing approval.
+
+## Channel operator review
+
+From the creator's supplied automation-kit guidance, the task router recognizes
+`/channel-setup`, `/ideate`, `/script`, `/edit`, `/publish`, `/reply`,
+`/maintain`, `/repurpose` and `/copyright-check` as channel planning intents.
+These route guidance to the assistant, not executable account commands. Begin with
+an accurate viewer promise and original contribution, then align narration and
+production cues; use real analytics and current evidence rather than universal
+CTR thresholds or fabricated trend claims.
+
+Two offline MCP tools support the review stage:
+
+- `freefall_review_youtube_package`: supply an object with format (short or
+  long), duration_seconds, title, description, tags (list), chapters (list of
+  timestamp/label objects; empty if not used), assets (list of name, kind,
+  rights, evidence and attribution objects), made_for_kids and
+  contains_synthetic_media. Asset kinds are video/image/audio/font/other;
+  rights are owned/licensed/public-domain/permission. Include actual source
+  video. The validator checks bounds, title character count, description
+  bytes, tag lengths, chapter ordering/spacing and explicit declarations.
+  Returns private metadata, proposed chapter lines and review warnings;
+  it does not certify licenses or alter the submitted description.
+- `freefall_review_youtube_reply`: supply comment, draft and language.
+  Returns an individual draft for review, not a posted comment. The assistant
+  should respond to the substance and language (including Tamil or Tanglish),
+  without impersonation, fabricated facts or repetitive engagement.
+
+Neither tool reaches the PC bridge, files or the internet; neither uploads
+or replies to a live account. Review actual media and licenses separately.
+See [video metadata](https://developers.google.com/youtube/data/reference/rest/v3/videos),
+[chapters](https://support.google.com/youtube/answer/9884579) and
+[API developer policies](https://developers.google.com/youtube/terms/developer-policies).
+The creator's private skill archive is not redistributed, and its bundled
+script was not executed.
