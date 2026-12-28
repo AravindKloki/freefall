@@ -111,3 +111,14 @@ reviewed. Optional original pinned local adapter implemented, contract tested;
 actual inference blocked until the user obtains gated model access and
 dependencies. No training, cloning, account changes or model distribution.
 See [narration mixing](narration-mixing.md).
+
+### Music and YouTube direct MCP work
+
+New user-supplied music-editor and YouTube-MCP topic inventories and the
+broad workflow audit are in [MCP adoption queue](mcp-adoption-queue.json) and
+[MCP integration roadmap](mcp-integration-roadmap.md). Direct local Music
+Studio 0.17.0 stdio chord analysis and bounded conversion of original ABC
+notation into non-executed Strudel text were tested against the actual
+unmodified package. The MCP inventory mechanism and official YouTube public
+metadata/evidence interfaces are implemented; live YouTube requires a key.
+The larger catalogue and real native device integrations remain pending.
