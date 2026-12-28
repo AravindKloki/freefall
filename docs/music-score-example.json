@@ -1,0 +1,413 @@
+{
+  "version": 1,
+  "title": "Quiet signal",
+  "origin": "original",
+  "rights_note": "Original bounded Freefall electronic underscore example; no reference music or recordings used.",
+  "bpm": 120,
+  "fps": 60,
+  "frames": 720,
+  "tracks": [
+    {
+      "instrument": "warm-pad",
+      "gain_db": -6,
+      "notes": [
+        {
+          "tick": 0,
+          "duration": 1680,
+          "pitch": 50,
+          "velocity": 52
+        },
+        {
+          "tick": 10,
+          "duration": 1670,
+          "pitch": 57,
+          "velocity": 55
+        },
+        {
+          "tick": 20,
+          "duration": 1660,
+          "pitch": 64,
+          "velocity": 58
+        },
+        {
+          "tick": 30,
+          "duration": 1650,
+          "pitch": 69,
+          "velocity": 61
+        },
+        {
+          "tick": 1920,
+          "duration": 1680,
+          "pitch": 53,
+          "velocity": 52
+        },
+        {
+          "tick": 1930,
+          "duration": 1670,
+          "pitch": 60,
+          "velocity": 55
+        },
+        {
+          "tick": 1940,
+          "duration": 1660,
+          "pitch": 69,
+          "velocity": 58
+        },
+        {
+          "tick": 1950,
+          "duration": 1650,
+          "pitch": 76,
+          "velocity": 61
+        },
+        {
+          "tick": 3840,
+          "duration": 1680,
+          "pitch": 48,
+          "velocity": 52
+        },
+        {
+          "tick": 3850,
+          "duration": 1670,
+          "pitch": 55,
+          "velocity": 55
+        },
+        {
+          "tick": 3860,
+          "duration": 1660,
+          "pitch": 62,
+          "velocity": 58
+        },
+        {
+          "tick": 3870,
+          "duration": 1650,
+          "pitch": 67,
+          "velocity": 61
+        },
+        {
+          "tick": 5760,
+          "duration": 1680,
+          "pitch": 55,
+          "velocity": 52
+        },
+        {
+          "tick": 5770,
+          "duration": 1670,
+          "pitch": 62,
+          "velocity": 55
+        },
+        {
+          "tick": 5780,
+          "duration": 1660,
+          "pitch": 69,
+          "velocity": 58
+        },
+        {
+          "tick": 5790,
+          "duration": 1650,
+          "pitch": 74,
+          "velocity": 61
+        },
+        {
+          "tick": 7680,
+          "duration": 1680,
+          "pitch": 50,
+          "velocity": 52
+        },
+        {
+          "tick": 7690,
+          "duration": 1670,
+          "pitch": 57,
+          "velocity": 55
+        },
+        {
+          "tick": 7700,
+          "duration": 1660,
+          "pitch": 65,
+          "velocity": 58
+        },
+        {
+          "tick": 7710,
+          "duration": 1650,
+          "pitch": 72,
+          "velocity": 61
+        },
+        {
+          "tick": 9600,
+          "duration": 1680,
+          "pitch": 48,
+          "velocity": 52
+        },
+        {
+          "tick": 9610,
+          "duration": 1670,
+          "pitch": 55,
+          "velocity": 55
+        },
+        {
+          "tick": 9620,
+          "duration": 1660,
+          "pitch": 64,
+          "velocity": 58
+        },
+        {
+          "tick": 9630,
+          "duration": 1650,
+          "pitch": 69,
+          "velocity": 61
+        }
+      ]
+    },
+    {
+      "instrument": "bass",
+      "gain_db": -3,
+      "notes": [
+        {
+          "tick": 0,
+          "duration": 660,
+          "pitch": 38,
+          "velocity": 80
+        },
+        {
+          "tick": 960,
+          "duration": 490,
+          "pitch": 45,
+          "velocity": 63
+        },
+        {
+          "tick": 1920,
+          "duration": 660,
+          "pitch": 41,
+          "velocity": 80
+        },
+        {
+          "tick": 2880,
+          "duration": 490,
+          "pitch": 48,
+          "velocity": 63
+        },
+        {
+          "tick": 3840,
+          "duration": 660,
+          "pitch": 36,
+          "velocity": 80
+        },
+        {
+          "tick": 4800,
+          "duration": 490,
+          "pitch": 43,
+          "velocity": 63
+        },
+        {
+          "tick": 5760,
+          "duration": 660,
+          "pitch": 43,
+          "velocity": 80
+        },
+        {
+          "tick": 6720,
+          "duration": 490,
+          "pitch": 50,
+          "velocity": 63
+        },
+        {
+          "tick": 7680,
+          "duration": 660,
+          "pitch": 38,
+          "velocity": 80
+        },
+        {
+          "tick": 8640,
+          "duration": 490,
+          "pitch": 45,
+          "velocity": 63
+        },
+        {
+          "tick": 9600,
+          "duration": 660,
+          "pitch": 36,
+          "velocity": 80
+        },
+        {
+          "tick": 10560,
+          "duration": 490,
+          "pitch": 43,
+          "velocity": 63
+        }
+      ]
+    },
+    {
+      "instrument": "soft-keys",
+      "gain_db": -3,
+      "notes": [
+        {
+          "tick": 240,
+          "duration": 300,
+          "pitch": 62,
+          "velocity": 62
+        },
+        {
+          "tick": 900,
+          "duration": 200,
+          "pitch": 69,
+          "velocity": 67
+        },
+        {
+          "tick": 1440,
+          "duration": 300,
+          "pitch": 64,
+          "velocity": 72
+        },
+        {
+          "tick": 2160,
+          "duration": 300,
+          "pitch": 65,
+          "velocity": 67
+        },
+        {
+          "tick": 2820,
+          "duration": 200,
+          "pitch": 72,
+          "velocity": 72
+        },
+        {
+          "tick": 3360,
+          "duration": 300,
+          "pitch": 69,
+          "velocity": 62
+        },
+        {
+          "tick": 4080,
+          "duration": 300,
+          "pitch": 60,
+          "velocity": 72
+        },
+        {
+          "tick": 4740,
+          "duration": 200,
+          "pitch": 67,
+          "velocity": 62
+        },
+        {
+          "tick": 5280,
+          "duration": 300,
+          "pitch": 62,
+          "velocity": 67
+        },
+        {
+          "tick": 6000,
+          "duration": 300,
+          "pitch": 67,
+          "velocity": 62
+        },
+        {
+          "tick": 6660,
+          "duration": 200,
+          "pitch": 74,
+          "velocity": 67
+        },
+        {
+          "tick": 7200,
+          "duration": 300,
+          "pitch": 69,
+          "velocity": 72
+        },
+        {
+          "tick": 7920,
+          "duration": 300,
+          "pitch": 65,
+          "velocity": 67
+        },
+        {
+          "tick": 8580,
+          "duration": 200,
+          "pitch": 72,
+          "velocity": 72
+        },
+        {
+          "tick": 9120,
+          "duration": 300,
+          "pitch": 69,
+          "velocity": 62
+        },
+        {
+          "tick": 9840,
+          "duration": 300,
+          "pitch": 64,
+          "velocity": 72
+        },
+        {
+          "tick": 10500,
+          "duration": 200,
+          "pitch": 69,
+          "velocity": 62
+        },
+        {
+          "tick": 11040,
+          "duration": 300,
+          "pitch": 67,
+          "velocity": 67
+        }
+      ]
+    },
+    {
+      "instrument": "pluck",
+      "gain_db": -5,
+      "notes": [
+        {
+          "tick": 600,
+          "duration": 140,
+          "pitch": 81,
+          "velocity": 60
+        },
+        {
+          "tick": 1080,
+          "duration": 180,
+          "pitch": 74,
+          "velocity": 54
+        },
+        {
+          "tick": 3240,
+          "duration": 160,
+          "pitch": 81,
+          "velocity": 57
+        },
+        {
+          "tick": 4440,
+          "duration": 140,
+          "pitch": 79,
+          "velocity": 60
+        },
+        {
+          "tick": 4920,
+          "duration": 180,
+          "pitch": 72,
+          "velocity": 54
+        },
+        {
+          "tick": 7080,
+          "duration": 160,
+          "pitch": 81,
+          "velocity": 57
+        },
+        {
+          "tick": 8280,
+          "duration": 140,
+          "pitch": 84,
+          "velocity": 60
+        },
+        {
+          "tick": 8760,
+          "duration": 180,
+          "pitch": 77,
+          "velocity": 54
+        },
+        {
+          "tick": 10680,
+          "duration": 330,
+          "pitch": 72,
+          "velocity": 59
+        }
+      ]
+    }
+  ]
+}

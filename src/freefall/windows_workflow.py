@@ -29,6 +29,7 @@ MENU = """\nFreefall for Windows (preview)
   10. Review a private YouTube upload (offline only)
   11. Edit a multi-shot cinematic timeline
   12. Render a keyframed motion-graphics scene (local only)
+  13. Render an original local music score (WAV, stems, MIDI)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -429,6 +430,27 @@ def motion_graphics_menu() -> None:
         print(f"Motion graphics stopped: {exc}")
 
 
+
+def music_score_menu() -> None:
+    from .music_score import read_score, render
+
+    print("Local score only: original or exact user-supplied notes; no music downloads or reference reconstruction.")
+    try:
+        manifest = Path(input("Local score JSON: ").strip().strip('"'))
+        plan = read_score(manifest)
+        print(f"Validated {plan['note_count']} notes, {len(plan['tracks'])} tracks, {plan['frames'] / plan['fps']:.2f} seconds.")
+        print(f"Material declaration: {plan['origin']}. Review source rights and the final sound.")
+        output = Path(input("New output directory: ").strip().strip('"'))
+        if input("Render the local score? Type RENDER: ").strip() != "RENDER":
+            print("Cancelled. Nothing was created.")
+            return
+        report = render(manifest, output, expected_sha256=plan["manifest_sha256"])
+        print(f"Verified {report['samples']} samples. Review music.wav, stems, score.mid and review.json. Nothing uploaded.")
+    except (ValueError, OSError, KeyError, TypeError, RecursionError) as exc:
+        print(f"Music score stopped: {exc}")
+
+
+
 def menu(client: Path) -> int:
     """Run until the user quits, preserving the native client's safety gates."""
     try:
@@ -465,8 +487,11 @@ def menu(client: Path) -> int:
             if choice == "12":
                 motion_graphics_menu()
                 continue
+            if choice == "13":
+                music_score_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–12 or Q.")
+                print("Choose 1–13 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":

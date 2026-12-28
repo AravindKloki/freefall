@@ -213,6 +213,15 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         return review_narrative_script(profile, script, narrative)
 
     @m.tool()
+    async def freefall_review_music_score(score_json: str) -> dict:
+        """Validate inline declarative original or exact user-supplied note data.
+        No protected-work reconstruction, file access, music rendering, downloads,
+        rights certification or publication. Return a hash and timing summary."""
+        from ..music_score import review_score
+
+        return review_score(score_json)
+
+    @m.tool()
     async def freefall_music_studio_harmony(notes: list[str]) -> dict:
         """Call the explicitly enabled, pinned local Music Studio MCP server
         for isolated chord analysis. No music playback, sharing or downloads."""
