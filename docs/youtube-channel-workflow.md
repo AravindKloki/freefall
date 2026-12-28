@@ -125,3 +125,34 @@ bed with silence, applies short fades and a peak limiter. This is static
 background gain, not measured loudness normalization or dynamic voice ducking.
 Review the result for dialogue intelligibility, timing and rights; the report
 records the declared provenance and hash. No account or network is used.
+
+## Private upload transaction review (Windows menu 10)
+
+Select the verified local MP4, publishing package JSON described above, the
+intended channel ID and category ID, and the exact clip SHA-256 reported by
+review.json. This read-only menu rehashes the selected bytes and displays
+a deterministic approval receipt binding the media, channel, category,
+metadata and complete package (including rights declarations). The receipt
+does not certify the media or rights itself. It does not prompt for credentials,
+contact YouTube or publish.
+
+The upload transaction engine now has a narrow adapter interface for an
+eventual owner-authorized official API connection. Tests use only a mocked
+adapter, not real YouTube. Before beginning it checks the approval hash,
+snapshots and rehashes the media, and requires exactly the intended
+authenticated channel. The private metadata includes explicit audience and
+synthetic-media declarations. The transaction reserves a local journal entry
+per channel and media digest before making a write, so an uncertain response
+or second attempt cannot silently start a duplicate. It transfers bounded
+chunks, validates acknowledged progress and requires a completion response
+with the expected channel, private visibility and video ID. Errors after
+reservation require reconciliation; it does not automatically initiate
+another session or log a session URI or token.
+
+Next: implement and test the separately authorized OAuth/network adapter
+against [channels.list](https://developers.google.com/youtube/data/reference/rest/v3/channels/list),
+[videos.insert](https://developers.google.com/youtube/data/reference/rest/v3/videos/insert)
+and the [resumable protocol](https://developers.google.com/youtube/data/guides/using_resumable_upload_protocol).
+Use an owner-approved separate test channel, least-privilege scopes, protected
+local token storage, official endpoint allowlisting and explicit review before
+any actual upload. No live adapter or credential handling ships in this step.

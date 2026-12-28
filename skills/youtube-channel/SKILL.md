@@ -31,3 +31,9 @@ format validation with copyright clearance, actual publication or live analytics
 A local, documented background-audio file may be included in a Shorts manifest
 with its exact SHA-256 and conservative gain. Preserve intelligible speech and
 verify actual output. Never fetch protected music or treat a trend as a license.
+
+Windows menu 10 can prepare a private upload review receipt tied to the
+verified media, intended channel, category and exact metadata/rights package.
+The transaction engine is tested with a mocked adapter only. Never describe
+a review or mock response as a live upload; an uncertain real response would
+require reconciliation rather than automatic duplicate publication.

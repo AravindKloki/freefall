@@ -26,6 +26,7 @@ MENU = """\nFreefall for Windows (preview)
   7. List visible Windows app instances (local only)
   8. YouTube Shorts: create and verify local clips (no upload)
   9. Quick Shorts from a local video file
+  10. Review a private YouTube upload (offline only)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -334,6 +335,29 @@ def quick_video_menu() -> None:
         print(f"Quick Shorts workflow stopped: {exc}")
 
 
+def youtube_upload_review_menu() -> None:
+    from .youtube_upload import prepare_private_upload
+    from .youtube_workflow import _unique_pairs
+
+    print("Offline review only. No Google login, network or upload.")
+    try:
+        source = Path(input("Absolute verified MP4 path: ").strip().strip('"'))
+        package_file = Path(input("Local publishing package JSON: ").strip().strip('"'))
+        with package_file.open("rb") as stream:
+            data = stream.read(65537)
+        if len(data) > 65536:
+            raise ValueError("Publishing package exceeds 64 KiB")
+        package = json.loads(data, object_pairs_hook=_unique_pairs)
+        channel = input("Selected YouTube channel ID: ").strip()
+        category = input("Video category ID: ").strip()
+        digest = input("Verified clip SHA-256 from review.json: ").strip()
+        report = prepare_private_upload(source, package, channel, category, digest)
+        print(json.dumps(report, indent=2))
+        print("Review receipt only. Nothing uploaded; a real account adapter is not configured.")
+    except (OSError, ValueError, TypeError, KeyError, RecursionError) as exc:
+        print(f"Upload review stopped: {exc}")
+
+
 def menu(client: Path) -> int:
     """Run until the user quits, preserving the native client's safety gates."""
     try:
@@ -361,8 +385,11 @@ def menu(client: Path) -> int:
             if choice == "9":
                 quick_video_menu()
                 continue
+            if choice == "10":
+                youtube_upload_review_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–9 or Q.")
+                print("Choose 1–10 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":
