@@ -188,13 +188,13 @@ def blender_menu() -> None:
     print("Use only a trusted Blender project. Automatic Python execution is disabled.")
     choice = (
         input(
-            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   9. Ardent GT   10. Prepare Ardent GT   11. Audit mesh quality   12. Keyframe object/camera in a new copy   13. Render a native camera clip   14. Material, lights and camera in a verified copy   Q. Back [1]: "
+            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   9. Ardent GT   10. Prepare Ardent GT   11. Audit mesh quality   12. Keyframe object/camera in a new copy   13. Render a native camera clip   14. Material, lights and camera in a verified copy   15. Export selected static meshes to verified GLB   Q. Back [1]: "
         )
         .strip()
         .lower()
         or "1"
     )
-    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14"}:
+    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"}:
         return
     try:
         if choice == "8":
@@ -234,7 +234,19 @@ def blender_menu() -> None:
             print(json.dumps(operation(exe, output), indent=2))
             return
         source = Path(input("Full path of the original .blend: ").strip().strip('"'))
-        if choice == "14":
+        if choice == "15":
+            from .blender_glb import export, read_plan
+
+            recipe = Path(input("Local static GLB export JSON: ").strip().strip('"'))
+            plan, digest = read_plan(recipe)
+            original = blender_workflow._digest(blender_workflow._existing_blend(source))
+            print(f"Export {len(plan['objects'])} named meshes at {plan['metres_per_unit']} metres per Blender unit.")
+            output = Path(input("New GLB output path: ").strip().strip('"'))
+            if input("Export the reviewed selection and verify reimport? Type EXPORT: ").strip() != "EXPORT":
+                print("Cancelled. Nothing was exported.")
+                return
+            result = export(exe, source, recipe, output, expected_plan_sha256=digest, expected_source_sha256=original)
+        elif choice == "14":
             from .blender_lookdev import create_copy, read_plan
 
             recipe = Path(input("Local look-development JSON: ").strip().strip('"'))

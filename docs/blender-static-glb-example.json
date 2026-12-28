@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "objects": ["Hood", "Trunk", "Door_L", "Door_R"],
+  "metres_per_unit": 1
+}

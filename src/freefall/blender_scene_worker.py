@@ -94,6 +94,16 @@ def main() -> None:
             result = snapshot(json.loads(args[2]), final=True)
         else:
             raise ValueError("Invalid fixed look-development operation")
+    elif operation in {"static-glb-export", "static-glb-import"}:
+        sys.path.insert(0, str(Path(__file__).parent))
+        from blender_glb_worker import export_selected, import_glb
+
+        if operation == "static-glb-export" and len(args) == 4:
+            result = export_selected(json.loads(args[2]), args[3])
+        elif operation == "static-glb-import" and len(args) == 3:
+            result = import_glb(args[2])
+        else:
+            raise ValueError("Invalid static GLB operation")
     elif operation == "inspect" and len(args) == 2:
         objects = list(scene.objects)
         result = {
