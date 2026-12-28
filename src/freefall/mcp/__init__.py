@@ -180,6 +180,16 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         return review_package(package)
 
     @m.tool()
+    async def freefall_review_content_script(profile: dict, script: dict) -> dict:
+        """Stage a profile-specific script and timed shot list. Each factual beat
+        must reference declared evidence. No generation, persistence, fetching,
+        account access or publication; check claims and actual narration duration.
+        """
+        from ..content_brief import review_script
+
+        return review_script(profile, script)
+
+    @m.tool()
     async def freefall_review_youtube_reply(comment: str, draft: str, language: str) -> dict:
         """Stage one proposed reply to a supplied comment. Does not post or read accounts."""
         from ..channel_review import review_reply
