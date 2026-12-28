@@ -9,7 +9,10 @@ import os
 import re
 import stat
 import time
+import sys
 from pathlib import Path
+
+from . import private_dir
 
 TTL_SECONDS = 900
 MAX_RECEIPT = 2048
@@ -30,17 +33,22 @@ def _paths(workspace: Path, directory: Path, job: str) -> tuple[Path, Path, str]
         or RESERVED.fullmatch(job)
         or store.resolve(strict=True) != store
         or not store.is_dir()
+        or getattr(store.lstat(), "st_file_attributes", 0) & 1024
         or store == root
         or store.is_relative_to(root)
         or root.is_relative_to(store)
     ):
         raise ApprovalError("Approval store must be a separate trusted local directory")
-    # Windows requires a locally configured owner-only ACL; POSIX can check
-    # the directory's owner and permission bits directly.
+    # Fail closed on Windows ACL inspection, just as with POSIX owner/mode.
     if os.name == "posix":
         info = store.stat()
         if info.st_uid != os.getuid() or stat.S_IMODE(info.st_mode) & 0o077:
             raise ApprovalError("Approval directory must be private to the local operator")
+    elif sys.platform == "win32":
+        try:
+            private_dir.require_private_windows_acl(store)
+        except OSError as exc:
+            raise ApprovalError("Approval directory must have a private Windows ACL") from exc
     binding = hashlib.sha256(os.path.normcase(str(root)).encode("utf-8")).hexdigest()
     return store / (job + ".json"), store / (job + ".used"), binding
 
@@ -77,8 +85,11 @@ def consume(workspace: Path, directory: Path, job: str, manifest: str, source: s
     receipt, used, binding = _paths(workspace, directory, job)
     try:
         info = receipt.lstat()
-        if not stat.S_ISREG(info.st_mode) or receipt.resolve(strict=True) != receipt:
+        if (not stat.S_ISREG(info.st_mode) or receipt.resolve(strict=True) != receipt
+                or getattr(info, "st_file_attributes", 0) & 1024):
             raise ApprovalError("Invalid approval receipt")
+        if sys.platform == "win32":
+            private_dir.require_private_windows_acl(receipt)
         with receipt.open("rb") as stream:
             raw = stream.read(MAX_RECEIPT + 1)
         if len(raw) > MAX_RECEIPT:

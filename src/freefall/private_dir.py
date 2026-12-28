@@ -117,6 +117,12 @@ def _ensure_private_dir_windows(path: Path, label: str) -> None:
         )
 
 
+def require_private_windows_acl(path: Path) -> None:
+    """Fail closed without changing ACLs for companion authorization stores."""
+    if access_by_others(*_read_security(path), _current_user_sid()) != "none":
+        raise PermissionError("Companion authorization paths require private Windows ACLs")
+
+
 def _warn(message: str) -> None:
     print(f"warning: {message}", file=sys.stderr)
 
