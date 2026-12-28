@@ -13,6 +13,10 @@ The JSON catalog records exact Git commits, source paths, raw markdown SHA-256 f
 - **Media / marketing**: optional prompts and workflows only. Do not activate paid APIs, upload user data or source protected music without applicable permission. No media-generation runtime is installed by this catalog.
 - **Development process**: use the Superpowers references for scoped plans, root-cause debugging, regression tests, review and verification. The official Codex security and CI references may be consulted as appropriate.
 
+## Project-authored skills
+
+- [Automotive design](../skills/automotive-design/SKILL.md): proportion-first original vehicle design, physical panel and detailing workflow, measured verification. Scoped model guidance and metric packaging validator are implemented; see [workflow](automotive-design-workflow.md). This is a project-authored skill, separate from the 66 imported reference files.
+
 ## Index
 
 | Group | Count |

@@ -18,7 +18,61 @@ def main() -> None:
     args = sys.argv[sys.argv.index("--") + 1 :]
     operation, result_path = args[:2]
     scene = bpy.context.scene
-    if operation == "inspect" and len(args) == 2:
+    if operation in {"create-car", "create-coupe", "create-ardent"} and len(args) == 3:
+        staging = Path(args[2])
+        if staging.is_symlink() or not staging.is_file() or staging.stat().st_size != 0:
+            raise FileExistsError("Expected an empty host-created staging file")
+        sys.path.insert(0, str(Path(__file__).parent))
+        if operation == "create-ardent":
+            from blender_ardent import create_ardent
+
+            result = create_ardent()
+        elif operation == "create-coupe":
+            from blender_coupe import create_coupe
+
+            result = create_coupe()
+        else:
+            from blender_car import create_car
+
+            result = create_car()
+        bpy.context.preferences.filepaths.save_version = 0
+        status = bpy.ops.wm.save_as_mainfile(filepath=str(staging), check_existing=False)
+        if "FINISHED" not in status:
+            raise RuntimeError("Blender did not save the vehicle")
+    elif operation in {"prepare-coupe", "prepare-ardent"} and len(args) == 3:
+        staging = Path(args[2])
+        if staging.is_symlink() or not staging.is_file() or staging.stat().st_size != 0:
+            raise FileExistsError("Expected an empty host-created staging file")
+        sys.path.insert(0, str(Path(__file__).parent))
+        if operation == "prepare-ardent":
+            from blender_ardent_prep import prepare
+        else:
+            from blender_vehicle_prep import prepare
+
+        result = prepare()
+        bpy.context.preferences.filepaths.save_version = 0
+        status = bpy.ops.wm.save_as_mainfile(filepath=str(staging), copy=True, check_existing=False)
+        if "FINISHED" not in status:
+            raise RuntimeError("Blender did not save the prepared vehicle")
+    elif operation in {"verify-coupe", "verify-ardent"} and len(args) == 2:
+        sys.path.insert(0, str(Path(__file__).parent))
+        if operation == "verify-ardent":
+            from blender_ardent_prep import inspect
+        else:
+            from blender_vehicle_prep import inspect
+
+        result = inspect()
+    elif operation == "verify-ardent-source" and len(args) == 2:
+        sys.path.insert(0, str(Path(__file__).parent))
+        from blender_ardent import inspect_clearance
+
+        result = inspect_clearance()
+    elif operation == "audit-mesh" and len(args) == 3:
+        sys.path.insert(0, str(Path(__file__).parent))
+        from blender_mesh_audit import inspect
+
+        result = inspect(args[2])
+    elif operation == "inspect" and len(args) == 2:
         objects = list(scene.objects)
         result = {
             "blender_version": bpy.app.version_string,

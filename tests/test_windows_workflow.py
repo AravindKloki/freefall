@@ -176,6 +176,107 @@ class TestWorkflow(unittest.TestCase):
         self.assertEqual(calls, [])
         blender.assert_called_once()
 
+    def test_car_creation_menu_requires_explicit_confirmation(self):
+        with (
+            patch.object(workflow, "local_exe_path", return_value="blender.exe"),
+            patch("freefall.blender_workflow.create_sports_car") as create,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["3", "blender.exe", "car.blend", "no"]),
+        ):
+            workflow.blender_menu()
+            create.assert_not_called()
+        with (
+            patch.object(workflow, "local_exe_path", return_value="blender.exe"),
+            patch("freefall.blender_workflow.create_sports_car", return_value={"verified": True}) as create,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["3", "blender.exe", "car.blend", "CREATE"]),
+        ):
+            workflow.blender_menu()
+            create.assert_called_once_with(Path("blender.exe"), Path("car.blend"))
+
+    def test_oem_coupe_menu_routes_only_after_create(self):
+        with (
+            patch.object(workflow, "local_exe_path", return_value="blender.exe"),
+            patch("freefall.blender_workflow.create_oem_coupe", return_value={"verified": True}) as create,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["4", "blender.exe", "coupe.blend", "CREATE"]),
+        ):
+            workflow.blender_menu()
+            create.assert_called_once_with(Path("blender.exe"), Path("coupe.blend"))
+
+    def test_production_coupe_menu_requires_prepare(self):
+        with (
+            patch.object(workflow, "local_exe_path", return_value="blender.exe"),
+            patch("freefall.blender_workflow.prepare_oem_coupe", return_value={"verified": True}) as prep,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["5", "blender.exe", "coupe.blend", "prepared.blend", "PREPARE"]),
+        ):
+            workflow.blender_menu()
+            prep.assert_called_once_with(Path("blender.exe"), Path("coupe.blend"), Path("prepared.blend"))
+
+    def test_vehicle_packaging_menu_is_read_only_and_needs_no_blender(self):
+        with (
+            patch(
+                "freefall.automotive_design.validate_packaging_file", return_value={"wheelbase_to_length": 0.575}
+            ) as check,
+            patch.object(workflow, "local_exe_path") as exe,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["7", "vehicle.json"]),
+        ):
+            workflow.blender_menu()
+            check.assert_called_once_with(Path("vehicle.json"))
+            exe.assert_not_called()
+
+    def test_hardpoint_drawing_menu_requires_create_and_needs_no_blender(self):
+        with (
+            patch(
+                "freefall.vehicle_package_layout.create_package_drawing", return_value={"output": "package.svg"}
+            ) as draw,
+            patch.object(workflow, "local_exe_path") as exe,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["8", "hardpoints.json", "package.svg", "no"]),
+        ):
+            workflow.blender_menu()
+            draw.assert_not_called()
+            exe.assert_not_called()
+        with (
+            patch(
+                "freefall.vehicle_package_layout.create_package_drawing", return_value={"output": "package.svg"}
+            ) as draw,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["8", "hardpoints.json", "package.svg", "CREATE"]),
+        ):
+            workflow.blender_menu()
+            draw.assert_called_once_with(Path("hardpoints.json"), Path("package.svg"))
+
+    def test_ardent_menu_routes_after_explicit_confirmation(self):
+        with (
+            patch.object(workflow, "local_exe_path", return_value="blender.exe"),
+            patch("freefall.blender_workflow.create_ardent_gt", return_value={"verified": True}) as create,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["9", "blender.exe", "gt.blend", "CREATE"]),
+        ):
+            workflow.blender_menu()
+            create.assert_called_once_with(Path("blender.exe"), Path("gt.blend"))
+        with (
+            patch.object(workflow, "local_exe_path", return_value="blender.exe"),
+            patch("freefall.blender_workflow.prepare_ardent_gt", return_value={"verified": True}) as prep,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["10", "blender.exe", "gt.blend", "rig.blend", "PREPARE"]),
+        ):
+            workflow.blender_menu()
+            prep.assert_called_once_with(Path("blender.exe"), Path("gt.blend"), Path("rig.blend"))
+
+    def test_mesh_audit_menu_routes_read_only(self):
+        with (
+            patch.object(workflow, "local_exe_path", return_value="blender.exe"),
+            patch("freefall.blender_workflow.audit_mesh", return_value={"mesh_objects": 1}) as audit,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["11", "blender.exe", "asset.blend", "LOD0"]),
+        ):
+            workflow.blender_menu()
+            audit.assert_called_once_with(Path("blender.exe"), Path("asset.blend"), "LOD0")
+
     def test_readiness_probe_retries_only_within_total_deadline(self):
         now = [0.0]
         seen = []

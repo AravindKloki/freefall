@@ -22,7 +22,7 @@ MENU = """\nFreefall for Windows (preview)
   3. Act inside one open app (Background)
   4. Connection and model diagnostics
   5. Open an installed Windows app
-  6. Blender: inspect or edit a project copy
+  6. Blender: inspect, edit a project copy, or create a demo car
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -159,14 +159,67 @@ def blender_menu() -> None:
     from . import blender_workflow
 
     print("Use only a trusted Blender project. Automatic Python execution is disabled.")
-    choice = input("1. Inspect scene   2. Translate an object in a new copy   Q. Back [1]: ").strip().lower() or "1"
-    if choice not in {"1", "2"}:
+    choice = (
+        input(
+            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   9. Ardent GT   10. Prepare Ardent GT   11. Audit mesh quality   Q. Back [1]: "
+        )
+        .strip()
+        .lower()
+        or "1"
+    )
+    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"}:
         return
     try:
+        if choice == "8":
+            from .vehicle_package_layout import create_package_drawing
+
+            source = Path(input("Full path of the hard-point JSON: ").strip().strip('"'))
+            output = Path(input("New package drawing SVG path (must not exist): ").strip().strip('"'))
+            if input(f"Create a new schematic at {str(output)!r}? Type CREATE: ").strip() != "CREATE":
+                print("Cancelled. Nothing was created.")
+                return
+            print(json.dumps(create_package_drawing(source, output), indent=2))
+            return
+        if choice == "7":
+            from .automotive_design import validate_packaging_file
+
+            path = Path(input("Full path of the metric packaging JSON: ").strip().strip('"'))
+            print(json.dumps(validate_packaging_file(path), indent=2))
+            return
+        if choice == "6":
+            from .glb_benchmark import benchmark_glb
+
+            path = Path(input("Full path of the GLB file: ").strip().strip('"'))
+            print(json.dumps(benchmark_glb(path), indent=2))
+            return
         exe = Path(local_exe_path(input("Full path of Blender's installed blender.exe: ")))
+        if choice in {"3", "4", "9"}:
+            output = Path(input("New .blend output path (must not exist): ").strip().strip('"'))
+            label = {"3": "sports car", "4": "1990s coupe", "9": "Ardent GT"}[choice]
+            if input(f"Create an original {label} at {str(output)!r}? Type CREATE: ").strip() != "CREATE":
+                print("Cancelled. No project was created.")
+                return
+            operation = {
+                "3": blender_workflow.create_sports_car,
+                "4": blender_workflow.create_oem_coupe,
+                "9": blender_workflow.create_ardent_gt,
+            }[choice]
+            print(json.dumps(operation(exe, output), indent=2))
+            return
         source = Path(input("Full path of the original .blend: ").strip().strip('"'))
         if choice == "1":
             result = blender_workflow.inspect_scene(exe, source)
+        elif choice == "11":
+            name = input("Exact mesh object name (blank = all active-scene meshes): ")
+            result = blender_workflow.audit_mesh(exe, source, name)
+        elif choice in {"5", "10"}:
+            output = Path(input("New prepared .blend path (must not exist): ").strip().strip('"'))
+            label = "Sora coupe" if choice == "5" else "Ardent GT"
+            if input(f"Prepare a separate {label} to {str(output)!r}? Type PREPARE: ").strip() != "PREPARE":
+                print("Cancelled. Nothing was edited.")
+                return
+            operation = blender_workflow.prepare_oem_coupe if choice == "5" else blender_workflow.prepare_ardent_gt
+            result = operation(exe, source, output)
         else:
             name = input("Exact object name in the active scene: ")
             values = input("Local translation in scene units (X Y Z): ").split()
