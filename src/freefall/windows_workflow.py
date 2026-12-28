@@ -161,13 +161,13 @@ def blender_menu() -> None:
     print("Use only a trusted Blender project. Automatic Python execution is disabled.")
     choice = (
         input(
-            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   9. Ardent GT   10. Prepare Ardent GT   Q. Back [1]: "
+            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   9. Ardent GT   10. Prepare Ardent GT   11. Audit mesh quality   Q. Back [1]: "
         )
         .strip()
         .lower()
         or "1"
     )
-    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10"}:
+    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"}:
         return
     try:
         if choice == "8":
@@ -209,6 +209,9 @@ def blender_menu() -> None:
         source = Path(input("Full path of the original .blend: ").strip().strip('"'))
         if choice == "1":
             result = blender_workflow.inspect_scene(exe, source)
+        elif choice == "11":
+            name = input("Exact mesh object name (blank = all active-scene meshes): ")
+            result = blender_workflow.audit_mesh(exe, source, name)
         elif choice in {"5", "10"}:
             output = Path(input("New prepared .blend path (must not exist): ").strip().strip('"'))
             label = "Sora coupe" if choice == "5" else "Ardent GT"

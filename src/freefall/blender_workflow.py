@@ -122,6 +122,18 @@ def inspect_scene(exe: Path, source: Path) -> dict:
     return _run(exe, source, "inspect")
 
 
+def audit_mesh(exe: Path, source: Path, object_name: str = "") -> dict:
+    """Audit stored meshes in a selected project, without modifying the source."""
+    if len(object_name) > 1024 or "\0" in object_name:
+        raise ValueError("Choose an exact mesh object name or leave blank for all")
+    source = _existing_blend(source)
+    original = _digest(source)
+    report = _run(exe, source, "audit-mesh", object_name, timeout=120)
+    if _digest(source) != original:
+        raise RuntimeError("Source changed during mesh audit; discard the report")
+    return report
+
+
 def translate_object_copy(exe: Path, source: Path, output: Path, object_name: str, delta: Sequence[float]) -> dict:
     """Translate one object in a new copy, then reopen and verify before publishing."""
     source = _existing_blend(source)

@@ -67,6 +67,11 @@ def main() -> None:
         from blender_ardent import inspect_clearance
 
         result = inspect_clearance()
+    elif operation == "audit-mesh" and len(args) == 3:
+        sys.path.insert(0, str(Path(__file__).parent))
+        from blender_mesh_audit import inspect
+
+        result = inspect(args[2])
     elif operation == "inspect" and len(args) == 2:
         objects = list(scene.objects)
         result = {

@@ -33,6 +33,62 @@ class TestBlenderValidation(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("blender"), "Blender is not installed on this test machine")
 class TestBlenderFixture(unittest.TestCase):
+    def test_mesh_audit_detects_defects_without_saving(self):
+        exe = Path(shutil.which("blender"))
+        with tempfile.TemporaryDirectory() as td:
+            source = Path(td) / "audit.blend"
+            script = Path(td) / "fixture.py"
+            script.write_text(
+                "import bpy\n"
+                "bpy.ops.wm.read_factory_settings(use_empty=True)\n"
+                "mesh = bpy.data.meshes.new('Audit mesh')\n"
+                "mesh.from_pydata([(0,0,0),(1,0,0),(0,1,0),(2,0,0),(3,0,0),(4,0,0),(5,0,0)],"
+                "[(5,6)],[(0,1,2),(1,3,4)])\n"
+                "mesh.update()\n"
+                "uv=mesh.uv_layers.new(name='Fixture UV')\n"
+                "for i in range(len(uv.data)): uv.data[i].uv=(0,0)\n"
+                "obj=bpy.data.objects.new('Original',mesh)\n"
+                "bpy.context.scene.collection.objects.link(obj)\n"
+                "copy=obj.copy()\n"
+                "copy.name='Shared'\n"
+                "copy.hide_render=True\n"
+                "bpy.context.scene.collection.objects.link(copy)\n"
+                f"bpy.ops.wm.save_as_mainfile(filepath={str(source)!r})\n",
+                encoding="utf-8",
+            )
+            subprocess.run(
+                [
+                    str(exe),
+                    "--background",
+                    "--factory-startup",
+                    "--disable-autoexec",
+                    "--python-exit-code",
+                    "1",
+                    "--python",
+                    str(script),
+                ],
+                check=True,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+                timeout=90,
+            )
+            before = digest(source)
+            one = workflow.audit_mesh(exe, source, "Original")
+            row = one["objects"][0]
+            self.assertEqual(row["triangles"], 2)
+            self.assertEqual(row["degenerate_triangles"], 1)
+            self.assertEqual(row["loose_edges"], 1)
+            self.assertEqual(row["boundary_edges"], 6)
+            self.assertEqual(row["faces_without_material"], 2)
+            self.assertEqual(row["uv_layers"][0]["degenerate_triangles"], 2)
+            all_meshes = workflow.audit_mesh(exe, source)
+            self.assertEqual(all_meshes["object_triangles"], 4)
+            self.assertEqual(all_meshes["unique_mesh_triangles"], 2)
+            self.assertTrue(all_meshes["objects"][1]["hidden_render"])
+            with self.assertRaises(RuntimeError):
+                workflow.audit_mesh(exe, source, "missing")
+            self.assertEqual(digest(source), before)
+
     def test_create_original_car_and_reopen(self):
         exe = Path(shutil.which("blender"))
         with tempfile.TemporaryDirectory() as td:

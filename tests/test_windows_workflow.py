@@ -267,6 +267,16 @@ class TestWorkflow(unittest.TestCase):
             workflow.blender_menu()
             prep.assert_called_once_with(Path("blender.exe"), Path("gt.blend"), Path("rig.blend"))
 
+    def test_mesh_audit_menu_routes_read_only(self):
+        with (
+            patch.object(workflow, "local_exe_path", return_value="blender.exe"),
+            patch("freefall.blender_workflow.audit_mesh", return_value={"mesh_objects": 1}) as audit,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["11", "blender.exe", "asset.blend", "LOD0"]),
+        ):
+            workflow.blender_menu()
+            audit.assert_called_once_with(Path("blender.exe"), Path("asset.blend"), "LOD0")
+
     def test_readiness_probe_retries_only_within_total_deadline(self):
         now = [0.0]
         seen = []

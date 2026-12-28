@@ -6,6 +6,8 @@ Use Windows menu 6 → 7 to validate a bounded local metric packaging JSON (read
 
 Use Windows menu 6 → 8 to create a fresh SVG hard-point underlay from [the example JSON](vehicle-hardpoint-example.json). It performs coordinate/containment checks, calculates wheel center heights, seat/head clearance, arch travel targets and approximate steering sweep, and flags body-envelope conflicts. The side and plan drawings share a scale; both are deliberately unstyled, so later surfaces respect the package. No overwritten files, no external URLs loaded. See the [package layout reference and provenance](../skills/automotive-design/references/package-layout.md).
 
+Windows menu 6 → 11 performs a read-only stored-mesh audit on an exact named mesh or the active scene. Use [surface and game-asset QA](../skills/automotive-design/references/surface-and-asset-qa.md) to compare the same scope before and after a change. It measures geometry/UV collapse, edge incidence, material assignment and single-armature vertex weights; it does not evaluate modifiers, certify visual fidelity or predict FPS.
+
 ## Example design brief: Ardent GT (original design target now implemented)
 
 The [native Ardent GT benchmark](ardent-gt-benchmark.md) is a fixed implementation of this package; Windows menu 6 → 9/10 create and prepare it in separate verified projects.

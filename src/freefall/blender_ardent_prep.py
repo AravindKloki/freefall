@@ -7,6 +7,7 @@ the actual mesh and poses. Unreal runtime acceptance is separate.
 from __future__ import annotations
 
 import math
+import struct
 
 import bmesh
 import bpy
@@ -66,16 +67,53 @@ def _pack(ob):
     data.uv_layers.active_index = 0
 
 
-def _packed_zero(data):
-    uv = data.uv_layers.get("UV1_Packed")
+def _uv_determinant(coords):
+    (ax, ay), (bx, by), (cx, cy) = coords
+    return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax)
+
+
+def _float32(value):
+    return struct.unpack("f", struct.pack("f", value))[0]
+
+
+def _collapsed(coords):
+    if any(not math.isfinite(v) for uv in coords for v in uv):
+        return True
+    # glTF stores float32 UVs with inverted V; near-coincident values
+    # can collapse when 1 - V is rounded then inverted on import.
+    flipped = [(x, _float32(1.0 - _float32(1.0 - y))) for x, y in coords]
+    return min(abs(_uv_determinant(coords)), abs(_uv_determinant(flipped))) <= 1e-12
+
+
+def _uv_zero(data, name):
+    uv = data.uv_layers.get(name)
     if uv is None:
         return -1
     data.calc_loop_triangles()
     zero = 0
     for tri in data.loop_triangles:
-        a, b, c = (uv.data[i].uv for i in tri.loops)
-        zero += abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) < 1e-12
+        zero += _collapsed([tuple(uv.data[i].uv) for i in tri.loops])
     return zero
+
+
+def _repair_texture_uv(data):
+    """Retain valid authored UVs; give collapsed triangles a packed fallback.
+
+    Only triangular faces are accepted. New UV seams may still need artist
+    review, especially on textured surfaces.
+    """
+    texture = data.uv_layers["UVMap"].data
+    packed = data.uv_layers["UV1_Packed"].data
+    if _uv_zero(data, "UV1_Packed") != 0:
+        raise RuntimeError("Cannot repair UV0 with invalid UV1")
+    for tri in data.loop_triangles:
+        if len(data.polygons[tri.polygon_index].vertices) != 3:
+            raise RuntimeError("Expected triangular faces during UV repair")
+        if _collapsed([tuple(texture[i].uv) for i in tri.loops]):
+            for i in tri.loops:
+                texture[i].uv = packed[i].uv
+    if _uv_zero(data, "UVMap") != 0:
+        raise RuntimeError("Texture UV repair did not eliminate collapsed triangles")
 
 
 def _rig(coll, pivots):
@@ -211,7 +249,7 @@ def prepare():
         mod.use_collapse_triangulate = True
         bpy.ops.object.modifier_apply(modifier=mod.name)
         _clean_triangles(ob.data)
-        if _packed_zero(ob.data):
+        if _uv_zero(ob.data, "UV1_Packed"):
             _pack(ob)
         # Rigid components retain exactly one normalized group after reduction.
         assigned = {i: [] for i in range(len(ob.vertex_groups))}
@@ -227,6 +265,7 @@ def prepare():
                 ob.vertex_groups[i].add(vs, 1, "REPLACE")
     for name in LODS:
         ob = bpy.data.objects[name]
+        _repair_texture_uv(ob.data)
         ob.parent = rig
         mod = ob.modifiers.new("Rigid vehicle skin", "ARMATURE")
         mod.object = rig
@@ -283,6 +322,7 @@ def inspect():
         "triangles": {},
         "geometry_degenerates": {},
         "packed_uv_degenerates": {},
+        "texture_uv_degenerates": {},
         "materials": {},
         "pivot_locations": {},
         "pose_tests": {},
@@ -309,11 +349,13 @@ def inspect():
         data = ob.data
         report["triangles"][name] = _triangles(data)
         zero = sum(t.area < 1e-12 for t in data.loop_triangles)
-        uv_zero = _packed_zero(data)
+        uv_zero = _uv_zero(data, "UV1_Packed")
+        tex_zero = _uv_zero(data, "UVMap")
         report["geometry_degenerates"][name] = zero
         report["packed_uv_degenerates"][name] = uv_zero
-        if zero or uv_zero:
-            raise RuntimeError("Degenerate geometry or packed UV triangle")
+        report["texture_uv_degenerates"][name] = tex_zero
+        if zero or uv_zero or tex_zero:
+            raise RuntimeError("Degenerate geometry or UV triangle")
         if any(not math.isfinite(v) for vert in data.vertices for v in vert.co):
             raise RuntimeError("Nonfinite vertex")
         for uv_name in ("UVMap", "UV1_Packed"):
@@ -371,6 +413,6 @@ def inspect():
     if report["proxies"] != 6:
         raise RuntimeError("Incomplete collision references")
     report["note"] = (
-        "Geometry, hard points, UV1, textures and Blender rigid poses validated; actual Unreal/Chaos import remains untested."
+        "Geometry, hard points, both UV layers and Blender rigid poses checked; fallback texture seams need visual review. Actual Unreal/Chaos import remains untested."
     )
     return report

@@ -27,6 +27,8 @@ Use the [package layout reference](references/package-layout.md) before styling.
 
 ## VISUAL_PROMPT_FORGE — build and verify the output
 
+Use the [surface and asset QA gates](references/surface-and-asset-qa.md) for reference-matched sections, reflection inspection, stored-mesh audit, defect regression and Unreal acceptance. Geometry counts do not establish artistic quality.
+
 - For a mesh request, produce and inspect real geometry and export, not just an image-generation concept. Generate same-scale front/left/rear/right orthographic views and a three-quarter studio render. Record geometry/UV defects, scene triangles (including instances), material primitives, image textures, pivot tests, source rights and export/reimport results; compare reference model and output under the same normalized camera and lighting.
 - For a concept-image request, produce a precise prompt/shot specification: silhouette/packaging, zones, original CMF, consistent views and neutral lighting. Distinguish raster concept from actual mesh.
 - Do not assert production-ready until the intended engine imports, rig/collision and gameplay/performance are tested. Record limitations and revise observed visual failures instead of declaring success from counts alone.
