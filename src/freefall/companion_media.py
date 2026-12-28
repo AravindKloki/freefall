@@ -17,6 +17,7 @@ from pathlib import Path
 from . import editorial_timeline as ed
 from . import motion_graphics as mg
 from . import youtube_workflow as yt
+from . import video_backdrop as vb
 
 
 @contextmanager
@@ -55,6 +56,11 @@ def _copy_verified(asset, destination, limit):
 
 def _declared_assets(data: dict, kind: str):
     if kind == "motion":
+        if data.get("version") == 2:
+            backdrop = data.get("backdrop")
+            if not isinstance(backdrop, dict):
+                raise ValueError("Invalid motion backdrop")
+            yield backdrop.get("asset"), yt.VIDEO_SUFFIXES, vb.MAX_VIDEO
         layers = data.get("layers")
         if not isinstance(layers, list) or not 1 <= len(layers) <= mg.MAX_LAYERS:
             raise ValueError("Invalid motion layer count")
@@ -90,7 +96,9 @@ def snapshot(job: Path, temp: Path, raw: bytes, data: dict, kind: str) -> tuple[
     """
     if not temp.is_dir() or any(temp.iterdir()):
         raise ValueError("Expected empty private snapshot")
-    budget = mg.MAX_ASSET_TOTAL if kind == "motion" else yt.MAX_BYTES
+    budget = (
+        mg.MAX_ASSET_TOTAL + (vb.MAX_VIDEO if data.get("version") == 2 else 0) if kind == "motion" else yt.MAX_BYTES
+    )
     seen = {}
     for declaration, suffixes, limit in _declared_assets(data, kind):
         asset = ed._asset(declaration, job, suffixes)
@@ -135,6 +143,8 @@ def snapshot(job: Path, temp: Path, raw: bytes, data: dict, kind: str) -> tuple[
         frames=plan["frames"],
         asset_set_sha256=aggregate,
     )
+    if kind == "motion":
+        info["backdrop"] = plan["backdrop"] is not None
     return (hashlib.sha256(raw).hexdigest(), aggregate), info
 
 

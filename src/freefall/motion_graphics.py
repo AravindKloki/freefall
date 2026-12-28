@@ -7,6 +7,7 @@ The clip can be used as an input to the separately reviewed editorial timeline.
 from __future__ import annotations
 
 import hashlib
+from contextlib import closing
 import io
 import json
 import math
@@ -20,6 +21,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from . import editorial_timeline as ed
 from . import youtube_workflow as yt
+from . import video_backdrop as vb
 from .media_profiles import PROFILES, get_profile
 from .raw_video import encode_frames
 
@@ -104,10 +106,11 @@ def read_scene(manifest: Path) -> dict:
     if len(raw) > 65536:
         raise ValueError("Motion manifest exceeds 64 KiB")
     plan = json.loads(raw, object_pairs_hook=yt._unique_pairs)
-    _fields(plan, "version format frames background layers", "scene")
+    version = plan.get("version") if isinstance(plan, dict) else None
+    _fields(plan, "version format frames background layers" + (" backdrop" if version == 2 else ""), "scene")
     if (
         type(plan["version"]) is not int
-        or plan["version"] != 1
+        or plan["version"] not in (1, 2)
         or not isinstance(plan["format"], str)
         or plan["format"] not in FORMATS
     ):
@@ -164,7 +167,26 @@ def read_scene(manifest: Path) -> dict:
         if budget > MAX_ASSET_TOTAL:
             raise ValueError("Motion asset budget exceeded")
         layers.append(item)
+    backdrop = None
+    if version == 2:
+        spec = plan["backdrop"]
+        _fields(spec, "asset start_frame framing playback", "backdrop")
+        if (
+            not isinstance(spec["framing"], str)
+            or spec["framing"] not in vb.FRAMINGS
+            or spec["playback"] != "frame-for-frame"
+        ):
+            raise ValueError("Choose fixed backdrop framing and explicit frame-for-frame playback")
+        asset = ed._asset(spec["asset"], manifest.parent, yt.VIDEO_SUFFIXES)
+        if not 0 < asset["path"].stat().st_size <= vb.MAX_VIDEO:
+            raise ValueError("Backdrop exceeds byte budget")
+        backdrop = {
+            **spec,
+            "asset": asset,
+            "start_frame": _int(spec["start_frame"], 0, vb.MAX_START, "backdrop source in-point"),
+        }
     return dict(
+        backdrop=backdrop,
         format=plan["format"],
         frames=frames,
         fps=fps,
@@ -319,10 +341,26 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
             draw = ImageDraw.Draw(contact)
             selected = [round((plan["frames"] - 1) * i / 5) for i in range(6)]
             cache = {}
+            backdrop = plan["backdrop"]
+            if backdrop:
+                asset = backdrop["asset"]
+                source = work / ("backdrop" + asset["path"].suffix.lower())
+                ed._copy(asset, source, vb.MAX_VIDEO)
+                decoded = vb.decode_frames(
+                    ffmpeg,
+                    ffprobe,
+                    source,
+                    start=backdrop["start_frame"],
+                    count=plan["frames"],
+                    size=(width, height),
+                    framing=backdrop["framing"],
+                )
+            else:
+                decoded = (None for _ in range(plan["frames"]))
 
             def frames():
-                for f in range(plan["frames"]):
-                    frame = compose(plan, prepared, f, cache)
+                for f, bg in enumerate(decoded):
+                    frame = compose(plan, prepared, f, cache, backdrop=bg)
                     if f in selected:
                         image = frame.copy()
                         image.thumbnail((tw, th), Image.Resampling.LANCZOS)
@@ -336,64 +374,65 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
             target = work / "motion.mp4"
             budget = 0
             duration = plan["frames"] / fps
-            if fps == 60:
-                # Full-HD motion can generate gigabytes of intermediate
-                # PNGs. The bounded direct pipe avoids those disk writes.
-                timing = encode_frames(
-                    ffmpeg, target, width, height, fps, plan["frames"], (f.tobytes() for f in frames()), timeout=720
-                )
-                frame_seconds = timing["feed_seconds"]
-                streamed = timing["streamed_bytes"]
-                encoder = "streamed-rgb"
-            else:
-                # The baseline on the CI/cloud CPU is faster via staged
-                # 720p PNGs than an uncompressed pipe. Keep the proven
-                # legacy path, now with reuse of unchanged layer surfaces.
-                # Keep fast PNG compression: uncompressed staging used
-                # considerably more disk and was slower on the measured fixture.
-                for f, image in enumerate(frames()):
-                    if time.monotonic() - started > 240:
-                        raise ValueError("Motion frame rendering timed out")
-                    path = work / f"frame-{f:05d}.png"
-                    image.save(path, compress_level=1)
-                    budget += path.stat().st_size
-                    if budget > MAX_FRAME_BYTES:
-                        raise ValueError("Motion frame disk budget exceeded")
-                frame_seconds = time.monotonic() - started
-                yt._run(
-                    ffmpeg,
-                    [
-                        "-nostdin",
-                        "-v",
-                        "error",
-                        "-n",
-                        "-protocol_whitelist",
-                        "file",
-                        "-framerate",
-                        str(fps),
-                        "-i",
-                        str(work / "frame-%05d.png"),
-                        "-an",
-                        "-c:v",
-                        "libx264",
-                        "-preset",
-                        "fast",
-                        "-crf",
-                        "18",
-                        "-pix_fmt",
-                        "yuv420p",
-                        "-threads",
-                        "2",
-                        "-frames:v",
-                        str(plan["frames"]),
-                        "-movflags",
-                        "+faststart",
-                        str(target),
-                    ],
-                    timeout=120,
-                )
-                streamed = 0
-                encoder = "staged-png"
+            with closing(decoded):
+                if fps == 60:
+                    # Full-HD motion can generate gigabytes of intermediate
+                    # PNGs. The bounded direct pipe avoids those disk writes.
+                    timing = encode_frames(
+                        ffmpeg, target, width, height, fps, plan["frames"], (f.tobytes() for f in frames()), timeout=720
+                    )
+                    frame_seconds = timing["feed_seconds"]
+                    streamed = timing["streamed_bytes"]
+                    encoder = "streamed-rgb"
+                else:
+                    # The baseline on the CI/cloud CPU is faster via staged
+                    # 720p PNGs than an uncompressed pipe. Keep the proven
+                    # legacy path, now with reuse of unchanged layer surfaces.
+                    # Keep fast PNG compression: uncompressed staging used
+                    # considerably more disk and was slower on the measured fixture.
+                    for f, image in enumerate(frames()):
+                        if time.monotonic() - started > 240:
+                            raise ValueError("Motion frame rendering timed out")
+                        path = work / f"frame-{f:05d}.png"
+                        image.save(path, compress_level=1)
+                        budget += path.stat().st_size
+                        if budget > MAX_FRAME_BYTES:
+                            raise ValueError("Motion frame disk budget exceeded")
+                    frame_seconds = time.monotonic() - started
+                    yt._run(
+                        ffmpeg,
+                        [
+                            "-nostdin",
+                            "-v",
+                            "error",
+                            "-n",
+                            "-protocol_whitelist",
+                            "file",
+                            "-framerate",
+                            str(fps),
+                            "-i",
+                            str(work / "frame-%05d.png"),
+                            "-an",
+                            "-c:v",
+                            "libx264",
+                            "-preset",
+                            "fast",
+                            "-crf",
+                            "18",
+                            "-pix_fmt",
+                            "yuv420p",
+                            "-threads",
+                            "2",
+                            "-frames:v",
+                            str(plan["frames"]),
+                            "-movflags",
+                            "+faststart",
+                            str(target),
+                        ],
+                        timeout=120,
+                    )
+                    streamed = 0
+                    encoder = "staged-png"
             contact_path = work / "contact.png"
             contact.save(contact_path)
             info = yt.probe(ffprobe, target)
@@ -464,6 +503,7 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                 encoder=encoder,
                 contact_sheet_sha256=yt.sha256(contact_path),
                 uploaded=False,
+                backdrop=({**backdrop, "asset": ed._public_asset(backdrop["asset"])} if backdrop else None),
             )
             contact_path.rename(output / "contact.png")
             target.rename(output / "motion.mp4")

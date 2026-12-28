@@ -415,6 +415,8 @@ def motion_graphics_menu() -> None:
         manifest = Path(input("Local motion scene JSON: ").strip().strip('"'))
         plan = read_scene(manifest)
         print(f"Validated {len(plan['layers'])} layers, {plan['frames'] / plan['fps']:.2f} seconds.")
+        if plan["backdrop"]:
+            print("Local moving backdrop: one source frame per output frame; playback speed may change.")
         ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
         ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
         output = Path(input("New output directory: ").strip().strip('"'))

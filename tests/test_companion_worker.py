@@ -14,13 +14,13 @@ from freefall import companion_worker as worker
 from freefall import youtube_workflow as yt
 
 
-def invoke(action, params, *args, raw=None, request_id="req-1"):
+def invoke(action, params, *args, raw=None, request_id="req-1", timeout=60):
     data = {"version": 1, "request_id": request_id, "action": action, "params": params}
     run = subprocess.run(
         [sys.executable, "-I", "-B", "-m", "freefall.companion_worker", *map(str, args)],
         input=raw if raw is not None else json.dumps(data).encode(),
         capture_output=True,
-        timeout=60,
+        timeout=timeout,
     )
     assert not run.stderr, run.stderr
     return run.returncode, json.loads(run.stdout)
