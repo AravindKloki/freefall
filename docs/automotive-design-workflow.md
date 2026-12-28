@@ -6,7 +6,9 @@ Use Windows menu 6 → 7 to validate a bounded local metric packaging JSON (read
 
 Use Windows menu 6 → 8 to create a fresh SVG hard-point underlay from [the example JSON](vehicle-hardpoint-example.json). It performs coordinate/containment checks, calculates wheel center heights, seat/head clearance, arch travel targets and approximate steering sweep, and flags body-envelope conflicts. The side and plan drawings share a scale; both are deliberately unstyled, so later surfaces respect the package. No overwritten files, no external URLs loaded. See the [package layout reference and provenance](../skills/automotive-design/references/package-layout.md).
 
-## Example design brief: Ardent GT (original design target, not yet a modeled vehicle)
+## Example design brief: Ardent GT (original design target now implemented)
+
+The [native Ardent GT benchmark](ardent-gt-benchmark.md) is a fixed implementation of this package; Windows menu 6 → 9/10 create and prepare it in separate verified projects.
 
 ### CONCEPT_FUSION
 - Class: front-engine rear-drive GT sports coupe. Level 2: near-production / halo. Contemporary interpretation of the early-2010s muscular GT stance, designed for a racing game. Reference principles: long hood and cab-rearward stance, pronounced rear haunch, separate OEM body panels, dark window surround, shared wheel design and texture-led detail. Original DRG and tail graphics; no copied badges or grille.

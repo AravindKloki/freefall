@@ -1,0 +1,37 @@
+"""Fixed design assumptions for the original package-led Ardent GT."""
+
+PACKAGING = dict(
+    length_mm=4800,
+    width_mm=1880,
+    height_mm=1370,
+    wheelbase_mm=2760,
+    front_overhang_mm=1000,
+    rear_overhang_mm=1040,
+    front_track_mm=1620,
+    rear_track_mm=1610,
+    front_tire_width_mm=245,
+    rear_tire_width_mm=265,
+    front_aspect_percent=40,
+    rear_aspect_percent=35,
+    front_rim_mm=482.6,
+    rear_rim_mm=482.6,
+    ground_clearance_mm=120,
+)
+HARDPOINTS = dict(
+    layout="FR",
+    dash_to_axle_mm=640,
+    h_point_x_mm=2200,
+    h_point_z_mm=475,
+    seated_head_envelope_mm=770,
+    inner_roof_z_mm=1320,
+    powertrain_x_min_mm=700,
+    powertrain_x_max_mm=1600,
+    powertrain_z_min_mm=180,
+    powertrain_z_max_mm=750,
+    powertrain_width_mm=740,
+    front_steer_deg=30,
+    jounce_mm=50,
+    arch_clearance_mm=12,
+    front_arch_top_mm=755,
+    rear_arch_top_mm=745,
+)

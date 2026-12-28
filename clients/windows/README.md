@@ -218,6 +218,7 @@ and `freefall-windows` both work by name in a new terminal (public #1105).
      The sixth benchmarks local GLB metadata without opening Blender or loading external resources.
      The seventh validates a local [metric vehicle packaging brief](../../docs/automotive-design-workflow.md).
      The eighth generates a fresh technical side/plan SVG hard-point schematic after CREATE confirmation.
+     Options 9 and 10 create and prepare the [package-led Ardent GT](../../docs/ardent-gt-benchmark.md) with separate wheel and panel pivots, UVs and LODs.
   7. **Q**: exits the menu; close the "Freefall brain" window to stop
      the bundled brain as well.
 

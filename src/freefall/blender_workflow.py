@@ -165,6 +165,17 @@ def create_oem_coupe(exe: Path, output: Path) -> dict:
     return _create_vehicle(exe, output, "create-coupe")
 
 
+def create_ardent_gt(exe: Path, output: Path) -> dict:
+    """Validate the fixed metric package and construct an original Ardent GT."""
+    from .ardent_package import HARDPOINTS, PACKAGING
+    from .automotive_design import VehiclePackaging
+    from .vehicle_package_layout import Hardpoints
+
+    package = Hardpoints(**HARDPOINTS).validate(VehiclePackaging(**PACKAGING))
+    result = _create_vehicle(exe, output, "create-ardent")
+    return {**result, "package_checks": package}
+
+
 def _create_vehicle(exe: Path, output: Path, operation: str) -> dict:
     output = new_blend_path(output)
     fd, name = tempfile.mkstemp(prefix=".freefall-car-", suffix=".blend", dir=output.parent)
@@ -175,8 +186,33 @@ def _create_vehicle(exe: Path, output: Path, operation: str) -> dict:
         inventory = inspect_scene(exe, staged)
         names = {obj["name"] for obj in inventory["objects"]}
         expected = {"Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"}
-        if not expected <= names or "Body | sculpted shell" not in names:
+        if operation == "create-ardent":
+            expected |= {"Body | main shell", "Hood", "Trunk", "Door_L", "Door_R"}
+            if expected <= names:
+                locations = {obj["name"]: obj["location"] for obj in inventory["objects"]}
+                observed = [
+                    locations["Wheel_FL"][0],
+                    locations["Wheel_RL"][0],
+                    abs(locations["Wheel_FL"][1] - locations["Wheel_FR"][1]),
+                    abs(locations["Wheel_RL"][1] - locations["Wheel_RR"][1]),
+                    locations["Wheel_FL"][2],
+                    locations["Wheel_RL"][2],
+                ]
+                intended = [-1.4, 1.36, 1.62, 1.61, 0.3393, 0.33405]
+                if not all(math.isclose(a, b, abs_tol=1e-5) for a, b in zip(observed, intended)):
+                    raise RuntimeError("Reopened Ardent wheel hard points differ from its validated package")
+        else:
+            expected.add("Body | sculpted shell")
+        if not expected <= names:
             raise RuntimeError("Reopened vehicle is missing required components")
+        if operation == "create-ardent":
+            report["clearance_checks"] = _run(exe, staged, "verify-ardent-source")
+            if any(
+                test["body_tire_surface_intersections"]
+                for tests in report["clearance_checks"]["samples"].values()
+                for test in tests
+            ):
+                raise RuntimeError("Ardent source has tire/main-shell intersections at tested package poses")
         os.link(staged, output)
     finally:
         staged.unlink(missing_ok=True)
@@ -185,6 +221,15 @@ def _create_vehicle(exe: Path, output: Path, operation: str) -> dict:
 
 def prepare_oem_coupe(exe: Path, source: Path, output: Path) -> dict:
     """Prepare the fixed Sora template in a separate, verified skeletal asset copy."""
+    return _prepare_vehicle(exe, source, output, "prepare-coupe", "verify-coupe")
+
+
+def prepare_ardent_gt(exe: Path, source: Path, output: Path) -> dict:
+    """Prepare the package-led Ardent with rigid wheel and panel bones in a new copy."""
+    return _prepare_vehicle(exe, source, output, "prepare-ardent", "verify-ardent")
+
+
+def _prepare_vehicle(exe: Path, source: Path, output: Path, prepare: str, verify: str) -> dict:
     source = _existing_blend(source)
     output = new_blend_path(output)
     before = _digest(source)
@@ -192,8 +237,8 @@ def prepare_oem_coupe(exe: Path, source: Path, output: Path) -> dict:
     os.close(fd)
     staging = Path(name)
     try:
-        _run(exe, source, "prepare-coupe", str(staging), timeout=300)
-        verified = _run(exe, staging, "verify-coupe", timeout=120)
+        _run(exe, source, prepare, str(staging), timeout=300)
+        verified = _run(exe, staging, verify, timeout=120)
         if _digest(source) != before:
             raise RuntimeError("Source changed while preparing vehicle")
         os.link(staging, output)

@@ -249,6 +249,24 @@ class TestWorkflow(unittest.TestCase):
             workflow.blender_menu()
             draw.assert_called_once_with(Path("hardpoints.json"), Path("package.svg"))
 
+    def test_ardent_menu_routes_after_explicit_confirmation(self):
+        with (
+            patch.object(workflow, "local_exe_path", return_value="blender.exe"),
+            patch("freefall.blender_workflow.create_ardent_gt", return_value={"verified": True}) as create,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["9", "blender.exe", "gt.blend", "CREATE"]),
+        ):
+            workflow.blender_menu()
+            create.assert_called_once_with(Path("blender.exe"), Path("gt.blend"))
+        with (
+            patch.object(workflow, "local_exe_path", return_value="blender.exe"),
+            patch("freefall.blender_workflow.prepare_ardent_gt", return_value={"verified": True}) as prep,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["10", "blender.exe", "gt.blend", "rig.blend", "PREPARE"]),
+        ):
+            workflow.blender_menu()
+            prep.assert_called_once_with(Path("blender.exe"), Path("gt.blend"), Path("rig.blend"))
+
     def test_readiness_probe_retries_only_within_total_deadline(self):
         now = [0.0]
         seen = []
