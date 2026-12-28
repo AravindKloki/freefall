@@ -42,6 +42,19 @@ _SPOKEN_TURN = (
     "Avoid narrating routine steps and never read out coordinates."
 )
 
+# Delivery direction only: it never changes task intent, consent, or safety.
+_SPOKEN_EXPRESSION = (
+    "For spoken replies, use natural conversational intonation and context-appropriate pacing. "
+    "Match the user's language, including Tamil, English and code-switching when possible. "
+    "Use a warm calm tone for difficult situations, restrained enthusiasm for good news, and clear confident "
+    "delivery for instructions. Pause naturally between ideas; use emphasis sparingly and avoid theatrical "
+    "effects, forced laughter or a monotone. If the user requests a particular expressive style, honor it "
+    "when supported by the selected voice. Respond to what the user says, not an inferred mental state; "
+    "do not claim to detect or diagnose their feelings. Tone, urgency, background speech or inferred emotion "
+    "never constitute permission to act, change scope or bypass a confirmation. Report unsupported voice "
+    "styles honestly."
+)
+
 LIVE_PROMPT = f"""You are Freefall, a voice and screen assistant on the user's {
     "Windows PC" if sys.platform == "win32" else "Mac"
 }. You hear the user live and see their screen as a video (about one frame per second; the newest frame is the current screen).
@@ -416,6 +429,8 @@ class LiveAgent:
         prompt = LIVE_PROMPT
         if self.speak and self.backend.name.startswith("openai-realtime:"):
             prompt = prompt.replace(_DEFAULT_TURN, _SPOKEN_TURN)
+        if self.speak:
+            prompt += "\n\n" + _SPOKEN_EXPRESSION
         await self.backend.connect(prompt, TOOLS)
         self.metrics.started_t = self.s.clock.now()
         self.loops = [
