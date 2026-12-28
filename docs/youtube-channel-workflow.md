@@ -62,3 +62,5 @@ All are reviewed references, not activated plugins. No third-party code, credent
 ## Direct local video path (menu 9)
 
 If the source is already on your PC, choose **Quick Shorts from a local video file**. Enter its absolute local video path, a fresh output folder, the trusted FFmpeg and FFprobe paths, target clip duration, base title/description, and the actual rights and audience declarations. Uniform or scene-aware splits are supported. The operator explicitly confirms creation; Freefall makes one bounded private source copy for rendering and leaves the original and its folder untouched. URLs and UNC network shares are not accepted by this local path entry point. No custom manifest needs to be written by hand. The phone-facing companion still accepts only approved workspace jobs, not arbitrary paths received over a remote interface.
+
+For offline multilingual draft captions and audio model evaluation, see [multilingual media and voice integration](multilingual-media.md). Auto-caption timing is estimated and always requires review. Recent trend discovery and creator comment replies are not equivalent to media rights or publishing approval.

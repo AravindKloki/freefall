@@ -149,6 +149,9 @@ Write-Host "Start menu: Freefall -> $($Link.TargetPath)"
 $Python = Join-Path $InstallDir "brain\python\python.exe"
 & $Python -I -B -c "import freefall.cli, pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities; print('installed brain imports')"
 if ($LASTEXITCODE -ne 0) { throw "the installed brain does not import" }
+# The pinned Windows local-stt runtime must be importable; model downloads stay opt-in.
+& $Python -I -B -c "import onnx_asr, onnxruntime, numpy; print('local STT runtime imports')"
+if ($LASTEXITCODE -ne 0) { throw "local speech runtime does not import" }
 # Exercise the same installed local subprocess entry point a companion will use.
 # No network listener, credentials, model, camera or native screen input.
 $WorkerJson = '{"version":1,"request_id":"msi-smoke","action":"capabilities","params":{}}' |

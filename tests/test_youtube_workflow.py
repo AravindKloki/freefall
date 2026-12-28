@@ -373,6 +373,7 @@ def test_quick_file_path_through_real_menu(media, capsys):
             "NO",
             "NO",
             "NO",
+            "",
             "CREATE",
             "q",
         ],

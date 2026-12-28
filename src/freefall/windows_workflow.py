@@ -301,6 +301,15 @@ def quick_video_menu() -> None:
         if any(value not in ("YES", "NO") for value in (kids, synthetic, scenes)):
             print("Cancelled; explicit choices are required.")
             return
+        model = input("Offline draft captions: whisper:small / whisper:turbo [none]: ").strip()
+        auto_caption = None
+        if model and model != "none":
+            language = input("Caption language (e.g. ta, hi, en, auto) [auto]: ").strip() or "auto"
+            from .media_transcription import caption_spec, check_ready
+
+            auto_caption = caption_spec({"model": model, "language": language})
+            check_ready(auto_caption)
+            print("Draft timing is approximate. Review before burning or publishing.")
         if input("Create local Shorts? Type CREATE: ").strip() != "CREATE":
             print("Cancelled. Nothing was created.")
             return
@@ -318,6 +327,7 @@ def quick_video_menu() -> None:
             made_for_kids=kids == "YES",
             contains_synthetic_media=synthetic == "YES",
             scene_aware=scenes == "YES",
+            auto_caption=auto_caption,
         )
         print(f"Verified {len(report['clips'])} local clips. Nothing uploaded.")
     except (ValueError, OSError, KeyError, TypeError, OverflowError) as exc:

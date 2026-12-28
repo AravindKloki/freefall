@@ -245,6 +245,9 @@ Get-ChildItem -LiteralPath $PyDir -Recurse -Directory -Filter "__pycache__" | Re
 if ($LASTEXITCODE -ne 0) { throw "compileall failed" }
 & $Python -I -B -c "import freefall, sys; print('brain', freefall.__name__, sys.version)"
 if ($LASTEXITCODE -ne 0) { throw "the bundled brain does not import" }
+# The pinned Windows local-stt runtime must be importable; model downloads stay opt-in.
+& $Python -I -B -c "import onnx_asr, onnxruntime, numpy; print('local STT runtime imports')"
+if ($LASTEXITCODE -ne 0) { throw "local speech runtime does not import" }
 # Exercise the same installed local subprocess entry point a companion will use.
 # No network listener, credentials, model, camera or native screen input.
 $WorkerJson = '{"version":1,"request_id":"msi-smoke","action":"capabilities","params":{}}' |

@@ -146,6 +146,9 @@ def read_plan(manifest: Path, *, local_source: Path | None = None) -> dict:
         raise ValueError("Use an authorized local MP4, MOV, MKV or WebM")
     if not 0 < source.stat().st_size <= MAX_BYTES:
         raise ValueError("Source is empty or exceeds the 2 GiB prototype cap")
+    from .media_transcription import caption_spec
+
+    auto_caption = caption_spec(plan.get("auto_caption"))
     clips = plan.get("clips")
     auto = plan.get("auto_split")
     if auto is not None:
@@ -179,6 +182,8 @@ def read_plan(manifest: Path, *, local_source: Path | None = None) -> dict:
         if any(c in title + description for c in "<>") or "\n" in title or "\t" in title:
             raise ValueError("Invalid title or description characters")
         captions = validate_captions(item.get("captions", []), duration)
+        if auto_caption and captions:
+            raise ValueError("Choose reviewed manual captions or automatic draft captions, not both")
         burn = item.get("burn_captions", False)
         if type(burn) is not bool or (burn and not captions):
             raise ValueError("burn_captions requires valid timed captions")
@@ -201,6 +206,7 @@ def read_plan(manifest: Path, *, local_source: Path | None = None) -> dict:
         contains_synthetic_media=plan["contains_synthetic_media"],
         clips=normalized,
         auto_split=auto,
+        auto_caption=auto_caption,
     )
 
 
@@ -358,6 +364,10 @@ def produce(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
 
 
 def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
+    from .media_transcription import caption_quality_warnings, check_ready, draft_clip
+
+    if plan.get("auto_caption"):
+        check_ready(plan["auto_caption"])
     ffmpeg, ffprobe = _tool(ffmpeg, "ffmpeg"), _tool(ffprobe, "ffprobe")
     output = output.absolute()
     if output.exists() or output.is_symlink():
@@ -394,6 +404,8 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
             for clip in plan["clips"]:
                 if clip["start"] + clip["duration"] > info["duration"] + 0.02:
                     raise ValueError("A clip range exceeds the source duration")
+            if plan.get("auto_caption") and not info["audio"]:
+                raise ValueError("Local caption generation requires an audio stream")
             records = []
             for i, clip in enumerate(plan["clips"], 1):
                 filename = f"short-{i:02d}.mp4"
@@ -404,6 +416,12 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
                     "pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps=30"
                 )
                 captions = clip.get("captions", [])
+                transcript = None
+                if plan.get("auto_caption"):
+                    draft = draft_clip(ffmpeg, source, clip["start"], clip["duration"], plan["auto_caption"])
+                    captions = draft["captions"]
+                    transcript = work / f"short-{i:02d}-transcript.json"
+                    transcript.write_text(json.dumps(draft, indent=2, ensure_ascii=False), encoding="utf-8")
                 sidecar = None
                 if captions:
                     sidecar = work / f"short-{i:02d}.srt"
@@ -415,7 +433,7 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
                     filters += (
                         f",subtitles={sidecar.name}:force_style='FontName={font},"
                         "FontSize=16,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
-                        "BorderStyle=1,Outline=2,Shadow=0,Alignment=2,MarginV=54,MarginL=18,MarginR=18'"
+                        "BorderStyle=1,Outline=2,Shadow=0,Alignment=2,MarginV=65,MarginL=18,MarginR=18'"
                     )
                 _run(
                     ffmpeg,
@@ -518,6 +536,12 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
                         caption_sha256=sha256(sidecar) if sidecar else None,
                         caption_count=len(captions),
                         captions_burned=burn,
+                        transcript_file=transcript.name if transcript else None,
+                        transcript_sha256=sha256(transcript) if transcript else None,
+                        caption_timing="estimated_review_required" if transcript else "user_supplied",
+                        caption_quality_warnings=draft["quality_warnings"]
+                        if transcript
+                        else caption_quality_warnings(captions),
                         metadata={
                             "snippet": {"title": clip["title"], "description": clip["description"]},
                             "status": {
@@ -545,6 +569,8 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
                 (work / record["file"]).replace(output / record["file"])
                 if record["caption_file"]:
                     (work / record["caption_file"]).replace(output / record["caption_file"])
+                if record["transcript_file"]:
+                    (work / record["transcript_file"]).replace(output / record["transcript_file"])
             (output / "review.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
             return report
     except BaseException:
@@ -552,6 +578,7 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
         for i in range(1, MAX_CLIPS + 1):
             (output / f"short-{i:02d}.mp4").unlink(missing_ok=True)
             (output / f"short-{i:02d}.srt").unlink(missing_ok=True)
+            (output / f"short-{i:02d}-transcript.json").unlink(missing_ok=True)
         (output / "review.json").unlink(missing_ok=True)
         try:
             output.rmdir()
@@ -575,6 +602,7 @@ def produce_local_file(
     made_for_kids: bool,
     contains_synthetic_media: bool,
     scene_aware: bool = True,
+    auto_caption: dict | None = None,
 ) -> dict:
     """Local operator-selected file to Shorts, without hand-writing a manifest."""
     if not source.is_absolute() or str(source).startswith(("\\", "//")):
@@ -611,6 +639,7 @@ def produce_local_file(
                     "audio_rights_confirmed": audio_rights_confirmed,
                     "made_for_kids": made_for_kids,
                     "contains_synthetic_media": contains_synthetic_media,
+                    "auto_caption": auto_caption,
                     "auto_split": {
                         "seconds": seconds,
                         "scene_aware": scene_aware,
