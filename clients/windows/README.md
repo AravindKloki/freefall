@@ -7,12 +7,23 @@ WebSocket like the macOS app does.
 ```
 freefall-windows [--brain ws://127.0.0.1:8765/v1/session] [--text "..."]
                  [--mode dry-run|background|guide] [--private APP] [--seconds N]
+freefall-windows --list-apps     # local-only inventory, no brain or screen sharing
 freefall-windows --fake ...      # fake backends, any OS: nothing captured or touched
 ```
 
 Dry-run is the default. Full screen is the default capture scope; `--private
-APP` (the executable name, e.g. `notepad`) binds the session to the topmost
-running instance of that app (pid plus process creation time). Background
+APP` binds the session to one visible app process (pid plus process creation
+time). An executable name (e.g. `notepad`) works only if one process matches.
+A path-qualified name must match the reported full executable path (including
+the extension), never a different installation with the same name. If more
+than one process matches, run `--list-apps` and copy the exact
+`pid:PID@START` token. The list is local-only and displays executable file
+names and instance tokens, not document/window titles or screen contents.
+A stale token, closed or minimized app, or reused PID is refused; it never
+falls back to another instance or the whole display. The selected instance's
+visible windows are shared together (not one document in a process).
+The app name used by the sharing notice is refreshed from the pinned
+process; the local token is not sent as the app name to the brain. Background
 mode needs `--private APP`: it only acts on the bound app, and a full-screen
 session binds none. The client prints what it shares before the first
 frame, and Windows draws its yellow capture border around it while the run
@@ -28,10 +39,15 @@ them before sharing that list.
 Esc twice stops everything.
 
 Command results and replies go to stdout. The exit status is 0 when the task
-is done, when you stopped it with Esc twice, or when there was no `--text`
-(a connection check); 1 when the brain stopped the task, `--seconds` ran out
-first or the run failed (no brain, for one), with the reason on stderr; 2 for bad arguments, including a blank
-`--text`. The Linux client (`freefall-linux`) shares this runner.
+is reported done by the brain, when you stopped it with Esc twice, or when
+there was no `--text` (a connection check); 1 when any requested task stopped,
+`--seconds` ran out or the run failed; 2 for bad arguments, including a blank
+`--text`; 4 when the brain explicitly needs your answer. The Linux client
+(`freefall-linux`) shares this runner. A numbered user task list waits for all
+its requested tasks, ignoring model-created subtasks. Outcome-capable brains
+distinguish a question from completion; legacy brains may not. Review actual
+saved results rather than treating a brain report or exit code as proof of
+artifact correctness.
 
 If every build script fails on Windows with `LNK1104: cannot open file
 ...build_script_build-*.exe`, the checkout path is too long: files under
@@ -189,8 +205,8 @@ and `freefall-windows` both work by name in a new terminal (public #1105).
   1. **Preview** (default): plans only; no mouse or keyboard input.
   2. **Guide**: asks for guidance; never acts. This is a console workflow,
      not the macOS visual overlay.
-  3. **Background**: requires an already-open app executable name and an
-     explicit `YES` for that one task. The native client's Private-mode
+  3. **Background**: requires an already-open app executable name or exact
+     instance token from option 7, and an explicit `YES` for that one task. The native client's Private-mode
      binding, sharing notice and confirmation gate still apply; it will
      never be launched with `--yes` or `--show-password-managers`.
   4. **Connection and model diagnostics**: runs the existing doctor
@@ -219,7 +235,11 @@ and `freefall-windows` both work by name in a new terminal (public #1105).
      The seventh validates a local [metric vehicle packaging brief](../../docs/automotive-design-workflow.md).
      The eighth generates a fresh technical side/plan SVG hard-point schematic after CREATE confirmation.
      Options 9 and 10 create and prepare the [package-led Ardent GT](../../docs/ardent-gt-benchmark.md) with separate wheel and panel pivots, UVs and LODs.
-  7. **Q**: exits the menu; close the "Freefall brain" window to stop
+     Option 11 audits stored Blender mesh quality.
+  7. **List visible Windows app instances**: local, read-only enumeration;
+     copy a fresh exact token for the app prompt. No screen capture, task,
+     model call or input occurs. A 15-second menu timeout bounds the listing.
+  8. **Q**: exits the menu; close the "Freefall brain" window to stop
      the bundled brain as well.
 
   Each task can specify a 1–600 second time limit (default 30). Preview and

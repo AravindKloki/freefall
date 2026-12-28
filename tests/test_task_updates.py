@@ -83,6 +83,42 @@ def test_updates_include_both_sides_of_a_switch_and_note_and_origin_changes():
     asyncio.run(run())
 
 
+def test_terminal_outcome_is_opt_in_and_task_question_is_not_completion():
+    async def run():
+        async with session() as s:
+            s.capabilities.add("task.outcome")
+            task = s.tasks.add("prepare the document", activate=True)
+            s.user_tasks.add(task.id)
+            s.current = task.id
+            await s.publish_tasks()
+            active = take_updates(s)[0]
+            assert active["state"] == "active"
+            assert "outcome" not in active
+            s.asked.add(task.id)
+            s.tasks.done(task.id)
+            s.current = None
+            await s.publish_tasks()
+            asked = take_updates(s)[0]
+            assert asked["state"] == "done" and asked["outcome"] == "needs_input"
+            # A change in only the terminal outcome still publishes a row.
+            s.asked.discard(task.id)
+            await s.publish_tasks()
+            assert take_updates(s)[0]["outcome"] == "completed"
+            s.stopped.add(task.id)
+            await s.publish_tasks()
+            stopped = take_updates(s)[0]
+            assert stopped["state"] == "stopped" and stopped["outcome"] == "stopped"
+
+        async with session() as legacy:
+            task = legacy.tasks.add("prepare the document", activate=True)
+            legacy.asked.add(task.id)
+            legacy.tasks.done(task.id)
+            await legacy.publish_tasks()
+            assert "outcome" not in take_updates(legacy)[0]
+
+    asyncio.run(run())
+
+
 def test_retry_only_the_undelivered_task():
     async def run():
         async with session() as s:

@@ -428,44 +428,156 @@ pub fn exe_matches(image_path: &str, name: &str) -> bool {
     })
 }
 
-/// Pick the app instance for `--private NAME`: the process of the topmost
-/// visible window whose executable matches. `image` answers the image path
-/// of a pid (QueryFullProcessImageNameW).
+/// A local-only inventory entry. Select the process instance, not a single
+/// document/window: Private mode shares that instance's visible windows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AppChoice {
+    pub executable: String,
+    pub binding: TargetBinding,
+}
+
+impl AppChoice {
+    pub fn selector(&self) -> String {
+        format!("pid:{}@{}", self.binding.pid, self.binding.start_time)
+    }
+}
+
+const MAX_APPS: usize = 80;
+
+pub fn executable_file_name(path: &str) -> Option<&str> {
+    path.rsplit(['\\', '/']).next().filter(|name| !name.is_empty())
+}
+
+/// Bounded local list of visible, verified app instances. No window titles,
+/// document paths, or screenshot data are read by this function. Never
+/// include known shared frame hosts, even when enumerating by process.
+pub fn app_choices(windows: &[(isize, WindowInfo)], image: &dyn Fn(u32) -> Option<String>) -> (Vec<AppChoice>, usize) {
+    let mut seen = std::collections::HashSet::new();
+    let mut choices = Vec::new();
+    let mut omitted = 0;
+    for (_, window) in windows.iter().filter(|(_, w)| w.on_screen) {
+        let binding = window.owner;
+        if binding.pid == 0 || binding.start_time == 0 || !seen.insert(binding) {
+            continue;
+        }
+        let Some(path) = image(binding.pid) else { continue };
+        if refusal(&path).is_some() {
+            continue;
+        }
+        let Some(file) = executable_file_name(&path) else {
+            continue;
+        };
+        if choices.len() == MAX_APPS {
+            omitted += 1;
+        } else {
+            choices.push(AppChoice {
+                executable: file.to_string(),
+                binding,
+            });
+        }
+    }
+    (choices, omitted)
+}
+
+/// A selector pasted from the local inventory. Both numbers are mandatory:
+/// a PID alone is not a stable identity. A malformed token fails closed.
+fn parse_selector(name: &str) -> Result<Option<TargetBinding>, String> {
+    let Some(rest) = name.strip_prefix("pid:") else {
+        return Ok(None);
+    };
+    let invalid = || "invalid app instance selector; run --list-apps and copy a fresh pid:PID@START token".to_string();
+    let (pid, start) = rest.split_once('@').ok_or_else(invalid)?;
+    if pid.is_empty()
+        || start.is_empty()
+        || !pid.bytes().all(|b| b.is_ascii_digit())
+        || !start.bytes().all(|b| b.is_ascii_digit())
+    {
+        return Err(invalid());
+    }
+    let binding = TargetBinding {
+        pid: pid.parse().map_err(|_| invalid())?,
+        start_time: start.parse().map_err(|_| invalid())?,
+    };
+    if binding.pid == 0 || binding.start_time == 0 {
+        return Err(invalid());
+    }
+    Ok(Some(binding))
+}
+
+/// Path-qualified requests must match that reported executable path,
+/// never another installation with the same file name. No filesystem
+/// resolution or launch occurs here; if uncertain, choose a fresh selector.
+fn target_name_matches(image_path: &str, name: &str) -> bool {
+    if name.contains(['\\', '/', ':']) {
+        image_path
+            .replace('/', "\\")
+            .eq_ignore_ascii_case(&name.replace('/', "\\"))
+    } else {
+        exe_matches(image_path, name)
+    }
+}
+
+/// Bind one visible process instance by an exact selector, exact reported
+/// path or unambiguous executable name. A reused PID, closed window or multiple
+/// named instances cannot silently switch the task to a different app.
 pub fn find_target(
     windows: &[(isize, WindowInfo)],
     name: &str,
     image: &dyn Fn(u32) -> Option<String>,
 ) -> Result<TargetBinding, String> {
+    if let Some(binding) = parse_selector(name)? {
+        if !windows.iter().any(|(_, w)| w.on_screen && w.owner == binding) {
+            return Err("app instance is no longer visible or has restarted; run --list-apps again".into());
+        }
+        let path = image(binding.pid)
+            .ok_or_else(|| "app instance identity could not be read; run --list-apps again".to_string())?;
+        if let Some(refused) = refusal(&path) {
+            return Err(refused);
+        }
+        if executable_file_name(&path).is_none() {
+            return Err("app instance executable could not be read".into());
+        }
+        return Ok(binding);
+    }
     if let Some(refused) = refusal(name) {
         return Err(refused);
     }
-    windows
-        .iter()
-        .filter(|(_, w)| w.on_screen)
-        .find(|(_, w)| image(w.owner.pid).is_some_and(|p| exe_matches(&p, name)))
-        .map(|(_, w)| w.owner)
-        .ok_or_else(|| {
-            let missing = format!("no visible window of an app named {name:?}; start it first");
-            // Windows Terminal draws cmd, PowerShell and every other console
-            // program it hosts, so those have no window of their own and
-            // `--private cmd` finds nothing (public #919). Binding Windows
-            // Terminal instead would share every Terminal window and every
-            // tab, other programs' included, so Private mode never does that
-            // and the hint does not suggest it.
-            let terminal = windows
-                .iter()
-                .any(|(_, w)| w.on_screen && image(w.owner.pid).is_some_and(|p| exe_matches(&p, TERMINAL)));
-            if terminal && !exe_matches(name, TERMINAL) {
-                let stem = name.rsplit(['\\', '/']).next().unwrap_or(name);
-                format!(
-                    "{missing}. If it runs in Windows Terminal, Private mode cannot share it: Windows \
+    let mut matching = std::collections::HashSet::new();
+    let mut inspected = std::collections::HashSet::new();
+    for (_, w) in windows.iter().filter(|(_, w)| w.on_screen) {
+        if inspected.insert(w.owner)
+            && image(w.owner.pid).is_some_and(|p| refusal(&p).is_none() && target_name_matches(&p, name))
+        {
+            matching.insert(w.owner);
+        }
+    }
+    if matching.len() > 1 {
+        return Err(format!(
+            "multiple visible instances match {name:?}; run --list-apps and copy the exact pid:PID@START selector"
+        ));
+    }
+    matching.into_iter().next().ok_or_else(|| {
+        let missing = format!("no visible window of an app named {name:?}; start it first");
+        // Windows Terminal draws cmd, PowerShell and every other console
+        // program it hosts, so those have no window of their own and
+        // `--private cmd` finds nothing (public #919). Binding Windows
+        // Terminal instead would share every Terminal window and every
+        // tab, other programs' included, so Private mode never does that
+        // and the hint does not suggest it.
+        let terminal = windows
+            .iter()
+            .any(|(_, w)| w.on_screen && image(w.owner.pid).is_some_and(|p| exe_matches(&p, TERMINAL)));
+        if terminal && !exe_matches(name, TERMINAL) {
+            let stem = name.rsplit(['\\', '/']).next().unwrap_or(name);
+            format!(
+                "{missing}. If it runs in Windows Terminal, Private mode cannot share it: Windows \
                      Terminal shows it inside a window whose tabs can hold other programs. Start it in \
                      a console window of its own (conhost.exe {stem}) and try again"
-                )
-            } else {
-                missing
-            }
-        })
+            )
+        } else {
+            missing
+        }
+    })
 }
 
 /// The executable that hosts console programs on Windows 11 (public #919).
@@ -520,6 +632,11 @@ pub fn find_target_in(
         return Err(refused);
     }
     find_target(&window_infos(raws, start_time), name, image).map_err(|missing| {
+        // Instance selection never falls back to a name or discloses
+        // unrelated document titles. The user can refresh the local list.
+        if name.starts_with("pid:") || missing.starts_with("multiple visible instances") {
+            return missing;
+        }
         let lines = considered(raws, start_time, image, title);
         if lines.is_empty() {
             return format!("{missing}. No visible window was found at all");
@@ -1627,5 +1744,135 @@ mod layout_tests {
         assert_eq!(stale_monitor_keys(&old, &new), vec![-1, -2]);
         let shorter = vec![m(1, [0, 0, 100, 100])];
         assert_eq!(stale_monitor_keys(&old, &shorter), vec![-2]);
+    }
+}
+
+#[cfg(test)]
+mod app_instance_tests {
+    use super::*;
+
+    fn w(pid: u32, start_time: u64, on_screen: bool, hwnd: isize) -> (isize, WindowInfo) {
+        (
+            hwnd,
+            WindowInfo {
+                owner: TargetBinding { pid, start_time },
+                rect: [0.0, 0.0, 100.0, 100.0],
+                on_screen,
+            },
+        )
+    }
+
+    fn image(pid: u32) -> Option<String> {
+        match pid {
+            1 => Some(r"C:\Apps\editor.exe".into()),
+            2 => Some(r"D:\Portable\EDITOR.EXE".into()),
+            3 => Some(r"C:\Windows\WindowsTerminal.exe".into()),
+            4 => Some(r"C:\Windows\ApplicationFrameHost.exe".into()),
+            5 => Some(r"C:\Apps\hidden.exe".into()),
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn inventory_lists_distinct_visible_verified_instances_without_titles_or_paths() {
+        let windows = vec![
+            w(1, 10, true, 10),
+            w(1, 10, true, 11),
+            w(2, 20, true, 12),
+            w(3, 30, true, 13),
+            w(4, 40, true, 14),
+            w(5, 50, false, 15),
+            w(6, 60, true, 16),
+        ];
+        let (apps, omitted) = app_choices(&windows, &image);
+        assert_eq!(omitted, 0);
+        assert_eq!(apps.len(), 2);
+        assert_eq!(apps[0].executable, "editor.exe");
+        assert_eq!(apps[1].executable, "EDITOR.EXE");
+        assert_eq!(apps[0].selector(), "pid:1@10");
+        assert_eq!(apps[1].selector(), "pid:2@20");
+    }
+
+    #[test]
+    fn name_matches_one_process_with_many_windows_but_refuses_ambiguity() {
+        let windows = vec![w(1, 10, true, 10), w(1, 10, true, 11), w(2, 20, true, 12)];
+        assert!(
+            find_target(&windows, "editor", &image)
+                .unwrap_err()
+                .contains("multiple visible instances")
+        );
+        assert_eq!(
+            find_target(&windows[..2], "editor", &image).unwrap(),
+            windows[0].1.owner
+        );
+    }
+
+    #[test]
+    fn explicit_executable_path_never_matches_another_installation() {
+        let windows = vec![w(1, 10, true, 10), w(2, 20, true, 12)];
+        assert_eq!(
+            find_target(&windows, "D:/Portable/editor.exe", &image).unwrap(),
+            windows[1].1.owner
+        );
+        assert!(find_target(&windows[..1], r"D:\Portable\editor.exe", &image).is_err());
+        assert!(find_target(&windows, r"X:\Missing\editor.exe", &image).is_err());
+    }
+
+    #[test]
+    fn selector_pins_instance_even_if_another_matching_window_is_topmost() {
+        let windows = vec![w(2, 20, true, 12), w(1, 10, true, 10)];
+        assert_eq!(find_target(&windows, "pid:1@10", &image).unwrap(), windows[1].1.owner);
+        // Same PID restarted, or original closed, or minimized: never bind
+        // a different matching instance or expand to the whole display.
+        for list in [
+            vec![w(1, 11, true, 10), w(2, 20, true, 12)],
+            vec![w(2, 20, true, 12)],
+            vec![w(1, 10, false, 10)],
+        ] {
+            assert!(find_target(&list, "pid:1@10", &image).is_err());
+        }
+    }
+
+    #[test]
+    fn selectors_never_bypass_shared_host_refusals_or_unknown_processes() {
+        let windows = vec![w(3, 30, true, 13), w(4, 40, true, 14), w(6, 60, true, 16)];
+        for token in [
+            "pid:3@30",
+            "pid:4@40",
+            "pid:6@60",
+            "pid:3",
+            "pid:3@",
+            "pid:0@30",
+            "pid:1@0",
+            "pid:+3@30",
+            "pid:3@30@4",
+            "pid:4294967296@1",
+            "pid:1@18446744073709551616",
+        ] {
+            assert!(find_target(&windows, token, &image).is_err(), "{token}");
+        }
+    }
+
+    #[test]
+    fn inventory_is_bounded_and_does_not_duplicate_processes() {
+        let windows: Vec<_> = (1..=83).map(|i| w(i, u64::from(i), true, i as isize)).collect();
+        let (apps, omitted) = app_choices(&windows, &|_| Some(r"C:\App\tool.exe".into()));
+        assert_eq!(apps.len(), MAX_APPS);
+        assert_eq!(omitted, 3);
+    }
+
+    #[test]
+    fn stale_selector_does_not_read_unrelated_window_titles() {
+        let raw = RawWindow {
+            hwnd: 1,
+            pid: 1,
+            visible: true,
+            bounds: [0, 0, 100, 100],
+            ..RawWindow::default()
+        };
+        let result = find_target_in(&[raw], "pid:1@9", &|_| Some(10), &image, &|_| {
+            panic!("must not read window title on stale selector")
+        });
+        assert!(result.unwrap_err().contains("restarted"));
     }
 }

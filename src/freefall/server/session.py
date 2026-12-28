@@ -419,7 +419,7 @@ class Session:
         self.modes = {"dry-run"}
         self.consent = False
         self._publish_lock = asyncio.Lock()
-        self._published_tasks: dict[int, tuple[str, bool, bool]] = {}
+        self._published_tasks: dict[int, tuple[str, bool, bool, bool]] = {}
         self._last_note_id = 0
         self.serial = 0
         self.sent_cmd_id = None  # the last cmd_id sent in computer.commands (dispatch.py)
@@ -1301,8 +1301,8 @@ class Session:
         )
 
     def describe_mcp(self, t):
-        """`describe` plus `outcome`, for MCP clients only (the app's
-        task.updated schema stays as it is): how a finished task ended.
+        """`describe` plus `outcome` for MCP and opted-in task.outcome clients:
+        how a finished task ended. Legacy app updates stay unchanged.
         "needs_input" when its last run ended on a question to the user (a
         say line, public #1164): the caller should bring the question back,
         not read the task as done. "completed", "stopped", and None while it
@@ -1320,7 +1320,7 @@ class Session:
         if self.ws is None:
             return
         # One connection per session: send each task once, then only when its
-        # state, stopped flag, origin or notes change. Titles never change, and
+        # state, stopped flag, origin, negotiated outcome or notes change. Titles never change, and
         # a new note invalidates its task even when nothing else did.
         async with self._publish_lock:
             for note_id, key in self.tasks.note_targets_since(self._last_note_id):
@@ -1328,11 +1328,19 @@ class Session:
                     self._published_tasks.pop(key, None)
                 self._last_note_id = note_id
             for t in self.tasks.list():
-                version = (self.task_state(t), t.id in self.stopped, t.id in self.user_tasks)
+                reports_outcome = "task.outcome" in self.capabilities
+                version = (
+                    self.task_state(t),
+                    t.id in self.stopped,
+                    t.id in self.user_tasks,
+                    reports_outcome and t.id in self.asked,
+                )
                 routine = t.id == completed and candidate is not None
                 if not routine and self._published_tasks.get(t.id) == version:
                     continue
                 data = self.describe(t)
+                if reports_outcome and data["state"] in ("done", "stopped"):
+                    data["outcome"] = self.describe_mcp(t)["outcome"]
                 if routine and data["state"] == "done":
                     # Always sent, even when "done" already went out without it.
                     data["routine"] = candidate.payload()

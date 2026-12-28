@@ -165,6 +165,62 @@ fn runner_distinguishes_a_connection_check_from_an_unfinished_request() {
 }
 
 #[test]
+fn runner_waits_for_every_item_of_a_numbered_user_list() {
+    use freefall_client_core::runner::{parse_args, run};
+    let Some(b) = brain() else { return };
+    let args = parse_args(&[
+        "--fake".into(),
+        "--brain".into(),
+        b.url.clone(),
+        "--text".into(),
+        "1. show me a dry run\n2. show me another dry run".into(),
+        "--seconds".into(),
+        "25".into(),
+    ])
+    .unwrap();
+    let (backends, h) = fakes::backends(None);
+    let output = run("freefall-test/0.1", &args, backends).unwrap();
+    assert_eq!(
+        output
+            .iter()
+            .filter(|line| line.starts_with("say: This is a dry run."))
+            .count(),
+        2,
+        "{output:?}"
+    );
+    assert!(h.posted.borrow().is_empty(), "dry-run posts nothing");
+}
+
+#[test]
+fn runner_reports_a_real_brain_question_as_needs_input_not_completion() {
+    use freefall_client_core::runner::{NEEDS_INPUT, RunHooks, parse_args, run_with_output};
+    let Some(b) = start_brain(None, Some("clients/core/tests/ask_folder.txt")) else {
+        return;
+    };
+    let args = parse_args(&[
+        "--fake".into(),
+        "--brain".into(),
+        b.url.clone(),
+        "--text".into(),
+        "1. prepare the file\n2. export the file".into(),
+        "--seconds".into(),
+        "15".into(),
+    ])
+    .unwrap();
+    let (backends, h) = fakes::backends(None);
+    let mut output = Vec::new();
+    let result = run_with_output("freefall-test/0.1", &args, backends, RunHooks::fake(), |line| {
+        output.push(line)
+    });
+    assert_eq!(result, Err(NEEDS_INPUT.into()), "{output:?}");
+    assert!(
+        output.iter().any(|line| line.contains("Which folder should I use?")),
+        "{output:?}"
+    );
+    assert!(h.posted.borrow().is_empty());
+}
+
+#[test]
 fn a_bare_run_says_it_was_a_connection_check() {
     // No --text used to print only the session line and exit 0 (#793).
     let Some(b) = brain() else { return };

@@ -193,15 +193,7 @@ fn private_background_session_types_and_presses_through_ui_automation() {
     win::init().unwrap();
     let fx = fixture();
 
-    let deadline = Instant::now() + Duration::from_secs(10);
-    let target = loop {
-        match win::find_target("freefall-fixture") {
-            Ok(t) => break t,
-            Err(e) if Instant::now() > deadline => panic!("{e}"),
-            Err(_) => std::thread::sleep(Duration::from_millis(100)),
-        }
-    };
-    assert_eq!(target.pid, fx.pid);
+    let target = fixture_target(&fx);
 
     // A Background session: focus-stealing UIA actions are refused (#747);
     // typing (SetValue) and pressing (Invoke) still run.
@@ -430,15 +422,61 @@ fn private_picture(capture: &mut dyn Capture, target: TargetBinding) -> Picture 
 
 fn fixture_target(fx: &Fixture) -> TargetBinding {
     let deadline = Instant::now() + Duration::from_secs(10);
-    let target = loop {
-        match win::find_target("freefall-fixture") {
-            Ok(t) => break t,
-            Err(e) if Instant::now() > deadline => panic!("{e}"),
-            Err(_) => std::thread::sleep(Duration::from_millis(100)),
+    loop {
+        if let Some(start_time) = win::probe::start_time(fx.pid) {
+            let selector = format!("pid:{}@{start_time}", fx.pid);
+            match win::find_target(&selector) {
+                Ok(target) => {
+                    assert_eq!(target.pid, fx.pid);
+                    return target;
+                }
+                Err(e) if Instant::now() > deadline => panic!("{e}"),
+                Err(_) => {}
+            }
         }
-    };
-    assert_eq!(target.pid, fx.pid);
-    target
+        assert!(Instant::now() < deadline, "fixture identity could not be verified");
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
+/// Actual Windows process enumeration + local CLI, without a brain, capture or
+/// input. Two same-name fixtures may coexist; a closed selection must not
+/// retarget the other fixture.
+#[test]
+fn app_inventory_and_exact_instance_selection_on_windows() {
+    if !enabled() {
+        return;
+    }
+    win::init().unwrap();
+    let first = fixture();
+    let first_binding = fixture_target(&first);
+    let second = fixture();
+    let second_binding = fixture_target(&second);
+    assert_ne!(first_binding, second_binding);
+    let first_token = format!("pid:{}@{}", first_binding.pid, first_binding.start_time);
+    let second_token = format!("pid:{}@{}", second_binding.pid, second_binding.start_time);
+    let output = Command::new(env!("CARGO_BIN_EXE_freefall-windows"))
+        .arg("--list-apps")
+        .output()
+        .expect("run local app listing");
+    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    let report = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        report.contains(&first_token) && report.contains(&second_token),
+        "{report}"
+    );
+    assert!(!report.contains("Freefall Fixture"), "window titles must not be listed");
+    assert!(!report.contains(SECRET), "field values must not be listed");
+    assert!(
+        win::find_target("freefall-fixture")
+            .unwrap_err()
+            .contains("multiple visible instances")
+    );
+    assert_eq!(win::find_target(&first_token).unwrap(), first_binding);
+    assert_eq!(win::find_target(&second_token).unwrap(), second_binding);
+    drop(first);
+    assert!(win::find_target(&first_token).is_err(), "closed instance must fail");
+    assert_eq!(win::find_target(&second_token).unwrap(), second_binding);
 }
 
 /// Windows only sends a frame when the window changed, and a capture's
@@ -592,15 +630,7 @@ fn drive_holds_are_tracked_released_and_kept_on_the_target() {
     use windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState;
     win::init().unwrap();
     let fx = fixture();
-    let deadline = Instant::now() + Duration::from_secs(10);
-    let target = loop {
-        match win::find_target("freefall-fixture") {
-            Ok(t) => break t,
-            Err(e) if Instant::now() > deadline => panic!("{e}"),
-            Err(_) => std::thread::sleep(Duration::from_millis(100)),
-        }
-    };
-    assert_eq!(target.pid, fx.pid);
+    let target = fixture_target(&fx);
     let mut b = win::backends(Some(target), false).unwrap();
     // SAFETY: reads key state only.
     let lshift_down = || unsafe { GetAsyncKeyState(0xA0) } < 0;
