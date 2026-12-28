@@ -1,6 +1,6 @@
 @echo off
 rem Freefall (the Start menu entry): start the bundled brain in its own window
-rem unless one already answers, then open the bundled Python workflow menu.
+rem only when no brain answers, then open the bundled Python workflow menu.
 rem Preview is the default; Background requires a named app and confirmation.
 rem The brain runs through
 rem freefall-brain.cmd (python.exe -I -B).
@@ -27,13 +27,12 @@ set "FREEFALL_OWNER_BRAIN="
 if not exist "%CLIENT%" goto no_client
 "%CLIENT%" --fake 2>nul
 set "CODE=%errorlevel%"
-if "%CODE%"=="0" goto ready
+if "%CODE%"=="0" goto unverified_brain
 rem 3: another Freefall's brain answers and serves only the Freefall that
 rem started it. A second brain could not get the port: say so instead.
 if "%CODE%"=="3" goto other_freefall
 if not "%CODE%"=="1" goto client_failed
-rem No brain answers: start one, but only when its files are there. A brain
-rem that already answers needs none of them.
+rem No brain answers: start one, but only when its files are there.
 set "MISSING=%HERE%freefall-brain.cmd"
 if not exist "%MISSING%" goto missing
 set "MISSING=%HERE%brain\python\python.exe"
@@ -52,12 +51,17 @@ rem safety checker or speech-to-text (as the client's own brain start).
 start "Freefall brain" /min "%HERE%freefall-brain.cmd" --only-named-hosted
 for /l %%i in (1,1,60) do (
   timeout /t 1 /nobreak >nul
-  "%CLIENT%" --fake 2>nul && goto ready
+  "%CLIENT%" --fake --require-owner 2>nul && goto ready
 )
 echo The brain did not answer within a minute. Open the "Freefall brain"
 echo window on the taskbar to see why.
 pause
 exit /b 1
+
+:unverified_brain
+echo A brain is already running but this launcher did not start it.
+echo Close it and reopen Freefall to begin a verified session.
+goto stop
 
 :other_freefall
 echo Freefall is already running: its brain serves only the Freefall that

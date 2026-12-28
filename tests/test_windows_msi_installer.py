@@ -209,10 +209,10 @@ def test_the_launcher_starts_the_brain_once_and_opens_the_workflow():
     # sharing notice. Leave missing key warnings visible on stdout. Only exit
     # 0 is ready and only 1 starts a brain; any other code, negative ones
     # included, stops (see the cmd.exe run below).
-    assert '"%CLIENT%" --fake 2>nul\nset "CODE=%errorlevel%"\nif "%CODE%"=="0" goto ready' in body
+    assert '"%CLIENT%" --fake 2>nul\nset "CODE=%errorlevel%"\nif "%CODE%"=="0" goto unverified_brain' in body
     assert 'if not "%CODE%"=="1" goto client_failed' in body
     assert "if not errorlevel 1 goto ready" not in body, "a negative code is not ready"
-    assert '"%CLIENT%" --fake 2>nul && goto ready' in body
+    assert '"%CLIENT%" --fake --require-owner 2>nul && goto ready' in body
     probes = re.findall(r'"%CLIENT%"[^\n]*>nul', body)
     assert len(probes) == 2 and all("--fake" in p for p in probes), probes
     # The menu defaults to Preview and only exposes scoped Background after
@@ -311,13 +311,9 @@ def test_the_launcher_stops_when_the_client_fails_and_never_says_ready(tmp_path)
     assert code == 0 and started
     stopped(run([1], brain=False), "Free fall (x86) & co\\freefall-brain.cmd")
     stopped(run([1], python=False), "Free fall (x86) & co\\brain\\python\\python.exe")
-    # The menu needs the bundled Python even when a brain already answers.
-    # A responding brain can still be reused without its launcher.
-    code, out, probes, started = run([0], brain=False, python=False)
-    assert code == 1 and "file is missing" in out and "TASK-PROMPT" not in out
-    assert probes == 1 and not started
-    code, out, probes, started = run([0], brain=False, python=True)
-    assert code == 0 and connected in out and "TASK-PROMPT" in out and probes == 1 and not started
+    # A pre-existing unverified brain is never reused by the Start menu.
+    stopped(run([0], brain=False, python=False), "did not start it")
+    stopped(run([0], brain=False, python=True), "did not start it")
     code, out, probes, started = run([1, -1073741819])
     assert code == 0 and connected in out and probes == 3 and started
     code, out, probes, started = run([], default=1)

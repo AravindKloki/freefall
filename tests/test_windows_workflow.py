@@ -22,9 +22,11 @@ class TestWorkflow(unittest.TestCase):
 
     def test_preview_preserves_task_text_and_defaults_to_no_input(self):
         task = 'Type "hello" & not a command | தமிழ் %PATH% ^'
-        result, calls = self.menu(["", "", task, "", "q"])
+        result, calls = self.menu(["", "", "SCREEN", task, "", "q"])
         self.assertEqual(result, 0)
-        self.assertEqual(calls, [[str(self.client), "--mode", "dry-run", "--text", task, "--seconds", "30"]])
+        self.assertEqual(
+            calls, [[str(self.client), "--mode", "dry-run", "--text", task, "--seconds", "30", "--require-owner"]]
+        )
 
     def test_guide_can_scope_to_an_app(self):
         result, calls = self.menu(["2", "notepad", "Show me", "120", "q"])
@@ -49,6 +51,7 @@ class TestWorkflow(unittest.TestCase):
                     'type "hello"',
                     "--seconds",
                     "60",
+                    "--require-owner",
                     "--private",
                     "notepad",
                 ]
@@ -61,13 +64,21 @@ class TestWorkflow(unittest.TestCase):
             self.assertEqual(args[4], "--yes")  # a value, not a flag
             self.assertNotIn("--yes", args[:4] + args[5:])
             self.assertNotIn("--show-password-managers", args)
+            self.assertIn("--require-owner", args)
         with self.assertRaises(ValueError):
             workflow.task_arguments(self.client, "drive", "task", "notepad", 30)
         with self.assertRaises(ValueError):
             workflow.task_arguments(self.client, "background", "task", "", 30)
 
     def test_invalid_choices_and_inputs_do_not_launch_a_task(self):
-        result, calls = self.menu(["drive", "1", "", "  ", "1", "", "task", "0", "1", "", "task", "601", "q"])
+        result, calls = self.menu(
+            ["drive", "1", "", "SCREEN", "  ", "1", "", "SCREEN", "task", "0", "1", "", "SCREEN", "task", "601", "q"]
+        )
+        self.assertEqual(result, 0)
+        self.assertEqual(calls, [])
+
+    def test_whole_screen_requires_explicit_selection(self):
+        result, calls = self.menu(["1", "", "", "2", "", "no", "q"])
         self.assertEqual(result, 0)
         self.assertEqual(calls, [])
 
@@ -77,7 +88,7 @@ class TestWorkflow(unittest.TestCase):
         self.assertEqual(calls, [[sys.executable, "-I", "-B", "-m", "freefall.cli", "doctor"]])
 
     def test_owner_conflict_stops_without_starting_again(self):
-        result, calls = self.menu(["1", "", "task", ""], code=3)
+        result, calls = self.menu(["1", "", "SCREEN", "task", ""], code=3)
         self.assertEqual(result, 3)
         self.assertEqual(len(calls), 1)
 

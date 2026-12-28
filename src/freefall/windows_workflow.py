@@ -33,7 +33,7 @@ def task_arguments(client: Path, mode: str, task: str, app: str, seconds: int) -
         raise ValueError("Background mode requires one open app")
     if not 1 <= seconds <= 600:
         raise ValueError("Time limit must be 1–600 seconds")
-    args = [str(client), "--mode", mode, "--text", task, "--seconds", str(seconds)]
+    args = [str(client), "--mode", mode, "--text", task, "--seconds", str(seconds), "--require-owner"]
     if app.strip():
         args.extend(["--private", app.strip()])
     return args
@@ -72,6 +72,12 @@ def menu(client: Path) -> int:
                     continue
             else:
                 app = input("Open app executable (blank = whole screen): ").strip()
+                if not app:
+                    allow_screen = input("Share the entire screen for this task? Type SCREEN to continue: ")
+                    if allow_screen.strip() != "SCREEN":
+                        print("Cancelled. Nothing was run.")
+                        continue
+            print("Do not put passwords, API keys or other secrets in your task text.")
             task = input("What should Freefall do? ")
             if not task.strip():
                 print("No task entered. Nothing was run.")

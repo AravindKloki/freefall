@@ -180,7 +180,8 @@ and `freefall-windows` both work by name in a new terminal (public #1105).
 
 - **What a user sees.** The Start menu entry "Freefall" runs
   `freefall.cmd`, checks the brain without capture and starts the bundled
-  brain in a minimized window when needed. Once connected, the installed
+  brain in a minimized window. The Start menu will not reuse an unverified
+  pre-existing brain. Its startup probe and tasks require owner proof. Once connected, the installed
   Python opens the interactive workflow menu:
 
   1. **Preview** (default): plans only; no mouse or keyboard input.
@@ -196,8 +197,9 @@ and `freefall-windows` both work by name in a new terminal (public #1105).
      the bundled brain as well.
 
   Each task can specify a 1–600 second time limit (default 30). Preview and
-  Guide can share one named app or the whole screen, subject to the client's
-  disclosure/consent. Task punctuation and Unicode are preserved using an
+  Guide can share one named app, or require typing `SCREEN` explicitly to
+  share the whole screen, subject to the client's disclosure/consent. Each
+  task requires owner proof before connecting or capturing. Task punctuation and Unicode are preserved using an
   argument vector; the task is not interpreted by a command shell. The
   native client retains its existing emergency stop (Esc twice) and
   validates target identity and permissions. Drive mode remains unavailable.
