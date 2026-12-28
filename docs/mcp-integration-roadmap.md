@@ -143,3 +143,7 @@ evidence from at least two distinct publisher groups.
 ### Structural export workflow (U48)
 
 CSI official table export, unique-name and display-unit documentation plus the pinned MIT ETABS MCP README reviewed. Menu 14 and CLI compare explicitly normalized local joint/frame CSV snapshots with source receipts, consistent model identity declarations, metric coordinate/endpoint changes and bounded samples. No app COM call, engineering judgment, raw workbook parser, or source edits. See [structural export review](structural-export-review.md).
+
+### Document editing workflow (U49)
+
+Microsoft WordprocessingML documentation and python-docx MIT v1.2.0 source/license reviewed. Scoped native DOCX copy with exact source and recipe hashes, text escaping, retained formatting bytes, package reopening and no original edits. Independently exercised with python-docx; no additional runtime library or live Office MCP. See [document copy](document-copy.md).

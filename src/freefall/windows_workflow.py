@@ -31,6 +31,7 @@ MENU = """\nFreefall for Windows (preview)
   12. Render a keyframed motion-graphics scene (local only)
   13. Render an original local music score (WAV, stems, MIDI)
   14. Compare normalized structural frame exports (read-only inputs)
+  15. Edit exact paragraphs in a new local DOCX copy
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -499,6 +500,30 @@ def structural_review_menu() -> None:
         print(f"Structural export review stopped: {exc}")
 
 
+def document_copy_menu() -> None:
+    import zipfile
+    from xml.etree import ElementTree
+    from xml.parsers import expat
+    from .document_copy import preview, create_copy
+
+    print("Trusted local DOCX only. Exact single-run body paragraphs; no original edits.")
+    try:
+        source = Path(input("Source DOCX: ").strip().strip('"'))
+        recipe = Path(input("Replacement recipe JSON: ").strip().strip('"'))
+        report = preview(source, recipe)
+        print(json.dumps(report, indent=2, ensure_ascii=True))
+        output = Path(input("New output DOCX: ").strip().strip('"'))
+        if input("Create the reviewed copy? Type EDIT: ").strip() != "EDIT":
+            print("Cancelled. Nothing was created.")
+            return
+        result = create_copy(source, recipe, output, source_sha256=report["source_sha256"],
+                             recipe_sha256=report["recipe_sha256"])
+        print(f"Verified new copy SHA-256: {result['output_sha256']}. Review page layout in Word.")
+    except (ValueError, OSError, RuntimeError, RecursionError, zipfile.BadZipFile,
+            expat.ExpatError, ElementTree.ParseError) as exc:
+        print(f"Document copy stopped: {exc}")
+
+
 def menu(client: Path) -> int:
     """Run until the user quits, preserving the native client's safety gates."""
     try:
@@ -541,8 +566,11 @@ def menu(client: Path) -> int:
             if choice == "14":
                 structural_review_menu()
                 continue
+            if choice == "15":
+                document_copy_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–14 or Q.")
+                print("Choose 1–15 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":
