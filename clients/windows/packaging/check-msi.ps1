@@ -159,7 +159,8 @@ $WorkerJson = '{"version":1,"request_id":"msi-smoke","action":"capabilities","pa
 if ($LASTEXITCODE -ne 0) { throw "companion worker handshake failed" }
 $Worker = ($WorkerJson -join "`n") | ConvertFrom-Json
 if ($Worker.version -ne 1 -or $Worker.status -ne "done" -or $Worker.request_id -ne "msi-smoke" -or
-    $Worker.result.network_listener -ne $false -or $Worker.result.publishes_content -ne $false) {
+    $Worker.result.network_listener -ne $false -or $Worker.result.publishes_content -ne $false -or
+    $Worker.result.local_approval_store -ne "expiring-single-use") {
   throw "invalid companion worker handshake"
 }
 

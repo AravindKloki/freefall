@@ -16,7 +16,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import BinaryIO
 
-from . import __version__, youtube_workflow
+from . import __version__, companion_approval, youtube_workflow
 
 PROTOCOL = 1
 MAX_REQUEST = 16384
@@ -138,6 +138,7 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
             "protocol": PROTOCOL,
             "actions": ["capabilities", "review_shorts", "render_shorts"],
             "render_requires_local_approval": True,
+            "local_approval_store": "expiring-single-use",
             "network_listener": False,
             "screen_capture": False,
             "publishes_content": False,
@@ -150,7 +151,12 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
     if args.workspace is None:
         raise Rejected("Local operator must configure workspace")
     job_id = _identifier(params["job_id"])
-    expected = _approval(args, job_id) if action == "render_shorts" else None
+    approval_dir = getattr(args, "approval_dir", None)
+    expected = _approval(args, job_id) if action == "render_shorts" and approval_dir is None else None
+    if approval_dir is not None and any(
+        (args.approved_job, args.approved_manifest_sha256, args.approved_source_sha256)
+    ):
+        raise Rejected("Choose one local approval method")
     if action == "render_shorts" and (args.ffmpeg is None or args.ffprobe is None):
         raise Rejected("Local operator must configure trusted media executables")
     job = _job_dir(args.workspace, job_id)
@@ -160,7 +166,12 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
         result = {"job_id": job_id, "manifest_sha256": hashes[0], "source_sha256": hashes[1]}
         if action == "review_shorts":
             return {**result, "ready_for_local_review": True, "rendered": False}
-        if hashes != expected:
+        if approval_dir is not None:
+            try:
+                companion_approval.consume(args.workspace, approval_dir, job_id, *hashes)
+            except companion_approval.ApprovalError as exc:
+                raise Rejected(str(exc)) from exc
+        elif hashes != expected:
             raise Rejected("Approved content changed; review this job again")
         report = youtube_workflow.produce(snapshot / "plan.json", job / "output", args.ffmpeg, args.ffprobe)
         if report["source_sha256"] != hashes[1] or report["uploaded"]:
@@ -194,6 +205,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--workspace", type=Path)
     parser.add_argument("--ffmpeg", type=Path)
     parser.add_argument("--ffprobe", type=Path)
+    parser.add_argument("--approval-dir", type=Path)
     parser.add_argument("--approved-job")
     parser.add_argument("--approved-manifest-sha256")
     parser.add_argument("--approved-source-sha256")

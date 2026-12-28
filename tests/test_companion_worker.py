@@ -9,6 +9,7 @@ import sys
 
 import pytest
 
+from freefall import companion_approval as approval
 from freefall import companion_worker as worker
 from freefall import youtube_workflow as yt
 
@@ -30,6 +31,7 @@ def test_installed_style_handshake():
     assert code == 0 and reply["request_id"] == "req-1" and reply["status"] == "done"
     assert reply["result"]["protocol"] == 1
     assert not reply["result"]["network_listener"] and not reply["result"]["publishes_content"]
+    assert reply["result"]["local_approval_store"] == "expiring-single-use"
 
 
 @pytest.mark.parametrize(
@@ -63,7 +65,7 @@ def test_no_general_remote_execution(action, params):
 
 @pytest.fixture
 def job(tmp_path):
-    folder = tmp_path / "jobs" / "sample"
+    folder = tmp_path / "workspace" / "jobs" / "sample"
     folder.mkdir(parents=True)
     (folder / "source.mp4").write_bytes(b"placeholder")
     (folder / "plan.json").write_text(
@@ -132,7 +134,8 @@ def test_changed_source_denied(job):
     assert code == 2 and "changed" in reply["error"] and not (job / "output").exists()
 
 
-def test_actual_approved_job_and_no_duplicate(job):
+@pytest.mark.parametrize("use_store", [False, True])
+def test_actual_approved_job_and_no_duplicate(job, use_store, tmp_path):
     ffmpeg, ffprobe = shutil.which("ffmpeg"), shutil.which("ffprobe")
     if not ffmpeg or not ffprobe:
         pytest.skip("FFmpeg required")
@@ -158,7 +161,14 @@ def test_actual_approved_job_and_no_duplicate(job):
         check=True,
         timeout=30,
     )
-    args = [*approval_args(job), "--ffmpeg", ffmpeg, "--ffprobe", ffprobe]
+    if use_store:
+        root = job.parent.parent
+        store = root.parent / (root.name + "-approvals")
+        store.mkdir(mode=0o700)
+        approval.issue(root, store, "sample", yt.sha256(job / "plan.json"), yt.sha256(source))
+        args = ["--workspace", root, "--approval-dir", store, "--ffmpeg", ffmpeg, "--ffprobe", ffprobe]
+    else:
+        args = [*approval_args(job), "--ffmpeg", ffmpeg, "--ffprobe", ffprobe]
     code, reply = invoke("render_shorts", {"job_id": "sample"}, *args)
     assert code == 0, reply
     assert reply["result"]["rendered"] and not reply["result"]["uploaded"]
@@ -167,7 +177,7 @@ def test_actual_approved_job_and_no_duplicate(job):
     assert yt.sha256(file) == clip["sha256"]
     assert (job / "output" / "review.json").is_file()
     code, reply = invoke("render_shorts", {"job_id": "sample"}, *args)
-    assert code == 1 and reply["status"] == "failed"
+    assert code == (2 if use_store else 1) and reply["status"] == ("rejected" if use_store else "failed")
     assert yt.sha256(file) == clip["sha256"]
 
 
@@ -245,3 +255,24 @@ def test_approved_background_on_silent_source(job):
 
     clip = reply["result"]["clips"][0]
     assert yt.sha256(job / clip["contact_sheet_file"]) == clip["contact_sheet_sha256"]
+
+
+def test_remote_cannot_select_approval_store(job):
+    code, response = invoke(
+        "render_shorts", {"job_id": "sample", "approval_dir": "anything"}, "--workspace", job.parent.parent
+    )
+    assert code == 2 and response["status"] == "rejected"
+
+
+def test_store_approval_mutation_denied(job, tmp_path):
+    root = job.parent.parent
+    store = tmp_path / "approvals"
+    store.mkdir(mode=0o700)
+    approval.issue(root, store, "sample", yt.sha256(job / "plan.json"), yt.sha256(job / "source.mp4"))
+    (job / "source.mp4").write_bytes(b"changed")
+    args = ["--workspace", root, "--approval-dir", store, "--ffmpeg", "unused", "--ffprobe", "unused"]
+    code, response = invoke("render_shorts", {"job_id": "sample"}, *args)
+    assert code == 2 and "changed" in response["error"]
+    assert not (store / "sample.used").exists() and not (job / "output").exists()
+    code, response = invoke("render_shorts", {"job_id": "sample"}, *args, "--approved-job", "sample")
+    assert code == 2 and "one local approval" in response["error"]
