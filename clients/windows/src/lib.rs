@@ -61,6 +61,17 @@ pub fn disclosure(a: &Args) -> String {
 /// The binary: `--fake` runs the fake backends on any OS; otherwise the real
 /// Windows backends (Windows only).
 pub fn main() -> i32 {
+    // Only the exact standalone invocation selects the read-only command.
+    // In particular, task text containing "--list-apps" is just task text.
+    if std::env::args().skip(1).eq(["--list-apps".to_string()]) {
+        return match list_apps() {
+            Ok(()) => 0,
+            Err(reason) => {
+                eprintln!("{reason}");
+                1
+            }
+        };
+    }
     let a = match runner::cli_args() {
         Ok(a) => a,
         Err(code) => return code,
@@ -75,6 +86,16 @@ pub fn main() -> i32 {
         run_real(&a, print)
     };
     runner::exit_code(result)
+}
+
+#[cfg(windows)]
+fn list_apps() -> Result<(), String> {
+    win::list_apps()
+}
+
+#[cfg(not(windows))]
+fn list_apps() -> Result<(), String> {
+    Err("listing real Windows apps is available on Windows only".into())
 }
 
 /// A real run, with the bundled brain started first when none listens
@@ -131,6 +152,13 @@ pub fn explain(error: String) -> String {
 fn real(a: &Args, owner_token: Option<String>, output: impl FnMut(String)) -> Result<(), String> {
     win::init()?;
     let target = a.private.as_deref().map(win::find_target).transpose()?;
+    // The brain and sharing notice get the refreshed executable label,
+    // not the local PID/creation-time token. The target stays pinned.
+    let mut labeled = a.clone();
+    if let Some(binding) = target {
+        labeled.private = Some(win::target_label(binding)?);
+    }
+    let a = &labeled;
     let backends = win::backends(target, a.mode == freefall_client_core::protocol::Mode::Background)?;
     let monitor = win::monitor::Monitor::start()?;
     let hooks = RunHooks {

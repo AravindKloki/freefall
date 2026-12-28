@@ -72,9 +72,8 @@ pub fn consent_allows(capability: &str) -> bool {
         || denied(read(HKEY_CURRENT_USER, &format!("{base}\\NonPackaged"))))
 }
 
-/// The app instance for `--private NAME`: the process of the topmost visible
-/// window whose executable is NAME.exe (a Store app's through its frame).
-/// When none matches, the error lists the windows that were considered.
+/// The app instance for `--private NAME` or the exact local instance selector.
+/// A Store app is found through its own frame child. Ambiguity fails closed.
 pub fn find_target(name: &str) -> Result<TargetBinding, String> {
     winlist::find_target_in(
         &probe::raw_windows(),
@@ -83,6 +82,45 @@ pub fn find_target(name: &str) -> Result<TargetBinding, String> {
         &probe::image_path,
         &probe::title,
     )
+}
+
+/// A local-only app list, using the same visible window and process identity
+/// rules as binding. No capture, accessibility, input, or brain connection.
+pub fn list_apps() -> Result<(), String> {
+    init()?;
+    let windows = winlist::window_infos(&probe::raw_windows(), &probe::memo_start_time());
+    let (apps, omitted) = winlist::app_choices(&windows, &probe::image_path);
+    println!("Visible app instances (local only; no screen capture):");
+    for app in &apps {
+        println!("{:?}  {}", app.executable, app.selector());
+    }
+    if apps.is_empty() {
+        println!("No eligible visible app instance. Open or restore the app and refresh.");
+    }
+    if omitted > 0 {
+        println!(
+            "{} additional instances omitted; close unrelated windows and refresh.",
+            omitted
+        );
+    }
+    println!("Copy a pid:PID@START selector into the app prompt. It shares all visible windows of that one process.");
+    Ok(())
+}
+
+/// Refresh the name immediately before initializing backends. Never substitute
+/// a new process if the selected PID has been reused.
+pub fn target_label(target: TargetBinding) -> Result<String, String> {
+    let stale = || "selected app has exited or changed; refresh --list-apps and try again".to_string();
+    if probe::start_time(target.pid) != Some(target.start_time) {
+        return Err(stale());
+    }
+    let path = probe::image_path(target.pid).ok_or_else(stale)?;
+    if probe::start_time(target.pid) != Some(target.start_time) {
+        return Err(stale());
+    }
+    winlist::executable_file_name(&path)
+        .map(|name| name.escape_debug().to_string())
+        .ok_or_else(stale)
 }
 
 /// Capture, UI Automation, input and the process probe. `target` is the

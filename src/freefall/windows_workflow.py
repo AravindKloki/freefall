@@ -23,6 +23,7 @@ MENU = """\nFreefall for Windows (preview)
   4. Connection and model diagnostics
   5. Open an installed Windows app
   6. Blender: inspect, edit a project copy, or create a demo car
+  7. List visible Windows app instances (local only)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -151,7 +152,27 @@ def open_app() -> None:
     # Some executables forward to an existing process or hand off to a Store
     # app. A process launch is not proof that a usable window is visible.
     print(f"Launch requested for {path.name}. Wait for its window to open.")
-    print("Then choose Background and enter the actual executable name. Freefall will bind and check the target.")
+    print("Choose 7 to find the app's exact instance, then Background. Freefall will bind and check the target.")
+
+
+def list_open_apps(client: Path) -> None:
+    """Local native inventory; never share the display or contact the brain."""
+    try:
+        result = subprocess.run(
+            [str(client), "--list-apps"],
+            shell=False,
+            check=False,
+            stdin=subprocess.DEVNULL,
+            timeout=15,
+        )
+    except subprocess.TimeoutExpired:
+        print("App listing timed out. Nothing was captured or acted on.")
+        return
+    except (OSError, ValueError):
+        print("Could not start the native app listing. Check the installation.")
+        return
+    if result.returncode:
+        print("App listing was unavailable. No task was started.")
 
 
 def blender_menu() -> None:
@@ -252,17 +273,20 @@ def menu(client: Path) -> int:
             if choice == "6":
                 blender_menu()
                 continue
+            if choice == "7":
+                list_open_apps(client)
+                continue
             if choice not in MODES:
-                print("Choose 1, 2, 3, 4, 5, 6 or Q.")
+                print("Choose 1, 2, 3, 4, 5, 6, 7 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":
-                app = input("Open app executable (e.g. notepad; required): ").strip()
+                app = input("Open app executable or exact pid:PID@START from option 7 (required): ").strip()
                 if not app:
                     print("No app selected. Nothing was run.")
                     continue
             else:
-                app = input("Open app executable (blank = whole screen): ").strip()
+                app = input("Open app executable or pid:PID@START (blank = whole screen): ").strip()
                 if not app:
                     allow_screen = input("Share the entire screen for this task? Type SCREEN to continue: ")
                     if allow_screen.strip() != "SCREEN":

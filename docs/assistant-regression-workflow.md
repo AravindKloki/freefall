@@ -63,3 +63,27 @@ Of these, 70 integration cases halted at denied Unix-socket creation, and all
 70 reproduced on the previous commit in the same environment. Rerunning the
 remaining cases resulted in 1,317 passed, 6 platform skips and nine passing
 subtests. This is not evidence that the blocked integrations passed.
+
+## Windows instance selection regression
+
+Previously a bare executable name selected the topmost matching process,
+and a path-qualified selector compared only the file stem. This could choose
+a different running copy of an app. The local `--list-apps` command (menu 7)
+lists up to 80 eligible visible process instances by executable name and
+PID + creation time, without reading document titles or contacting the brain.
+Names now require a unique matching process; path-qualified requests match
+the reported executable path. Exact selectors are rechecked before sharing
+and fail on stale identity, hidden/minimized windows, unreadable process
+or shared frame hosts. Same-process windows continue to be shared together.
+
+Regression fixtures cover same-name processes, duplicate windows of one
+process, wrong installation path, stale/reused PID, hidden and unreadable
+instances, malformed selectors, forbidden frame hosts, and bounded inventory.
+The standalone CLI is also tested without a Windows desktop, and a Windows-only
+fixture checks actual enumeration of two same-name processes and a closed
+selection. The latter is ready for Windows CI; it has not been executed in
+the Linux cloud. Windows-target compilation and Clippy with warnings denied
+pass; 143 Windows-client and 99 core OS-neutral unit tests, 2 standalone CLI
+tests and 28 Python menu tests (9 subtests) pass. A concurrent run exposed
+one timing-sensitive core socket test; the unchanged core passed all 99 on
+a serial rerun. Do not claim all timing problems eliminated from this evidence.
