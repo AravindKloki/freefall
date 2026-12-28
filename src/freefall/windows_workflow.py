@@ -313,7 +313,9 @@ def menu(client: Path) -> int:
             if code == 3:
                 print("Another Freefall session owns the brain. Close it and reopen this menu.")
                 return 3
-            if code != 0:
+            if code == 4:
+                print("Freefall needs your answer. Review its question above, then re-enter the task with the answer.")
+            elif code != 0:
                 print(f"Task did not complete successfully (exit {code}). Review the client's message above.")
             # Code zero also covers a user stop. Do not claim the task succeeded.
     except (EOFError, KeyboardInterrupt):

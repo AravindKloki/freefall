@@ -68,6 +68,14 @@ Wait for `session.created.routines == true` before sending `routines.set`.
 That message replaces the named plans in this session only. An empty list
 clears them. Registration never starts a task or reads another client's files.
 
+Clients advertising `task.outcome` receive an optional terminal outcome on
+`task.updated`: `completed`, `needs_input`, or `stopped`. This distinguishes a
+question from a reported completion even when the task's state is `done`.
+Other clients receive the original fields only. A numbered user request may
+publish several user-origin tasks (including queued items); model-origin
+subtasks are not the user's entire request. A reported completion is not
+independent verification of application output.
+
 In Private mode, the last `task.updated` for a successful, user-started
 planner task can include a `routine` candidate. Offer it for review before
 saving. A done status alone is insufficient. Each step names a role and

@@ -39,10 +39,15 @@ them before sharing that list.
 Esc twice stops everything.
 
 Command results and replies go to stdout. The exit status is 0 when the task
-is done, when you stopped it with Esc twice, or when there was no `--text`
-(a connection check); 1 when the brain stopped the task, `--seconds` ran out
-first or the run failed (no brain, for one), with the reason on stderr; 2 for bad arguments, including a blank
-`--text`. The Linux client (`freefall-linux`) shares this runner.
+is reported done by the brain, when you stopped it with Esc twice, or when
+there was no `--text` (a connection check); 1 when any requested task stopped,
+`--seconds` ran out or the run failed; 2 for bad arguments, including a blank
+`--text`; 4 when the brain explicitly needs your answer. The Linux client
+(`freefall-linux`) shares this runner. A numbered user task list waits for all
+its requested tasks, ignoring model-created subtasks. Outcome-capable brains
+distinguish a question from completion; legacy brains may not. Review actual
+saved results rather than treating a brain report or exit code as proof of
+artifact correctness.
 
 If every build script fails on Windows with `LNK1104: cannot open file
 ...build_script_build-*.exe`, the checkout path is too long: files under

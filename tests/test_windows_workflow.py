@@ -58,6 +58,16 @@ class TestWorkflow(unittest.TestCase):
             ],
         )
 
+    def test_needs_input_status_does_not_claim_success_or_auto_retry(self):
+        with (
+            patch("builtins.input", side_effect=["3", "notepad", "edit fixture", "30", "YES", "q"]),
+            patch("builtins.print") as printed,
+            patch.object(workflow, "_run", return_value=4) as run,
+        ):
+            self.assertEqual(workflow.menu(self.client), 0)
+            run.assert_called_once()
+            self.assertTrue(any("needs your answer" in str(call) for call in printed.call_args_list))
+
     def test_arguments_never_turn_off_safety_checks(self):
         for mode in workflow.MODES.values():
             args = workflow.task_arguments(self.client, mode, "--yes", "notepad", 30)

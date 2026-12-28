@@ -87,3 +87,36 @@ pass; 143 Windows-client and 99 core OS-neutral unit tests, 2 standalone CLI
 tests and 28 Python menu tests (9 subtests) pass. A concurrent run exposed
 one timing-sensitive core socket test; the unchanged core passed all 99 on
 a serial rerun. Do not claim all timing problems eliminated from this evidence.
+
+## Task lifecycle regression (native CLI and real scripted brain)
+
+The native runner previously finished on any `task.updated` with state
+`done` or `stopped`. A real two-item user list could exit after item one,
+and a planner question was counted as completion because the state was
+also `done`. Both failures were reproduced using an isolated clean build of
+the previous commit, with the actual Python brain and fake desktop/model:
+the list printed one of two expected replies and the question returned
+success. No user files, network services, or real input were involved.
+
+The runner now distinguishes user-origin requests from model subtasks,
+waits for every published user-list member (including queued entries), and
+does not claim success if a member stopped. An optional `task.outcome`
+capability provides terminal outcome information to the native client
+without changing legacy app updates. A question needing an answer returns
+exit 4, leaves the question visible, and never silently retries the task.
+In real scripted brain tests a two-item list finishes both items, while a
+question stops the list with the unstarted item reported. Reported terminal
+completion is not proof of a correct file or real application result;
+preview/Guide and fake backends explicitly distinguish plans/simulation
+from app input.
+
+The regression includes core, protocol, Windows client, real scripted brain,
+protocol compatibility, and Python task/menu cases. Native Windows live
+application/installer acceptance remains a separate milestone.
+
+Final checks for this cycle: 101 core, 143 Windows-client and 4 protocol
+unit tests, 9 protocol-spec tests, 2 standalone CLI tests, 6 real-scripted
+brain runner tests, and 137 Python regressions passed (plus 9 subtests).
+Windows-target check/Clippy and host core/protocol Clippy passed with
+warnings denied. The two new real-brain defect tests failed on the previous
+clean commit before passing here.
