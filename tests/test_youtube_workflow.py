@@ -252,3 +252,151 @@ def test_scene_aware_native(tmp_path):
     assert report["detected_scene_times"] == pytest.approx([2], abs=0.1)
     assert report["clips"][1]["source_start"] == pytest.approx(2, abs=0.1)
     assert sum(clip["source_duration"] for clip in report["clips"]) == pytest.approx(4)
+
+
+@pytest.mark.parametrize(
+    "cues",
+    [
+        [{"start_ms": 0, "end_ms": 1001, "text": "Too long"}],
+        [{"start_ms": 0, "end_ms": 800, "text": "{\\pos(0,0)}"}],
+        [{"start_ms": 0, "end_ms": 800, "text": "<b>markup</b>"}],
+        [{"start_ms": 0, "end_ms": 800, "text": "line\nline\nline"}],
+        [{"start_ms": 0, "end_ms": 800, "text": "first"}, {"start_ms": 700, "end_ms": 900, "text": "second"}],
+        [{"start_ms": True, "end_ms": 800, "text": "invalid"}],
+    ],
+)
+def test_invalid_captions(cues):
+    with pytest.raises(ValueError, match="Caption"):
+        yt.validate_captions(cues, 1)
+
+
+def test_srt_unicode_and_timecodes():
+    captions = yt.validate_captions([{"start_ms": 123, "end_ms": 1500, "text": "வணக்கம்"}], 2)
+    assert yt.caption_srt(captions) == "1\n00:00:00,123 --> 00:00:01,500\nவணக்கம்\n"
+
+
+def test_actual_burned_caption_and_sidecar(tmp_path):
+    ffmpeg, ffprobe = shutil.which("ffmpeg"), shutil.which("ffprobe")
+    if not ffmpeg or not ffprobe:
+        pytest.skip("Native FFmpeg and FFprobe required")
+    filters = subprocess.run([ffmpeg, "-hide_banner", "-filters"], capture_output=True, text=True, check=True)
+    if " subtitles " not in filters.stdout:
+        pytest.skip("FFmpeg libass subtitles filter not present")
+    source = tmp_path / "source.mp4"
+    subprocess.run(
+        [
+            ffmpeg,
+            "-nostdin",
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "color=c=black:s=320x180:r=24:d=2",
+            "-c:v",
+            "libx264",
+            "-threads",
+            "2",
+            str(source),
+        ],
+        check=True,
+        timeout=30,
+    )
+    data = plan()
+    data["clips"] = [
+        {
+            "start": 0,
+            "duration": 2,
+            "title": "Test",
+            "description": "Synthetic caption test",
+            "captions": [{"start_ms": 400, "end_ms": 1600, "text": "LOCAL SHORTS"}],
+            "burn_captions": True,
+        }
+    ]
+    manifest = write_plan(tmp_path, data)
+    output = tmp_path / "captioned"
+    report = yt.produce(manifest, output, Path(ffmpeg), Path(ffprobe))
+    clip = report["clips"][0]
+    assert clip["captions_burned"] and clip["caption_count"] == 1
+    assert clip["caption_sha256"] == yt.sha256(output / clip["caption_file"])
+    assert "00:00:00,400 --> 00:00:01,600" in (output / clip["caption_file"]).read_text()
+
+    def pixels(t):
+        return subprocess.run(
+            [
+                ffmpeg,
+                "-v",
+                "error",
+                "-ss",
+                str(t),
+                "-i",
+                str(output / clip["file"]),
+                "-frames:v",
+                "1",
+                "-f",
+                "rawvideo",
+                "-pix_fmt",
+                "gray",
+                "-",
+            ],
+            capture_output=True,
+            check=True,
+            timeout=20,
+        ).stdout
+
+    # Look at decoded frames, not only metadata: visible whites appear during
+    # the cue and are absent before and after.
+    assert sum(v > 180 for v in pixels(0.1)) < 50
+    assert sum(v > 180 for v in pixels(0.9)) > 100
+    assert sum(v > 180 for v in pixels(1.9)) < 50
+
+
+def test_quick_file_path_through_real_menu(media, capsys):
+    manifest, ffmpeg, ffprobe = media
+    source = manifest.parent / "source.mp4"
+    output = manifest.parent / "quick"
+    original = yt.sha256(source)
+    with patch(
+        "builtins.input",
+        side_effect=[
+            "9",
+            str(source),
+            str(output),
+            str(ffmpeg),
+            str(ffprobe),
+            "2",
+            "Local demo",
+            "Original source",
+            "owned",
+            "Synthetic fixture",
+            "YES",
+            "NO",
+            "NO",
+            "NO",
+            "CREATE",
+            "q",
+        ],
+    ):
+        assert windows_workflow.menu(Path("unused.exe")) == 0
+    assert "Verified 2 local clips" in capsys.readouterr().out
+    assert yt.sha256(source) == original
+    report = json.loads((output / "review.json").read_text())
+    assert len(report["clips"]) == 2 and report["source_sha256"] == original
+
+
+def test_quick_path_rejects_nonlocal():
+    with pytest.raises(ValueError, match="absolute local"):
+        yt.produce_local_file(
+            Path("https://example.com/clip.mp4"),
+            Path("unused"),
+            Path("unused"),
+            Path("unused"),
+            seconds=30,
+            title="test",
+            description="test",
+            rights="owned",
+            rights_note="test",
+            audio_rights_confirmed=True,
+            made_for_kids=False,
+            contains_synthetic_media=False,
+        )

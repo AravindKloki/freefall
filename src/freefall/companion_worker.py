@@ -138,6 +138,7 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
             "network_listener": False,
             "screen_capture": False,
             "publishes_content": False,
+            "timed_caption_support": ["srt", "optional-burn-in"],
         }
     if action not in ("review_shorts", "render_shorts") or set(params) != {"job_id"}:
         raise Rejected("Unsupported action or unexpected parameters")
@@ -165,7 +166,14 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
             "uploaded": False,
             "review_file": "output/review.json",
             "clips": [
-                {"file": "output/" + c["file"], "sha256": c["sha256"], "duration": c["duration"]}
+                {
+                    "file": "output/" + c["file"],
+                    "sha256": c["sha256"],
+                    "duration": c["duration"],
+                    "caption_file": "output/" + c["caption_file"] if c["caption_file"] else None,
+                    "caption_sha256": c["caption_sha256"],
+                    "captions_burned": c["captions_burned"],
+                }
                 for c in report["clips"]
             ],
         }

@@ -58,7 +58,55 @@ def _number(value, label):
     return float(value)
 
 
-def read_plan(manifest: Path) -> dict:
+def validate_captions(raw: object, duration: float) -> list[dict]:
+    """Timed, clip-relative plain text. No filter or subtitle markup."""
+    if not isinstance(raw, list) or len(raw) > 360:
+        raise ValueError("Caption list must contain at most 360 cues")
+    captions = []
+    previous_end = 0
+    for cue in raw:
+        if not isinstance(cue, dict) or set(cue) != {"start_ms", "end_ms", "text"}:
+            raise ValueError("Caption requires start_ms, end_ms and text")
+        start, end = cue["start_ms"], cue["end_ms"]
+        if (
+            type(start) is not int
+            or type(end) is not int
+            or start < previous_end
+            or end <= start
+            or end > int(duration * 1000)
+        ):
+            raise ValueError("Caption timing must be ordered, non-overlapping and within the clip")
+        text = cue["text"]
+        if (
+            not isinstance(text, str)
+            or not text.strip()
+            or len(text.encode("utf-8")) > 320
+            or any(c in text for c in "<>{}\\")
+            or any(not c.isprintable() and c != "\n" for c in text)
+            or len(text.splitlines()) > 2
+            or any(len(line) > 42 or not line.strip() for line in text.splitlines())
+        ):
+            raise ValueError("Captions must be plain text, up to two short lines")
+        captions.append(dict(start_ms=start, end_ms=end, text=text.strip()))
+        previous_end = end
+    return captions
+
+
+def _srt_time(ms: int) -> str:
+    hours, remainder = divmod(ms, 3600000)
+    minutes, remainder = divmod(remainder, 60000)
+    seconds, milliseconds = divmod(remainder, 1000)
+    return f"{hours:02d}:{minutes:02d}:{seconds:02d},{milliseconds:03d}"
+
+
+def caption_srt(captions: list[dict]) -> str:
+    return "\n".join(
+        f"{i}\n{_srt_time(c['start_ms'])} --> {_srt_time(c['end_ms'])}\n{c['text']}\n"
+        for i, c in enumerate(captions, 1)
+    )
+
+
+def read_plan(manifest: Path, *, local_source: Path | None = None) -> dict:
     """Validate metadata and confine source to a trusted local package."""
     manifest = manifest.resolve(strict=True)
     if not manifest.is_file() or manifest.stat().st_size > 65536:
@@ -89,9 +137,13 @@ def read_plan(manifest: Path) -> dict:
     name = _string(plan.get("source"), "source filename", 255)
     if Path(name).name != name or any(c in name for c in ("/", "\\", ":", "\0")):
         raise ValueError("Source must be a simple filename next to the manifest")
-    source = (manifest.parent / name).resolve(strict=True)
-    if source.parent != manifest.parent or not source.is_file() or source.suffix.lower() not in VIDEO_SUFFIXES:
-        raise ValueError("Use a local MP4, MOV, MKV or WebM in the manifest directory")
+    source = (manifest.parent / name).resolve(strict=True) if local_source is None else local_source
+    if (
+        (local_source is None and source.parent != manifest.parent)
+        or not source.is_file()
+        or source.suffix.lower() not in VIDEO_SUFFIXES
+    ):
+        raise ValueError("Use an authorized local MP4, MOV, MKV or WebM")
     if not 0 < source.stat().st_size <= MAX_BYTES:
         raise ValueError("Source is empty or exceeds the 2 GiB prototype cap")
     clips = plan.get("clips")
@@ -126,7 +178,20 @@ def read_plan(manifest: Path) -> dict:
         description = _string(item.get("description"), "description", 5000)
         if any(c in title + description for c in "<>") or "\n" in title or "\t" in title:
             raise ValueError("Invalid title or description characters")
-        normalized.append(dict(start=start, duration=duration, title=title, description=description))
+        captions = validate_captions(item.get("captions", []), duration)
+        burn = item.get("burn_captions", False)
+        if type(burn) is not bool or (burn and not captions):
+            raise ValueError("burn_captions requires valid timed captions")
+        normalized.append(
+            dict(
+                start=start,
+                duration=duration,
+                title=title,
+                description=description,
+                captions=captions,
+                burn_captions=burn,
+            )
+        )
     return dict(
         source=source,
         source_url=origin,
@@ -184,7 +249,7 @@ def _tool(path: Path, name: str) -> Path:
     return path
 
 
-def _run(exe, args, *, timeout):
+def _run(exe, args, *, timeout, cwd=None):
     # No shell, filters/arguments from the manifest, network protocol or inherited tokens.
     from .windows_workflow import desktop_app_env
 
@@ -197,6 +262,7 @@ def _run(exe, args, *, timeout):
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             env=env,
+            cwd=cwd,
             timeout=timeout,
             check=False,
         )
@@ -288,7 +354,10 @@ def sha256(path: Path) -> str:
 
 def produce(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
     """Render verified 9:16 clips; a fresh output directory is required."""
-    plan = read_plan(manifest)
+    return _produce_plan(read_plan(manifest), output, ffmpeg, ffprobe)
+
+
+def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
     ffmpeg, ffprobe = _tool(ffmpeg, "ffmpeg"), _tool(ffprobe, "ffprobe")
     output = output.absolute()
     if output.exists() or output.is_symlink():
@@ -334,6 +403,20 @@ def produce(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                     "scale=720:1280:force_original_aspect_ratio=decrease:force_divisible_by=2,"
                     "pad=720:1280:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1,fps=30"
                 )
+                captions = clip.get("captions", [])
+                sidecar = None
+                if captions:
+                    sidecar = work / f"short-{i:02d}.srt"
+                    sidecar.write_text(caption_srt(captions), encoding="utf-8")
+                burn = clip.get("burn_captions", False)
+                if burn:
+                    # Generated basename only; cue text cannot become filter arguments.
+                    font = "Nirmala UI" if os.name == "nt" else "Noto Sans"
+                    filters += (
+                        f",subtitles={sidecar.name}:force_style='FontName={font},"
+                        "FontSize=16,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
+                        "BorderStyle=1,Outline=2,Shadow=0,Alignment=2,MarginV=54,MarginL=18,MarginR=18'"
+                    )
                 _run(
                     ffmpeg,
                     [
@@ -384,6 +467,7 @@ def produce(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                         str(target),
                     ],
                     timeout=max(90, int(clip["duration"] * 8)),
+                    **({"cwd": work} if burn else {}),
                 )
                 checked = probe(ffprobe, target)
                 v = checked["video"]
@@ -430,6 +514,10 @@ def produce(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                         duration=checked["duration"],
                         width=v["width"],
                         height=v["height"],
+                        caption_file=sidecar.name if sidecar else None,
+                        caption_sha256=sha256(sidecar) if sidecar else None,
+                        caption_count=len(captions),
+                        captions_burned=burn,
                         metadata={
                             "snippet": {"title": clip["title"], "description": clip["description"]},
                             "status": {
@@ -444,6 +532,8 @@ def produce(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                 state="local_review_required",
                 network_used=False,
                 uploaded=False,
+                verification=["metadata_probe", "full_stream_decode", "sha256"],
+                editorial_review_required=True,
                 source_sha256=source_hash,
                 detected_scene_times=list(scene_times),
                 rights=plan["rights"],
@@ -453,15 +543,82 @@ def produce(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
             )
             for record in records:
                 (work / record["file"]).replace(output / record["file"])
+                if record["caption_file"]:
+                    (work / record["caption_file"]).replace(output / record["caption_file"])
             (output / "review.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
             return report
     except BaseException:
         # This directory was created by this invocation. Preserve unexpected files.
         for i in range(1, MAX_CLIPS + 1):
             (output / f"short-{i:02d}.mp4").unlink(missing_ok=True)
+            (output / f"short-{i:02d}.srt").unlink(missing_ok=True)
         (output / "review.json").unlink(missing_ok=True)
         try:
             output.rmdir()
         except OSError:
             pass
         raise
+
+
+def produce_local_file(
+    source: Path,
+    output: Path,
+    ffmpeg: Path,
+    ffprobe: Path,
+    *,
+    seconds: float,
+    title: str,
+    description: str,
+    rights: str,
+    rights_note: str,
+    audio_rights_confirmed: bool,
+    made_for_kids: bool,
+    contains_synthetic_media: bool,
+    scene_aware: bool = True,
+) -> dict:
+    """Local operator-selected file to Shorts, without hand-writing a manifest."""
+    if not source.is_absolute() or str(source).startswith(("\\", "//")):
+        raise ValueError("Select an absolute local video file path, not a URL or network share")
+    source = source.resolve(strict=True)
+    if str(source).startswith(("\\", "//")):
+        raise ValueError("Resolved source is a network share")
+    if not source.is_file() or source.suffix.lower() not in VIDEO_SUFFIXES:
+        raise ValueError("Choose a local MP4, MOV, MKV or WebM file")
+    if not 0 < source.stat().st_size <= MAX_BYTES:
+        raise ValueError("Source is empty or exceeds the 2 GiB cap")
+    if rights not in RIGHTS or audio_rights_confirmed is not True:
+        raise ValueError("Video and audio rights must be documented")
+    # Validate metadata before copying a potentially large file.
+    seconds = _number(seconds, "split duration")
+    if not 1 <= seconds <= 179 or type(scene_aware) is not bool:
+        raise ValueError("Invalid split configuration")
+    _string(title, "base title", 85)
+    _string(description, "description", 5000)
+    _string(rights_note, "rights evidence", 2000)
+    if type(made_for_kids) is not bool or type(contains_synthetic_media) is not bool:
+        raise ValueError("Explicit audience and synthetic-content declarations required")
+    if output.exists() or output.is_symlink():
+        raise ValueError("Output directory already exists")
+    with TemporaryDirectory(prefix="freefall-local-edit-") as tmp:
+        work = Path(tmp)
+        manifest = work / "plan.json"
+        manifest.write_text(
+            json.dumps(
+                {
+                    "source": "source" + source.suffix.lower(),
+                    "rights": rights,
+                    "rights_note": rights_note,
+                    "audio_rights_confirmed": audio_rights_confirmed,
+                    "made_for_kids": made_for_kids,
+                    "contains_synthetic_media": contains_synthetic_media,
+                    "auto_split": {
+                        "seconds": seconds,
+                        "scene_aware": scene_aware,
+                        "title": title,
+                        "description": description,
+                    },
+                }
+            ),
+            encoding="utf-8",
+        )
+        return _produce_plan(read_plan(manifest, local_source=source), output, ffmpeg, ffprobe)

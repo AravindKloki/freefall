@@ -14,3 +14,5 @@ description: Prepare rights-reviewed original or licensed videos as short clips,
 The official implementation references are indexed in [the workflow](../../docs/youtube-channel-workflow.md). This skill is original project guidance, not a model fine-tune.
 
 For editor and motion-graphics workflows, use the [reviewed reference survey](../../docs/video-editor-integrations.md). Prefer explicit native session selection, new project copies, and frame/export verification. References are not permission to install, send telemetry, or use cloud accounts.
+
+For an authorized gameplay clip, select a coherent moment and account for context before and after the payoff. Add an accurate opening hook and concise timed captions (do not invent spoken words). Review mobile safe area, readability and the original audio. The local caption validator produces SRT; the native worker can optionally burn the captions and returns hashes. Follow the review/export/receipt structure from the reviewed YouTube Automation Agent skill without claiming live trends or publishing.

@@ -156,6 +156,21 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
     )
 
     @m.tool()
+    async def freefall_validate_short_captions(duration_seconds: float, cues: list[dict]) -> dict:
+        """Validate clip-relative plain-text captions and return SRT text only.
+        No filesystem, model, screen or publishing access. Use reviewed transcripts;
+        timestamps are milliseconds and must fit the supplied 1–180-second clip.
+        """
+        import math
+
+        from ..youtube_workflow import caption_srt, validate_captions
+
+        if not math.isfinite(duration_seconds) or not 1 <= duration_seconds <= 180:
+            raise ValueError("Clip duration must be 1–180 seconds")
+        captions = validate_captions(cues, duration_seconds)
+        return {"status": "validated", "cue_count": len(captions), "srt": caption_srt(captions)}
+
+    @m.tool()
     async def freefall_observe():
         """Return the latest JPEG, frame sequence, mode, label and task states."""
         data = await bridge.call("observe")
