@@ -202,7 +202,16 @@ and `freefall-windows` both work by name in a new terminal (public #1105).
      Apps that need specialized license environment variables should be opened
      normally instead. This is a user-approved launcher, not automatic
      cross-app model control.
-  6. **Q**: exits the menu; close the "Freefall brain" window to stop
+  6. **Blender: inspect or edit a project copy**: choose a trusted Blender
+     executable and .blend. The first fixed native operations inspect the
+     active scene, or translate one exact object in local scene units into a
+     new file, after explicit confirmation. Blender runs in background with
+     factory settings and automatic script execution disabled; no arbitrary
+     script, hosted model or screenshots are required. The copy is reopened
+     to verify the translation, and an existing destination is never
+     replaced. This is not a sandbox for malicious .blend files; use trusted
+     projects and backups. Blender must already be installed.
+  7. **Q**: exits the menu; close the "Freefall brain" window to stop
      the bundled brain as well.
 
   Each task can specify a 1–600 second time limit (default 30). Preview and

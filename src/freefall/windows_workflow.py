@@ -9,6 +9,7 @@ command, preserving quotes and Unicode.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import subprocess
 import sys
@@ -21,6 +22,7 @@ MENU = """\nFreefall for Windows (preview)
   3. Act inside one open app (Background)
   4. Connection and model diagnostics
   5. Open an installed Windows app
+  6. Blender: inspect or edit a project copy
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -152,6 +154,33 @@ def open_app() -> None:
     print("Then choose Background and enter the actual executable name. Freefall will bind and check the target.")
 
 
+def blender_menu() -> None:
+    """User-selected, fixed native Blender operations; never screen clicks."""
+    from . import blender_workflow
+
+    print("Use only a trusted Blender project. Automatic Python execution is disabled.")
+    choice = input("1. Inspect scene   2. Translate an object in a new copy   Q. Back [1]: ").strip().lower() or "1"
+    if choice not in {"1", "2"}:
+        return
+    try:
+        exe = Path(local_exe_path(input("Full path of Blender's installed blender.exe: ")))
+        source = Path(input("Full path of the original .blend: ").strip().strip('"'))
+        if choice == "1":
+            result = blender_workflow.inspect_scene(exe, source)
+        else:
+            name = input("Exact object name in the active scene: ")
+            values = input("Local translation in scene units (X Y Z): ").split()
+            delta = blender_workflow.validate_delta(values)
+            output = Path(input("New .blend output path (must not exist): ").strip().strip('"'))
+            if input(f"Save a separate verified copy to {str(output)!r}? Type COPY: ").strip() != "COPY":
+                print("Cancelled. Nothing was edited.")
+                return
+            result = blender_workflow.translate_object_copy(exe, source, output, name, delta)
+        print(json.dumps(result, indent=2))
+    except (OSError, RuntimeError, ValueError, KeyError) as exc:
+        print(f"Blender operation stopped: {exc}")
+
+
 def menu(client: Path) -> int:
     """Run until the user quits, preserving the native client's safety gates."""
     try:
@@ -167,8 +196,11 @@ def menu(client: Path) -> int:
             if choice == "5":
                 open_app()
                 continue
+            if choice == "6":
+                blender_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1, 2, 3, 4, 5 or Q.")
+                print("Choose 1, 2, 3, 4, 5, 6 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":

@@ -169,6 +169,13 @@ class TestWorkflow(unittest.TestCase):
         self.assertEqual(calls, [])
         launch.assert_called_once()
 
+    def test_menu_routes_to_native_blender_workflow(self):
+        with patch.object(workflow, "blender_menu") as blender:
+            result, calls = self.menu(["6", "q"])
+        self.assertEqual(result, 0)
+        self.assertEqual(calls, [])
+        blender.assert_called_once()
+
     def test_readiness_probe_retries_only_within_total_deadline(self):
         now = [0.0]
         seen = []
