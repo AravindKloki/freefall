@@ -143,6 +143,7 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
             "publishes_content": False,
             "timed_caption_support": ["srt", "optional-burn-in", "offline-whisper-drafts"],
             "background_audio_support": "local-hash-bound",
+            "contact_sheet_support": "six-frame-png",
         }
     if action not in ("review_shorts", "render_shorts") or set(params) != {"job_id"}:
         raise Rejected("Unsupported action or unexpected parameters")
@@ -180,6 +181,8 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
                     "transcript_file": "output/" + c["transcript_file"] if c["transcript_file"] else None,
                     "transcript_sha256": c["transcript_sha256"],
                     "caption_timing": c["caption_timing"],
+                    "contact_sheet_file": "output/" + c["contact_sheet_file"] if c["contact_sheet_file"] else None,
+                    "contact_sheet_sha256": c["contact_sheet_sha256"],
                 }
                 for c in report["clips"]
             ],

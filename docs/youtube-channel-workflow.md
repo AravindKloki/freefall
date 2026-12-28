@@ -156,3 +156,14 @@ and the [resumable protocol](https://developers.google.com/youtube/data/guides/u
 Use an owner-approved separate test channel, least-privilege scopes, protected
 local token storage, official endpoint allowlisting and explicit review before
 any actual upload. No live adapter or credential handling ships in this step.
+
+### Visual review contact sheet
+
+Set `"contact_sheet": true` in the local Shorts manifest. Each encoded clip gets
+a 3-by-2 PNG (540 × 640) sampling six frames from the rendered 30fps output.
+Freefall records the image filename and SHA-256 in the review receipt and
+companion result; the original video is untouched. This is a post-render
+visual review aid, not automated subjective quality approval. It does not
+prove caption reading speed or detect every problem between sampled frames.
+See the [motion and audio source survey](motion-graphics-integration-survey.md)
+for future deterministic title, transition and visual-review improvements.

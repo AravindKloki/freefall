@@ -8,6 +8,7 @@ import math
 import os
 import re
 import subprocess
+import struct
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
@@ -207,6 +208,9 @@ def read_plan(manifest: Path, *, local_source: Path | None = None) -> dict:
 
     auto_caption = caption_spec(plan.get("auto_caption"))
     background = background_spec(plan.get("background_audio"), manifest.parent)
+    contact_sheet = plan.get("contact_sheet", False)
+    if type(contact_sheet) is not bool:
+        raise ValueError("contact_sheet must be a boolean")
     clips = plan.get("clips")
     auto = plan.get("auto_split")
     if auto is not None:
@@ -266,6 +270,7 @@ def read_plan(manifest: Path, *, local_source: Path | None = None) -> dict:
         auto_split=auto,
         auto_caption=auto_caption,
         background_audio=background,
+        contact_sheet=contact_sheet,
     )
 
 
@@ -415,6 +420,54 @@ def detect_scenes(exe: Path, source: Path, duration: float) -> tuple[float, ...]
 def sha256(path: Path) -> str:
     with path.open("rb") as f:
         return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def make_contact_sheet(exe: Path, video: Path, duration: float, output: Path) -> None:
+    """Sample six output frames into a small visual-review contact sheet."""
+    # Rendered output is fixed 30fps. Sample approximately equal frame intervals.
+    step = max(1, int(duration * 30) // 6)
+    _run(
+        exe,
+        [
+            "-nostdin",
+            "-v",
+            "error",
+            "-n",
+            "-protocol_whitelist",
+            "file",
+            "-format_whitelist",
+            "mov",
+            "-threads",
+            "2",
+            "-i",
+            str(video),
+            "-map",
+            "0:v:0",
+            "-an",
+            "-sn",
+            "-dn",
+            "-filter_threads",
+            "2",
+            "-vf",
+            f"select='not(mod(n,{step}))',scale=180:320,tile=3x2",
+            "-frames:v",
+            "1",
+            "-threads",
+            "1",
+            str(output),
+        ],
+        timeout=max(30, int(duration * 2)),
+    )
+    with output.open("rb") as stream:
+        header = stream.read(24)
+    if (
+        len(header) != 24
+        or header[:8] != b"\x89PNG\r\n\x1a\n"
+        or header[12:16] != b"IHDR"
+        or struct.unpack(">II", header[16:24]) != (540, 640)
+        or not 24 < output.stat().st_size <= 2 * 1024**2
+    ):
+        raise ValueError("Contact sheet did not pass format verification")
 
 
 def produce(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
@@ -615,9 +668,15 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
                     ],
                     timeout=max(60, int(clip["duration"] * 3)),
                 )
+                sheet = None
+                if plan.get("contact_sheet"):
+                    sheet = work / f"short-{i:02d}-contact.png"
+                    make_contact_sheet(ffmpeg, target, checked["duration"], sheet)
                 records.append(
                     dict(
                         file=filename,
+                        contact_sheet_file=sheet.name if sheet else None,
+                        contact_sheet_sha256=sha256(sheet) if sheet else None,
                         source_start=clip["start"],
                         source_duration=clip["duration"],
                         sha256=sha256(target),
@@ -664,6 +723,8 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
                     (work / record["caption_file"]).replace(output / record["caption_file"])
                 if record["transcript_file"]:
                     (work / record["transcript_file"]).replace(output / record["transcript_file"])
+                if record["contact_sheet_file"]:
+                    (work / record["contact_sheet_file"]).replace(output / record["contact_sheet_file"])
             (output / "review.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
             return report
     except BaseException:
@@ -672,6 +733,7 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
             (output / f"short-{i:02d}.mp4").unlink(missing_ok=True)
             (output / f"short-{i:02d}.srt").unlink(missing_ok=True)
             (output / f"short-{i:02d}-transcript.json").unlink(missing_ok=True)
+            (output / f"short-{i:02d}-contact.png").unlink(missing_ok=True)
         (output / "review.json").unlink(missing_ok=True)
         try:
             output.rmdir()

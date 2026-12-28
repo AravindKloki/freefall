@@ -488,3 +488,28 @@ def test_bad_background_spec(manifest, key, value):
     write_plan(manifest.parent, data)
     with pytest.raises((ValueError, FileNotFoundError)):
         yt.read_plan(manifest)
+
+
+def test_contact_sheet_from_real_output(media):
+    import struct
+
+    manifest, ffmpeg, ffprobe = media
+    data = plan()
+    data["contact_sheet"] = True
+    write_plan(manifest.parent, data)
+    output = manifest.parent / "with-sheets"
+    report = yt.produce(manifest, output, ffmpeg, ffprobe)
+    for clip in report["clips"]:
+        sheet = output / clip["contact_sheet_file"]
+        assert yt.sha256(sheet) == clip["contact_sheet_sha256"]
+        header = sheet.read_bytes()[:24]
+        assert header[:8] == b"\x89PNG\r\n\x1a\n"
+        assert struct.unpack(">II", header[16:24]) == (540, 640)
+
+
+def test_contact_sheet_requires_boolean(manifest):
+    data = plan()
+    data["contact_sheet"] = "yes"
+    write_plan(manifest.parent, data)
+    with pytest.raises(ValueError, match="boolean"):
+        yt.read_plan(manifest)

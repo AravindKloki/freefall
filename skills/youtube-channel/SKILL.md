@@ -37,3 +37,9 @@ verified media, intended channel, category and exact metadata/rights package.
 The transaction engine is tested with a mocked adapter only. Never describe
 a review or mock response as a live upload; an uncertain real response would
 require reconciliation rather than automatic duplicate publication.
+
+Use optional contact sheets to inspect six time-spaced output frames before
+approving a rendered clip. Review full playback too. Plan motion as a clear
+sequence, time-indexed rather than relying on arbitrary animation state. See
+the [source survey](../../docs/motion-graphics-integration-survey.md); avoid
+automatic installation of reference repositories.

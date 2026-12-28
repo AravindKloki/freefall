@@ -231,6 +231,7 @@ def test_approved_background_on_silent_source(job):
         "rights_note": "Synthetic tone",
         "gain_db": -22,
     }
+    data["contact_sheet"] = True
     (job / "plan.json").write_text(json.dumps(data))
     code, reply = invoke(
         "render_shorts", {"job_id": "sample"}, *approval_args(job), "--ffmpeg", ffmpeg, "--ffprobe", ffprobe
@@ -241,3 +242,6 @@ def test_approved_background_on_silent_source(job):
     from pathlib import Path
 
     assert yt.probe(Path(ffprobe), job / reply["result"]["clips"][0]["file"])["audio"]
+
+    clip = reply["result"]["clips"][0]
+    assert yt.sha256(job / clip["contact_sheet_file"]) == clip["contact_sheet_sha256"]
