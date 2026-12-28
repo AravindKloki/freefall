@@ -214,6 +214,19 @@ class TestWorkflow(unittest.TestCase):
             workflow.blender_menu()
             prep.assert_called_once_with(Path("blender.exe"), Path("coupe.blend"), Path("prepared.blend"))
 
+    def test_vehicle_packaging_menu_is_read_only_and_needs_no_blender(self):
+        with (
+            patch(
+                "freefall.automotive_design.validate_packaging_file", return_value={"wheelbase_to_length": 0.575}
+            ) as check,
+            patch.object(workflow, "local_exe_path") as exe,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["7", "vehicle.json"]),
+        ):
+            workflow.blender_menu()
+            check.assert_called_once_with(Path("vehicle.json"))
+            exe.assert_not_called()
+
     def test_readiness_probe_retries_only_within_total_deadline(self):
         now = [0.0]
         seen = []

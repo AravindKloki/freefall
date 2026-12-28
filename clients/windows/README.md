@@ -216,6 +216,7 @@ and `freefall-windows` both work by name in a new terminal (public #1105).
      The fourth creates an original [Sora 98 coupe](../../docs/sora98-benchmark.md);
      the fifth prepares a separate verified UV/LOD/rig/collision candidate after PREPARE.
      The sixth benchmarks local GLB metadata without opening Blender or loading external resources.
+     The seventh validates a local [metric vehicle packaging brief](../../docs/automotive-design-workflow.md).
   7. **Q**: exits the menu; close the "Freefall brain" window to stop
      the bundled brain as well.
 

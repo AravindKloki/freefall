@@ -327,6 +327,12 @@ def build_context(
     d = frame.display
     grid = space == "norm1000"
     lines = [f"{'User asks' if guide else 'Task'}: {task}"]
+    # Route from the current user task only, never screen labels or transcripts.
+    from ..automotive_design import automotive_guidance
+
+    if guidance := automotive_guidance(task):
+        lines.append(guidance)
+
     if transcript:
         lines.append("User said (latest last): " + " | ".join(transcript[-5:]))
     if tasks_summary and tasks_summary != "none":
