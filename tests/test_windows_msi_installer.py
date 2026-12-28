@@ -488,3 +488,8 @@ def test_companion_worker_handshake_is_checked_both_staged_and_installed():
         assert '$Worker.status -ne "done"' in script
         assert "$Worker.result.network_listener -ne $false" in script
         assert "$Worker.result.publishes_content -ne $false" in script
+
+    for script in (SCRIPT, CHECK):
+        assert '$Worker.result.actions -notcontains "review_motion"' in script
+        assert '$Worker.result.actions -notcontains "render_timeline"' in script
+        assert '$Worker.result.motion_timeline_profiles -notcontains "vertical-hd"' in script

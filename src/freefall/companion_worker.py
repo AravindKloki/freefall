@@ -17,6 +17,7 @@ from tempfile import TemporaryDirectory
 from typing import BinaryIO
 
 from . import __version__, companion_approval, youtube_workflow
+from . import companion_media
 
 PROTOCOL = 1
 MAX_REQUEST = 16384
@@ -80,7 +81,7 @@ def _manifest_bytes(job: Path) -> bytes:
     manifest = _direct_child(job, "plan.json")
     if not manifest.is_file():
         raise Rejected("Manifest must be a file")
-    with manifest.open("rb") as f:
+    with companion_media.verified_open(manifest) as f:
         raw = f.read(65537)
     if len(raw) > 65536:
         raise Rejected("Manifest exceeds 64 KiB")
@@ -105,7 +106,7 @@ def _snapshot(job: Path, temp: Path) -> tuple[str, str]:
         raise Rejected("Source must be a local video")
     hasher = hashlib.sha256()
     total = 0
-    with source.open("rb") as src, (temp / name).open("xb") as dst:
+    with companion_media.verified_open(source) as src, (temp / name).open("xb") as dst:
         while chunk := src.read(1024 * 1024):
             total += len(chunk)
             if total > youtube_workflow.MAX_BYTES:
@@ -136,7 +137,17 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
         return {
             "worker_version": __version__,
             "protocol": PROTOCOL,
-            "actions": ["capabilities", "review_shorts", "render_shorts"],
+            "actions": [
+                "capabilities",
+                "review_shorts",
+                "render_shorts",
+                "review_motion",
+                "render_motion",
+                "review_timeline",
+                "render_timeline",
+            ],
+            "motion_timeline_profiles": ["vertical", "landscape", "vertical-hd", "landscape-hd"],
+            "media_asset_approval": "manifest-and-domain-separated-asset-set-sha256",
             "render_requires_local_approval": True,
             "local_approval_store": "expiring-single-use",
             "network_listener": False,
@@ -146,25 +157,33 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
             "background_audio_support": "local-hash-bound",
             "contact_sheet_support": "six-frame-png",
         }
-    if action not in ("review_shorts", "render_shorts") or set(params) != {"job_id"}:
+    actions = {"review_shorts", "render_shorts", "review_motion", "render_motion", "review_timeline", "render_timeline"}
+    if action not in actions or set(params) != {"job_id"}:
         raise Rejected("Unsupported action or unexpected parameters")
+    kind = action.split("_", 1)[1]
+    is_render = action.startswith("render_")
     if args.workspace is None:
         raise Rejected("Local operator must configure workspace")
     job_id = _identifier(params["job_id"])
     approval_dir = getattr(args, "approval_dir", None)
-    expected = _approval(args, job_id) if action == "render_shorts" and approval_dir is None else None
+    expected = _approval(args, job_id) if is_render and approval_dir is None else None
     if approval_dir is not None and any(
         (args.approved_job, args.approved_manifest_sha256, args.approved_source_sha256)
     ):
         raise Rejected("Choose one local approval method")
-    if action == "render_shorts" and (args.ffmpeg is None or args.ffprobe is None):
+    if is_render and (args.ffmpeg is None or args.ffprobe is None):
         raise Rejected("Local operator must configure trusted media executables")
     job = _job_dir(args.workspace, job_id)
     with TemporaryDirectory(prefix="freefall-worker-") as tmp:
         snapshot = Path(tmp)
-        hashes = _snapshot(job, snapshot)
-        result = {"job_id": job_id, "manifest_sha256": hashes[0], "source_sha256": hashes[1]}
-        if action == "review_shorts":
+        if kind == "shorts":
+            hashes = _snapshot(job, snapshot)
+            info = {}
+        else:
+            raw = _manifest_bytes(job)
+            hashes, info = companion_media.snapshot(job, snapshot, raw, _json(raw), kind)
+        result = {"job_id": job_id, "manifest_sha256": hashes[0], "source_sha256": hashes[1], **info}
+        if not is_render:
             return {**result, "ready_for_local_review": True, "rendered": False}
         if approval_dir is not None:
             try:
@@ -173,6 +192,8 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
                 raise Rejected(str(exc)) from exc
         elif hashes != expected:
             raise Rejected("Approved content changed; review this job again")
+        if kind != "shorts":
+            return {**result, **companion_media.render(job, snapshot, kind, hashes, args.ffmpeg, args.ffprobe)}
         report = youtube_workflow.produce(snapshot / "plan.json", job / "output", args.ffmpeg, args.ffprobe)
         if report["source_sha256"] != hashes[1] or report["uploaded"]:
             raise RuntimeError("Unexpected production result")

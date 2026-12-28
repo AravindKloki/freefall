@@ -17,7 +17,7 @@ One JSON result with `version`, `request_id`, `status`, and a `result` or bounde
 
 ## Typed local jobs
 
-A local operator provides an existing, trusted, private workspace; each job is a direct directory such as `jobs/job1/` containing `plan.json` and an authorized source video following [the local Shorts workflow](youtube-channel-workflow.md). The request has only a job identifier; file paths, command-line arguments, tool paths, approvals and scripts cannot be supplied via request parameters.
+A local operator provides an existing, trusted, private workspace; each job is a direct directory such as `jobs/job1/` containing `plan.json` and the authorized local assets for its typed operation. Shorts jobs follow [the local Shorts workflow](youtube-channel-workflow.md). The request has only a job identifier; file paths, command-line arguments, tool paths, approvals and scripts cannot be supplied via request parameters.
 
 ```json
 {"version":1,"request_id":"review1","action":"review_shorts","params":{"job_id":"job1"}}
@@ -40,6 +40,57 @@ After viewing the source, plan and any local audio, issue a receipt from a local
 The fixed local worker arguments are `--workspace WORKSPACE --approval-dir PRIVATE_DIRECTORY --ffmpeg PATH --ffprobe PATH`. Receipts bind the workspace, job ID and both hashes, expire in 15 minutes and authorize one attempt. The worker consumes approval only after validating its snapshot; concurrent workers cannot both consume it. A failed or interrupted render after consumption requires a new job ID and fresh review, never automatic replay. Keep receipts and consumed markers under local operator control; do not remove them automatically. This is a local authorization boundary, not a replacement for authentication, private transport or isolation from hostile local processes.
 
 For a manual, interactive standalone invocation only, the existing `--approved-job job1 --approved-manifest-sha256 HASH --approved-source-sha256 HASH` flags remain supported (mutually exclusive with the approval store). Configure paths and approvals locally; never accept them from phone/model text. Rendering verifies the exact approved manifest and source snapshot, creates a new `output/` directory, and returns verified clip hashes and relative paths. A duplicate job cannot overwrite existing output. There is no upload or publication code.
+
+## Approved native motion and editorial jobs
+
+The same worker now supports four additional fixed operations without screen
+capture, a running model, or a listener:
+
+- `review_motion` / `render_motion`: a `plan.json` following the
+  [keyframed motion scene format](motion-graphics.md), with explicitly declared
+  local image/font assets in the job root; the rendered file is `output/motion.mp4`.
+- `review_timeline` / `render_timeline`: a `plan.json` following the
+  [editorial timeline format](editorial-timeline.md), with hashed local clips
+  and optional reviewed narration in the job root; the rendered file is
+  `output/film.mp4`.
+
+The request still takes exactly one job ID. Use a fresh ID for each stage;
+never let remote text choose filesystem paths, executable locations, approval
+settings, scripts or publication actions. For example:
+
+```json
+{"version":1,"request_id":"review-motion1","action":"review_motion","params":{"job_id":"motion1"}}
+```
+
+Review returns the exact raw `manifest_sha256`, plus `source_sha256`
+(which for these two new job kinds is a **domain-separated asset-set digest**,
+also returned as `asset_set_sha256`), profile, expected frame count and asset
+count/bytes. Use those exact two reviewed digests with the **same** local
+single-use approval issuer as above. The digest is computed from the job kind,
+sorted exact basenames, SHA-256 and copied byte counts; it is not the hash of
+one media file. Even a scene without external assets has a domain-bound
+digest. A review of one job kind cannot approve another kind's render.
+
+The worker copies direct regular assets into an empty private snapshot,
+rejects linked, replaced, conflicting case-insensitive names and changed
+hashes, validates the complete declarative plan, consumes only the specific
+local approval, then invokes the bounded existing native render. Source bytes
+and the reviewed manifest are never overwritten. A successful response
+includes exact relative output paths, SHA-256, profile/rate/frame count,
+duration, contact-sheet hash when available, `rendered: true` and
+`uploaded: false`. Review checks structure and byte identity, not visual
+quality or truth of copyright declarations.
+
+This allows a caller to use typed, independently approved local HD motion or
+editorial jobs without relying on unsupported desktop capture. It does **not**
+provide an autonomous topic/research/script generator or authenticated
+phone connection. A trusted existing companion would still need a bounded
+adapter that implements these fixed requests, handles local approval and
+cancellation, checks the returned artifacts, and never forwards arbitrary
+command-line arguments. Both MSI staging and installed smoke checks require
+the added actions and Full-HD profile in the handshake; actual Windows MSI
+installation and phone pairing remain separate acceptance gates.
+
 
 ## Future companion integration acceptance criteria
 
