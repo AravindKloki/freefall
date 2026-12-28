@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "format": "vertical-hd",
+  "frames": 180,
+  "background": "#0A1423",
+  "layers": [
+    {
+      "kind": "rect",
+      "width": 900,
+      "height": 6,
+      "color": "#42D9CB",
+      "radius": 3,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 540,
+          "y": 250,
+          "scale": 0.15,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "smooth"
+        },
+        {
+          "frame": 22,
+          "x": 540,
+          "y": 250,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "smooth"
+        },
+        {
+          "frame": 179,
+          "x": 540,
+          "y": 250,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "smooth"
+        }
+      ]
+    },
+    {
+      "kind": "text",
+      "text": "FREEFALL  /  DATA STORY",
+      "size": 34,
+      "color": "#42D9CB",
+      "font": null,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 540,
+          "y": 330,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 0,
+          "ease": "smooth"
+        },
+        {
+          "frame": 22,
+          "x": 540,
+          "y": 310,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "smooth"
+        },
+        {
+          "frame": 179,
+          "x": 540,
+          "y": 310,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "hold"
+        }
+      ]
+    },
+    {
+      "kind": "text",
+      "text": "Every frame counts",
+      "size": 74,
+      "color": "#F3F7FE",
+      "font": null,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 540,
+          "y": 438,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 0,
+          "ease": "smooth"
+        },
+        {
+          "frame": 7,
+          "x": 540,
+          "y": 438,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 0,
+          "ease": "hold"
+        },
+        {
+          "frame": 30,
+          "x": 540,
+          "y": 418,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "smooth"
+        },
+        {
+          "frame": 179,
+          "x": 540,
+          "y": 418,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "hold"
+        }
+      ]
+    },
+    {
+      "kind": "text",
+      "text": "Compare three example runs",
+      "size": 39,
+      "color": "#B5C5DC",
+      "font": null,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 540,
+          "y": 520,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 0,
+          "ease": "smooth"
+        },
+        {
+          "frame": 16,
+          "x": 540,
+          "y": 520,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 0,
+          "ease": "hold"
+        },
+        {
+          "frame": 38,
+          "x": 540,
+          "y": 500,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "smooth"
+        },
+        {
+          "frame": 179,
+          "x": 540,
+          "y": 500,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "hold"
+        }
+      ]
+    },
+    {
+      "kind": "bar-chart",
+      "width": 900,
+      "height": 780,
+      "title": "Decoded frames",
+      "unit": "Frames",
+      "source": "Synthetic illustration, not live results",
+      "rows": [
+        {
+          "label": "Run A",
+          "value": 120
+        },
+        {
+          "label": "Run B",
+          "value": 60
+        },
+        {
+          "label": "Run C",
+          "value": 0
+        }
+      ],
+      "reveal_start": 40,
+      "reveal_end": 136,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 540,
+          "y": 1000,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 0,
+          "ease": "smooth"
+        },
+        {
+          "frame": 22,
+          "x": 540,
+          "y": 1000,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 0,
+          "ease": "hold"
+        },
+        {
+          "frame": 40,
+          "x": 540,
+          "y": 966,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "smooth"
+        },
+        {
+          "frame": 179,
+          "x": 540,
+          "y": 966,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "hold"
+        }
+      ]
+    },
+    {
+      "kind": "text",
+      "text": "One scale. Exact values.",
+      "size": 42,
+      "color": "#F3F7FE",
+      "font": null,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 540,
+          "y": 1465,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 0,
+          "ease": "smooth"
+        },
+        {
+          "frame": 139,
+          "x": 540,
+          "y": 1465,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 0,
+          "ease": "hold"
+        },
+        {
+          "frame": 158,
+          "x": 540,
+          "y": 1445,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "smooth"
+        },
+        {
+          "frame": 179,
+          "x": 540,
+          "y": 1445,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "hold"
+        }
+      ]
+    },
+    {
+      "kind": "text",
+      "text": "ILLUSTRATIVE DATA  /  60 FPS",
+      "size": 28,
+      "color": "#80A9FF",
+      "font": null,
+      "keyframes": [
+        {
+          "frame": 0,
+          "x": 540,
+          "y": 1545,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 0,
+          "ease": "smooth"
+        },
+        {
+          "frame": 145,
+          "x": 540,
+          "y": 1545,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 0,
+          "ease": "hold"
+        },
+        {
+          "frame": 169,
+          "x": 540,
+          "y": 1525,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "smooth"
+        },
+        {
+          "frame": 179,
+          "x": 540,
+          "y": 1525,
+          "scale": 1,
+          "rotation": 0,
+          "opacity": 1,
+          "ease": "hold"
+        }
+      ]
+    }
+  ]
+}
