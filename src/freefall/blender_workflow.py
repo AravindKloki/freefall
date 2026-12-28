@@ -157,12 +157,21 @@ def translate_object_copy(exe: Path, source: Path, output: Path, object_name: st
 
 def create_sports_car(exe: Path, output: Path) -> dict:
     """Create an original fixed car template in a fresh, verified project."""
+    return _create_vehicle(exe, output, "create-car")
+
+
+def create_oem_coupe(exe: Path, output: Path) -> dict:
+    """Create a fixed original 1990s-inspired coupe and verify the new file."""
+    return _create_vehicle(exe, output, "create-coupe")
+
+
+def _create_vehicle(exe: Path, output: Path, operation: str) -> dict:
     output = new_blend_path(output)
     fd, name = tempfile.mkstemp(prefix=".freefall-car-", suffix=".blend", dir=output.parent)
     os.close(fd)
     staged = Path(name)
     try:
-        report = _run(exe, None, "create-car", str(staged))
+        report = _run(exe, None, operation, str(staged))
         inventory = inspect_scene(exe, staged)
         names = {obj["name"] for obj in inventory["objects"]}
         expected = {"Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"}
@@ -172,3 +181,22 @@ def create_sports_car(exe: Path, output: Path) -> dict:
     finally:
         staged.unlink(missing_ok=True)
     return {**report, "output": str(output), "verified": True, "object_count": inventory["object_count"]}
+
+
+def prepare_oem_coupe(exe: Path, source: Path, output: Path) -> dict:
+    """Prepare the fixed Sora template in a separate, verified skeletal asset copy."""
+    source = _existing_blend(source)
+    output = new_blend_path(output)
+    before = _digest(source)
+    fd, name = tempfile.mkstemp(prefix=".freefall-coupe-prep-", suffix=".blend", dir=output.parent)
+    os.close(fd)
+    staging = Path(name)
+    try:
+        _run(exe, source, "prepare-coupe", str(staging), timeout=300)
+        verified = _run(exe, staging, "verify-coupe", timeout=120)
+        if _digest(source) != before:
+            raise RuntimeError("Source changed while preparing vehicle")
+        os.link(staging, output)
+    finally:
+        staging.unlink(missing_ok=True)
+    return {**verified, "output": str(output), "verified": True}

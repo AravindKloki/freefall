@@ -194,6 +194,26 @@ class TestWorkflow(unittest.TestCase):
             workflow.blender_menu()
             create.assert_called_once_with(Path("blender.exe"), Path("car.blend"))
 
+    def test_oem_coupe_menu_routes_only_after_create(self):
+        with (
+            patch.object(workflow, "local_exe_path", return_value="blender.exe"),
+            patch("freefall.blender_workflow.create_oem_coupe", return_value={"verified": True}) as create,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["4", "blender.exe", "coupe.blend", "CREATE"]),
+        ):
+            workflow.blender_menu()
+            create.assert_called_once_with(Path("blender.exe"), Path("coupe.blend"))
+
+    def test_production_coupe_menu_requires_prepare(self):
+        with (
+            patch.object(workflow, "local_exe_path", return_value="blender.exe"),
+            patch("freefall.blender_workflow.prepare_oem_coupe", return_value={"verified": True}) as prep,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["5", "blender.exe", "coupe.blend", "prepared.blend", "PREPARE"]),
+        ):
+            workflow.blender_menu()
+            prep.assert_called_once_with(Path("blender.exe"), Path("coupe.blend"), Path("prepared.blend"))
+
     def test_readiness_probe_retries_only_within_total_deadline(self):
         now = [0.0]
         seen = []

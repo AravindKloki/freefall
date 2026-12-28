@@ -213,6 +213,8 @@ and `freefall-windows` both work by name in a new terminal (public #1105).
      projects and backups. Blender must already be installed.
      The third option creates the fixed, original [Kestrel GT benchmark](../../docs/car-benchmark.md)
      in a fresh verified project after explicit CREATE confirmation.
+     The fourth creates an original [Sora 98 coupe](../../docs/sora98-benchmark.md);
+     the fifth prepares a separate verified UV/LOD/rig/collision candidate after PREPARE.
   7. **Q**: exits the menu; close the "Freefall brain" window to stop
      the bundled brain as well.
 

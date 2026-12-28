@@ -160,25 +160,35 @@ def blender_menu() -> None:
 
     print("Use only a trusted Blender project. Automatic Python execution is disabled.")
     choice = (
-        input("1. Inspect scene   2. Translate an object in a new copy   3. Create a sports car demo   Q. Back [1]: ")
+        input(
+            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   Q. Back [1]: "
+        )
         .strip()
         .lower()
         or "1"
     )
-    if choice not in {"1", "2", "3"}:
+    if choice not in {"1", "2", "3", "4", "5"}:
         return
     try:
         exe = Path(local_exe_path(input("Full path of Blender's installed blender.exe: ")))
-        if choice == "3":
+        if choice in {"3", "4"}:
             output = Path(input("New .blend output path (must not exist): ").strip().strip('"'))
-            if input(f"Create an original sports car at {str(output)!r}? Type CREATE: ").strip() != "CREATE":
+            label = "sports car" if choice == "3" else "1990s coupe"
+            if input(f"Create an original {label} at {str(output)!r}? Type CREATE: ").strip() != "CREATE":
                 print("Cancelled. No project was created.")
                 return
-            print(json.dumps(blender_workflow.create_sports_car(exe, output), indent=2))
+            operation = blender_workflow.create_sports_car if choice == "3" else blender_workflow.create_oem_coupe
+            print(json.dumps(operation(exe, output), indent=2))
             return
         source = Path(input("Full path of the original .blend: ").strip().strip('"'))
         if choice == "1":
             result = blender_workflow.inspect_scene(exe, source)
+        elif choice == "5":
+            output = Path(input("New prepared .blend path (must not exist): ").strip().strip('"'))
+            if input(f"Prepare a separate Sora coupe to {str(output)!r}? Type PREPARE: ").strip() != "PREPARE":
+                print("Cancelled. Nothing was edited.")
+                return
+            result = blender_workflow.prepare_oem_coupe(exe, source, output)
         else:
             name = input("Exact object name in the active scene: ")
             values = input("Local translation in scene units (X Y Z): ").split()

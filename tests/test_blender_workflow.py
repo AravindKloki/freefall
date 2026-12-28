@@ -53,6 +53,38 @@ class TestBlenderFixture(unittest.TestCase):
             self.assertAlmostEqual(transformed["location"][2], 0.415, places=5)
             self.assertEqual(digest(output), saved_digest)
 
+    def test_create_oem_coupe_and_reopen(self):
+        exe = Path(shutil.which("blender"))
+        with tempfile.TemporaryDirectory() as td:
+            target = Path(td) / "coupe.blend"
+            result = workflow.create_oem_coupe(exe, target)
+            self.assertTrue(result["verified"])
+            self.assertEqual(result["name"], "Sora 98")
+            self.assertEqual(result["wheel_pivots"], ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"])
+            inventory = workflow.inspect_scene(exe, target)
+            names = {obj["name"] for obj in inventory["objects"]}
+            self.assertTrue(
+                {"Glass | windshield", "Glass | rear window", "Roof | stamped silver", "Brake rotor_FL"} <= names
+            )
+            before = digest(target)
+            with self.assertRaises(FileExistsError):
+                workflow.create_oem_coupe(exe, target)
+            self.assertEqual(digest(target), before)
+            production = Path(td) / "prepared.blend"
+            prepared = workflow.prepare_oem_coupe(exe, target, production)
+            self.assertTrue(prepared["verified"])
+            self.assertEqual(prepared["bone_names"], ["root", "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"])
+            counts = list(prepared["lod_triangles"].values())
+            self.assertTrue(counts[0] > counts[1] > counts[2])
+            self.assertEqual(len(prepared["collision_proxies"]), 6)
+            self.assertTrue(all(v == 0 for v in prepared["geometry_degenerates"].values()))
+            self.assertTrue(all(v == 0 for v in prepared["uv_degenerates"].values()))
+            self.assertGreater(prepared["wheel_pose_test"]["wheel_max_displacement_m"], 0.02)
+            self.assertLess(prepared["wheel_pose_test"]["other_parts_max_displacement_m"], 1e-5)
+            self.assertEqual(digest(target), before)
+            with self.assertRaises(FileExistsError):
+                workflow.prepare_oem_coupe(exe, target, production)
+
     def test_inspect_and_translate_verified_copy(self):
         exe = Path(shutil.which("blender"))
         with tempfile.TemporaryDirectory() as td:

@@ -18,18 +18,40 @@ def main() -> None:
     args = sys.argv[sys.argv.index("--") + 1 :]
     operation, result_path = args[:2]
     scene = bpy.context.scene
-    if operation == "create-car" and len(args) == 3:
+    if operation in {"create-car", "create-coupe"} and len(args) == 3:
         staging = Path(args[2])
         if staging.is_symlink() or not staging.is_file() or staging.stat().st_size != 0:
             raise FileExistsError("Expected an empty host-created staging file")
         sys.path.insert(0, str(Path(__file__).parent))
-        from blender_car import create_car
+        if operation == "create-coupe":
+            from blender_coupe import create_coupe
 
-        result = create_car()
+            result = create_coupe()
+        else:
+            from blender_car import create_car
+
+            result = create_car()
         bpy.context.preferences.filepaths.save_version = 0
         status = bpy.ops.wm.save_as_mainfile(filepath=str(staging), check_existing=False)
         if "FINISHED" not in status:
             raise RuntimeError("Blender did not save the vehicle")
+    elif operation == "prepare-coupe" and len(args) == 3:
+        staging = Path(args[2])
+        if staging.is_symlink() or not staging.is_file() or staging.stat().st_size != 0:
+            raise FileExistsError("Expected an empty host-created staging file")
+        sys.path.insert(0, str(Path(__file__).parent))
+        from blender_vehicle_prep import prepare
+
+        result = prepare()
+        bpy.context.preferences.filepaths.save_version = 0
+        status = bpy.ops.wm.save_as_mainfile(filepath=str(staging), copy=True, check_existing=False)
+        if "FINISHED" not in status:
+            raise RuntimeError("Blender did not save the prepared vehicle")
+    elif operation == "verify-coupe" and len(args) == 2:
+        sys.path.insert(0, str(Path(__file__).parent))
+        from blender_vehicle_prep import inspect
+
+        result = inspect()
     elif operation == "inspect" and len(args) == 2:
         objects = list(scene.objects)
         result = {
