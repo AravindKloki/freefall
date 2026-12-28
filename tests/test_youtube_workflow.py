@@ -401,3 +401,90 @@ def test_quick_path_rejects_nonlocal():
             made_for_kids=False,
             contains_synthetic_media=False,
         )
+
+
+def add_background(manifest, ffmpeg):
+    bed = manifest.parent / "original-effect.wav"
+    subprocess.run(
+        [
+            str(ffmpeg),
+            "-nostdin",
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=frequency=880:sample_rate=48000",
+            "-t",
+            "0.7",
+            str(bed),
+        ],
+        check=True,
+        timeout=30,
+    )
+    data = json.loads(manifest.read_text())
+    data["background_audio"] = {
+        "file": bed.name,
+        "sha256": yt.sha256(bed),
+        "rights": "owned",
+        "rights_note": "Synthetic test tone only, created locally.",
+        "gain_db": -20,
+    }
+    write_plan(manifest.parent, data)
+    return bed
+
+
+def test_background_audio_real_mix(media):
+    manifest, ffmpeg, ffprobe = media
+    bed = add_background(manifest, ffmpeg)
+    report = yt.produce(manifest, manifest.parent / "mixed", ffmpeg, ffprobe)
+    assert report["background_audio"]["sha256"] == yt.sha256(bed)
+    for clip in report["clips"]:
+        target = manifest.parent / "mixed" / clip["file"]
+        assert yt.probe(ffprobe, target)["audio"]
+        raw = subprocess.check_output(
+            [str(ffmpeg), "-v", "error", "-i", str(target), "-map", "0:a:0", "-f", "s16le", "-ac", "1", "-"]
+        )
+        from array import array
+
+        samples = array("h", raw)
+        assert max(abs(x) for x in samples) > 50
+    assert bed.exists()
+
+
+def test_background_audio_mutation(media):
+    manifest, ffmpeg, ffprobe = media
+    bed = add_background(manifest, ffmpeg)
+    bed.write_bytes(b"changed")
+    output = manifest.parent / "changed"
+    with pytest.raises(ValueError, match="SHA-256"):
+        yt.produce(manifest, output, ffmpeg, ffprobe)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("file", "../original-effect.wav"),
+        ("file", "https://example.com/file.wav"),
+        ("rights", "unknown"),
+        ("gain_db", 100),
+        ("gain_db", True),
+        ("sha256", "bad"),
+    ],
+)
+def test_bad_background_spec(manifest, key, value):
+    bed = manifest.parent / "original-effect.wav"
+    bed.write_bytes(b"placeholder")
+    data = plan()
+    data["background_audio"] = {
+        "file": bed.name,
+        "sha256": yt.sha256(bed),
+        "rights": "owned",
+        "rights_note": "Fixture",
+        "gain_db": -22,
+    }
+    data["background_audio"][key] = value
+    write_plan(manifest.parent, data)
+    with pytest.raises((ValueError, FileNotFoundError)):
+        yt.read_plan(manifest)

@@ -169,3 +169,75 @@ def test_actual_approved_job_and_no_duplicate(job):
     code, reply = invoke("render_shorts", {"job_id": "sample"}, *args)
     assert code == 1 and reply["status"] == "failed"
     assert yt.sha256(file) == clip["sha256"]
+
+
+def test_background_snapshot_hash_binding(job, tmp_path):
+    bed = job / "effect.wav"
+    bed.write_bytes(b"fixture, not actual audio")
+    data = json.loads((job / "plan.json").read_text())
+    data["background_audio"] = {
+        "file": bed.name,
+        "sha256": yt.sha256(bed),
+        "rights": "owned",
+        "rights_note": "Fixture",
+        "gain_db": -22,
+    }
+    (job / "plan.json").write_text(json.dumps(data))
+    code, result = invoke("review_shorts", {"job_id": "sample"}, "--workspace", job.parent.parent)
+    assert code == 0 and result["result"]["manifest_sha256"] == yt.sha256(job / "plan.json")
+    args = approval_args(job)
+    bed.write_bytes(b"mutated")
+    code, result = invoke("render_shorts", {"job_id": "sample"}, *args, "--ffmpeg", "unused", "--ffprobe", "unused")
+    assert code != 0 and not (job / "output").exists()
+
+
+def test_approved_background_on_silent_source(job):
+    ffmpeg, ffprobe = shutil.which("ffmpeg"), shutil.which("ffprobe")
+    if not ffmpeg or not ffprobe:
+        pytest.skip("FFmpeg required")
+    source = job / "source.mp4"
+    source.unlink()
+    bed = job / "effect.wav"
+    subprocess.run(
+        [
+            ffmpeg,
+            "-v",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=size=320x180:rate=24",
+            "-t",
+            "2",
+            "-c:v",
+            "libx264",
+            "-threads",
+            "2",
+            str(source),
+        ],
+        check=True,
+        timeout=30,
+    )
+    subprocess.run(
+        [ffmpeg, "-v", "error", "-f", "lavfi", "-i", "sine=frequency=700:sample_rate=48000", "-t", "0.5", str(bed)],
+        check=True,
+        timeout=30,
+    )
+    data = json.loads((job / "plan.json").read_text())
+    data["background_audio"] = {
+        "file": bed.name,
+        "sha256": yt.sha256(bed),
+        "rights": "owned",
+        "rights_note": "Synthetic tone",
+        "gain_db": -22,
+    }
+    (job / "plan.json").write_text(json.dumps(data))
+    code, reply = invoke(
+        "render_shorts", {"job_id": "sample"}, *approval_args(job), "--ffmpeg", ffmpeg, "--ffprobe", ffprobe
+    )
+    assert code == 0, reply
+    receipt = json.loads((job / "output" / "review.json").read_text())
+    assert receipt["background_audio"]["sha256"] == yt.sha256(bed)
+    from pathlib import Path
+
+    assert yt.probe(Path(ffprobe), job / reply["result"]["clips"][0]["file"])["audio"]

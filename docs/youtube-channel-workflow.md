@@ -99,3 +99,29 @@ See [video metadata](https://developers.google.com/youtube/data/reference/rest/v
 [API developer policies](https://developers.google.com/youtube/terms/developer-policies).
 The creator's private skill archive is not redistributed, and its bundled
 script was not executed.
+
+## Authorized local background audio
+
+A manifest next to the user's video may contain:
+
+```json
+"background_audio": {
+  "file": "my-authorized-audio.wav",
+  "sha256": "<64 lowercase hexadecimal characters for this exact file>",
+  "rights": "owned",
+  "rights_note": "Original recording, with rights for the intended video.",
+  "gain_db": -22
+}
+```
+
+Use only user-supplied material with documented permission, original audio, or
+clearly public-domain material. No downloader or commercial music fetch is
+provided. The file must be adjacent to the manifest, not a link, and a
+WAV/FLAC/MP3/M4A under 128 MiB. The exact file hash is checked on the privately
+staged copy; companion approval of the manifest thereby also binds the audio
+bytes. Incorrect hashes, missing files, unsupported formats and invalid gain
+fail before output. The fixed low-level mix retains source audio, pads a short
+bed with silence, applies short fades and a peak limiter. This is static
+background gain, not measured loudness normalization or dynamic voice ducking.
+Review the result for dialogue intelligibility, timing and rights; the report
+records the declared provenance and hash. No account or network is used.

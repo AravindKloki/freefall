@@ -112,6 +112,9 @@ def _snapshot(job: Path, temp: Path) -> tuple[str, str]:
                 raise Rejected("Source exceeds size limit")
             dst.write(chunk)
             hasher.update(chunk)
+    background = youtube_workflow.background_spec(data.get("background_audio"), job)
+    if background:
+        youtube_workflow.copy_background(background, temp / background["path"].name)
     (temp / "plan.json").write_bytes(raw)
     youtube_workflow.read_plan(temp / "plan.json")
     return hashlib.sha256(raw).hexdigest(), hasher.hexdigest()
@@ -139,6 +142,7 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
             "screen_capture": False,
             "publishes_content": False,
             "timed_caption_support": ["srt", "optional-burn-in", "offline-whisper-drafts"],
+            "background_audio_support": "local-hash-bound",
         }
     if action not in ("review_shorts", "render_shorts") or set(params) != {"job_id"}:
         raise Rejected("Unsupported action or unexpected parameters")

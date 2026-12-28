@@ -39,3 +39,8 @@ The fixed local subprocess additionally takes `--ffmpeg PATH --ffprobe PATH --ap
 - Run a scratch end-to-end Android→Windows fixture and real MSI install/uninstall before offering an installable companion release. Existing Freefall native Windows screen tasks retain the consent and exact-target controls; they are not exposed through this worker yet.
 
 No private companion implementation is included in this public module, and no Android application changes have been made.
+
+Optional local background audio in plan.json is bound to its SHA-256 in the
+approved manifest. The worker copies and checks the exact asset in the private
+job snapshot before rendering. It never fetches URLs or accepts a separate
+remote path. See the local Shorts workflow for format and gain limits.

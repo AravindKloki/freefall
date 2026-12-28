@@ -17,6 +17,8 @@ MAX_CLIPS = 20
 DIMENSIONS = (720, 1280)
 VIDEO_SUFFIXES = {".mp4", ".mov", ".mkv", ".webm"}
 RIGHTS = {"owned", "licensed", "public-domain", "permission"}
+AUDIO_SUFFIXES = {".wav", ".flac", ".mp3", ".m4a"}
+MAX_AUDIO_BYTES = 128 * 1024**2
 
 
 def youtube_guidance(task: str) -> str:
@@ -115,6 +117,52 @@ def caption_srt(captions: list[dict]) -> str:
     )
 
 
+def background_spec(raw: object, directory: Path) -> dict | None:
+    """An explicitly declared local asset, bound to its exact bytes."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict) or set(raw) != {"file", "sha256", "rights", "rights_note", "gain_db"}:
+        raise ValueError("Background audio requires file, sha256, rights, rights_note and gain_db")
+    name = _string(raw["file"], "audio filename", 255)
+    if Path(name).name != name or any(c in name for c in ("/", "\\", ":", "\0")):
+        raise ValueError("Background audio must be a simple local filename")
+    path = directory / name
+    if path.is_symlink() or path.resolve(strict=True) != path or not path.is_file():
+        raise ValueError("Background audio must be a direct local file")
+    if path.suffix.lower() not in AUDIO_SUFFIXES or not 0 < path.stat().st_size <= MAX_AUDIO_BYTES:
+        raise ValueError("Use a local WAV, FLAC, MP3 or M4A up to 128 MiB")
+    if not isinstance(raw["rights"], str) or raw["rights"] not in RIGHTS:
+        raise ValueError("Document background audio rights")
+    digest = raw["sha256"]
+    if not isinstance(digest, str) or not re.fullmatch(r"[a-f0-9]{64}", digest):
+        raise ValueError("Background audio requires its SHA-256")
+    gain = _number(raw["gain_db"], "background audio gain")
+    if not -36 <= gain <= -12:
+        raise ValueError("Background gain must be between -36 and -12 dB")
+    return dict(
+        path=path,
+        sha256=digest,
+        rights=raw["rights"],
+        rights_note=_string(raw["rights_note"], "audio rights evidence", 2000),
+        gain_db=gain,
+    )
+
+
+def copy_background(spec: dict, target: Path) -> None:
+    """Copy only bounded approved bytes, then verify the actual staged file."""
+    count = 0
+    digest = hashlib.sha256()
+    with spec["path"].open("rb") as src, target.open("xb") as dst:
+        while chunk := src.read(1024 * 1024):
+            count += len(chunk)
+            if count > MAX_AUDIO_BYTES:
+                raise ValueError("Background audio exceeds size cap")
+            digest.update(chunk)
+            dst.write(chunk)
+    if not count or digest.hexdigest() != spec["sha256"]:
+        raise ValueError("Background audio changed or does not match approved SHA-256")
+
+
 def read_plan(manifest: Path, *, local_source: Path | None = None) -> dict:
     """Validate metadata and confine source to a trusted local package."""
     manifest = manifest.resolve(strict=True)
@@ -158,6 +206,7 @@ def read_plan(manifest: Path, *, local_source: Path | None = None) -> dict:
     from .media_transcription import caption_spec
 
     auto_caption = caption_spec(plan.get("auto_caption"))
+    background = background_spec(plan.get("background_audio"), manifest.parent)
     clips = plan.get("clips")
     auto = plan.get("auto_split")
     if auto is not None:
@@ -216,6 +265,7 @@ def read_plan(manifest: Path, *, local_source: Path | None = None) -> dict:
         clips=normalized,
         auto_split=auto,
         auto_caption=auto_caption,
+        background_audio=background,
     )
 
 
@@ -402,6 +452,11 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
             if not 0 < source.stat().st_size <= MAX_BYTES:
                 raise ValueError("Source changed or exceeds cap")
             source_hash = sha256(source)
+            background = plan.get("background_audio")
+            audio_path = None
+            if background:
+                audio_path = work / ("background" + background["path"].suffix.lower())
+                copy_background(background, audio_path)
             info = probe(ffprobe, source)
             if info["video"].get("sample_aspect_ratio") not in (None, "N/A", "1:1"):
                 raise ValueError("Anamorphic source requires a square-pixel conversion first")
@@ -444,6 +499,34 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
                         "FontSize=16,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
                         "BorderStyle=1,Outline=2,Shadow=0,Alignment=2,MarginV=65,MarginL=18,MarginR=18'"
                     )
+                audio_input = []
+                audio_mapping = ["-map", "0:a:0?"]
+                if audio_path:
+                    audio_input = [
+                        "-protocol_whitelist",
+                        "file",
+                        "-format_whitelist",
+                        "wav,flac,mp3,mov",
+                        "-i",
+                        str(audio_path),
+                    ]
+                    # Only fixed filters and bounded numeric values; no path or text in the graph.
+                    fade = min(0.15, clip["duration"] / 4)
+                    graph = (
+                        f"[1:a:0]aresample=48000,aformat=channel_layouts=stereo,"
+                        f"volume={background['gain_db']:.2f}dB,apad,"
+                        f"afade=t=in:st=0:d={fade:.3f},"
+                        f"afade=t=out:st={clip['duration'] - fade:.3f}:d={fade:.3f}[bed]"
+                    )
+                    if info["audio"]:
+                        graph += (
+                            ";[0:a:0]aresample=48000,aformat=channel_layouts=stereo,"
+                            "volume=0.8[original];[original][bed]amix=inputs=2:duration=longest:"
+                            "normalize=0,alimiter=limit=0.95[mix]"
+                        )
+                    else:
+                        graph += ";[bed]alimiter=limit=0.95[mix]"
+                    audio_mapping = ["-filter_complex", graph, "-filter_complex_threads", "2", "-map", "[mix]"]
                 _run(
                     ffmpeg,
                     [
@@ -459,12 +542,12 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
                         str(clip["start"]),
                         "-i",
                         str(source),
+                        *audio_input,
                         "-t",
                         str(clip["duration"]),
                         "-map",
                         "0:v:0",
-                        "-map",
-                        "0:a:0?",
+                        *audio_mapping,
                         "-sn",
                         "-dn",
                         "-map_metadata",
@@ -503,7 +586,7 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
                     or v["codec_name"] != "h264"
                     or v.get("sample_aspect_ratio") != "1:1"
                     or abs(checked["duration"] - clip["duration"]) > 0.15
-                    or checked["audio"] != info["audio"]
+                    or checked["audio"] != (info["audio"] or audio_path is not None)
                 ):
                     raise ValueError("Encoded clip did not pass technical verification")
                 # Probe metadata isn't proof that every frame is decodable.
@@ -572,6 +655,7 @@ def _produce_plan(plan: dict, output: Path, ffmpeg: Path, ffprobe: Path) -> dict
                 rights=plan["rights"],
                 rights_note=plan["rights_note"],
                 source_url=plan["source_url"],
+                background_audio={k: v for k, v in background.items() if k != "path"} if background else None,
                 clips=records,
             )
             for record in records:
