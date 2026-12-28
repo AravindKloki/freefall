@@ -18,7 +18,19 @@ def main() -> None:
     args = sys.argv[sys.argv.index("--") + 1 :]
     operation, result_path = args[:2]
     scene = bpy.context.scene
-    if operation == "inspect" and len(args) == 2:
+    if operation == "create-car" and len(args) == 3:
+        staging = Path(args[2])
+        if staging.is_symlink() or not staging.is_file() or staging.stat().st_size != 0:
+            raise FileExistsError("Expected an empty host-created staging file")
+        sys.path.insert(0, str(Path(__file__).parent))
+        from blender_car import create_car
+
+        result = create_car()
+        bpy.context.preferences.filepaths.save_version = 0
+        status = bpy.ops.wm.save_as_mainfile(filepath=str(staging), check_existing=False)
+        if "FINISHED" not in status:
+            raise RuntimeError("Blender did not save the vehicle")
+    elif operation == "inspect" and len(args) == 2:
         objects = list(scene.objects)
         result = {
             "blender_version": bpy.app.version_string,

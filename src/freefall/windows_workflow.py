@@ -22,7 +22,7 @@ MENU = """\nFreefall for Windows (preview)
   3. Act inside one open app (Background)
   4. Connection and model diagnostics
   5. Open an installed Windows app
-  6. Blender: inspect or edit a project copy
+  6. Blender: inspect, edit a project copy, or create a demo car
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -159,11 +159,23 @@ def blender_menu() -> None:
     from . import blender_workflow
 
     print("Use only a trusted Blender project. Automatic Python execution is disabled.")
-    choice = input("1. Inspect scene   2. Translate an object in a new copy   Q. Back [1]: ").strip().lower() or "1"
-    if choice not in {"1", "2"}:
+    choice = (
+        input("1. Inspect scene   2. Translate an object in a new copy   3. Create a sports car demo   Q. Back [1]: ")
+        .strip()
+        .lower()
+        or "1"
+    )
+    if choice not in {"1", "2", "3"}:
         return
     try:
         exe = Path(local_exe_path(input("Full path of Blender's installed blender.exe: ")))
+        if choice == "3":
+            output = Path(input("New .blend output path (must not exist): ").strip().strip('"'))
+            if input(f"Create an original sports car at {str(output)!r}? Type CREATE: ").strip() != "CREATE":
+                print("Cancelled. No project was created.")
+                return
+            print(json.dumps(blender_workflow.create_sports_car(exe, output), indent=2))
+            return
         source = Path(input("Full path of the original .blend: ").strip().strip('"'))
         if choice == "1":
             result = blender_workflow.inspect_scene(exe, source)

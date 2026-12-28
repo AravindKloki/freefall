@@ -202,7 +202,7 @@ and `freefall-windows` both work by name in a new terminal (public #1105).
      Apps that need specialized license environment variables should be opened
      normally instead. This is a user-approved launcher, not automatic
      cross-app model control.
-  6. **Blender: inspect or edit a project copy**: choose a trusted Blender
+  6. **Blender: inspect, edit a project copy, or create a demo car**: choose a trusted Blender
      executable and .blend. The first fixed native operations inspect the
      active scene, or translate one exact object in local scene units into a
      new file, after explicit confirmation. Blender runs in background with
@@ -211,6 +211,8 @@ and `freefall-windows` both work by name in a new terminal (public #1105).
      to verify the translation, and an existing destination is never
      replaced. This is not a sandbox for malicious .blend files; use trusted
      projects and backups. Blender must already be installed.
+     The third option creates the fixed, original [Kestrel GT benchmark](../../docs/car-benchmark.md)
+     in a fresh verified project after explicit CREATE confirmation.
   7. **Q**: exits the menu; close the "Freefall brain" window to stop
      the bundled brain as well.
 

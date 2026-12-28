@@ -33,6 +33,26 @@ class TestBlenderValidation(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("blender"), "Blender is not installed on this test machine")
 class TestBlenderFixture(unittest.TestCase):
+    def test_create_original_car_and_reopen(self):
+        exe = Path(shutil.which("blender"))
+        with tempfile.TemporaryDirectory() as td:
+            output = Path(td) / "original-car.blend"
+            report = workflow.create_sports_car(exe, output)
+            self.assertTrue(report["verified"])
+            self.assertGreaterEqual(report["mesh_count"], 60)
+            self.assertEqual(report["wheel_pivots"], ["Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"])
+            inventory = workflow.inspect_scene(exe, output)
+            self.assertIn("Body | sculpted shell", {obj["name"] for obj in inventory["objects"]})
+            saved_digest = digest(output)
+            with self.assertRaises(FileExistsError):
+                workflow.create_sports_car(exe, output)
+            self.assertEqual(digest(output), saved_digest)
+            copied = Path(td) / "car-copy.blend"
+            transformed = workflow.translate_object_copy(exe, output, copied, "Wheel_FL", (0, 0, 0.05))
+            self.assertTrue(transformed["verified"])
+            self.assertAlmostEqual(transformed["location"][2], 0.415, places=5)
+            self.assertEqual(digest(output), saved_digest)
+
     def test_inspect_and_translate_verified_copy(self):
         exe = Path(shutil.which("blender"))
         with tempfile.TemporaryDirectory() as td:

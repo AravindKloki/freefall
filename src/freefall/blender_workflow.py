@@ -66,11 +66,12 @@ def _blender_environment(folder: Path) -> dict[str, str]:
     return env
 
 
-def _run(exe: Path, source: Path, operation: str, *args: str, timeout: float = 120) -> dict:
+def _run(exe: Path, source: Path | None, operation: str, *args: str, timeout: float = 120) -> dict:
     exe = exe.resolve(strict=True)
     if not exe.is_file() or exe.name.lower() not in {"blender", "blender.exe"}:
         raise ValueError("Select the trusted Blender executable")
-    source = _existing_blend(source)
+    if source is not None:
+        source = _existing_blend(source)
     with tempfile.TemporaryDirectory(prefix="freefall-blender-") as td:
         folder = Path(td)
         result = folder / "result.json"
@@ -81,7 +82,7 @@ def _run(exe: Path, source: Path, operation: str, *args: str, timeout: float = 1
             "--disable-autoexec",
             "--python-exit-code",
             "1",
-            str(source),
+            *([str(source)] if source is not None else []),
             "--python",
             str(WORKER),
             "--",
@@ -152,3 +153,22 @@ def translate_object_copy(exe: Path, source: Path, output: Path, object_name: st
     finally:
         staged.unlink(missing_ok=True)
     return {"name": object_name, "location": actual, "output": str(output), "verified": True}
+
+
+def create_sports_car(exe: Path, output: Path) -> dict:
+    """Create an original fixed car template in a fresh, verified project."""
+    output = new_blend_path(output)
+    fd, name = tempfile.mkstemp(prefix=".freefall-car-", suffix=".blend", dir=output.parent)
+    os.close(fd)
+    staged = Path(name)
+    try:
+        report = _run(exe, None, "create-car", str(staged))
+        inventory = inspect_scene(exe, staged)
+        names = {obj["name"] for obj in inventory["objects"]}
+        expected = {"Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"}
+        if not expected <= names or "Body | sculpted shell" not in names:
+            raise RuntimeError("Reopened vehicle is missing required components")
+        os.link(staged, output)
+    finally:
+        staged.unlink(missing_ok=True)
+    return {**report, "output": str(output), "verified": True, "object_count": inventory["object_count"]}
