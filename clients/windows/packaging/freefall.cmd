@@ -49,11 +49,12 @@ echo Starting the Freefall brain in its own window...
 rem --only-named-hosted: a key in the environment alone never picks a hosted
 rem safety checker or speech-to-text (as the client's own brain start).
 start "Freefall brain" /min "%HERE%freefall-brain.cmd" --only-named-hosted
-for /l %%i in (1,1,60) do (
-  timeout /t 1 /nobreak >nul
-  "%CLIENT%" --fake --require-owner 2>nul && goto ready
-)
-echo The brain did not answer within a minute. Open the "Freefall brain"
+"%MISSING%" -I -B -m freefall.windows_workflow --client "%CLIENT%" --wait-ready
+if not "%errorlevel%"=="0" goto startup_failed
+goto ready
+
+:startup_failed
+echo The brain did not reach verified readiness. Open the "Freefall brain"
 echo window on the taskbar to see why.
 pause
 exit /b 1

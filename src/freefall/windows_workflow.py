@@ -12,6 +12,7 @@ import argparse
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path, PureWindowsPath
 
 MENU = """\nFreefall for Windows (preview)
@@ -211,13 +212,59 @@ def menu(client: Path) -> int:
         return 0
 
 
+def wait_for_verified_brain(client: Path, timeout: float = 60.0) -> int:
+    """Bound the whole startup wait, including connection and handshake.
+
+    Probes use fake backends without a task, so they cannot capture or act.
+    The native client verifies owner proof. A single stalled probe cannot
+    extend the advertised total wait; a conflicting owner stops immediately.
+    """
+    deadline = time.monotonic() + timeout
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            print("The brain did not reach verified readiness within the startup time limit.")
+            return 1
+        try:
+            probe = subprocess.run(
+                [str(client), "--fake", "--require-owner"],
+                shell=False,
+                check=False,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                errors="replace",
+                timeout=min(5.0, remaining),
+            )
+        except subprocess.TimeoutExpired:
+            # A fake connection may be interrupted; it never sent a frame.
+            pass
+        except OSError:
+            print("The Windows client could not start. Check the installation.")
+            return 1
+        else:
+            if probe.returncode == 0:
+                if probe.stdout:
+                    print(probe.stdout.rstrip())
+                return 0
+            if probe.returncode in (2, 3):
+                print("The brain or client refused the readiness check. Restart Freefall.")
+                return 1
+        remaining = deadline - time.monotonic()
+        if remaining > 0:
+            time.sleep(min(0.5, remaining))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client", type=Path, required=True, help="Path to the installed freefall-windows.exe")
+    parser.add_argument("--wait-ready", action="store_true", help="Check verified brain readiness without capture")
     args = parser.parse_args(argv)
     if not args.client.is_file():
         print("Windows client missing; reinstall Freefall.", file=sys.stderr)
         return 1
+    if args.wait_ready:
+        return wait_for_verified_brain(args.client.resolve())
     return menu(args.client.resolve())
 
 

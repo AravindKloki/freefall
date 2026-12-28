@@ -169,6 +169,55 @@ class TestWorkflow(unittest.TestCase):
         self.assertEqual(calls, [])
         launch.assert_called_once()
 
+    def test_readiness_probe_retries_only_within_total_deadline(self):
+        now = [0.0]
+        seen = []
+
+        def sleep(seconds):
+            now[0] += seconds
+
+        def timeout_probe(args, **kwargs):
+            seen.append((args, kwargs["timeout"]))
+            now[0] += kwargs["timeout"]
+            raise workflow.subprocess.TimeoutExpired(args, kwargs["timeout"])
+
+        with (
+            patch.object(workflow.time, "monotonic", side_effect=lambda: now[0]),
+            patch.object(workflow.time, "sleep", side_effect=sleep),
+            patch.object(workflow.subprocess, "run", side_effect=timeout_probe),
+            patch("builtins.print"),
+        ):
+            self.assertEqual(workflow.wait_for_verified_brain(self.client, timeout=6), 1)
+        self.assertEqual(
+            seen,
+            [
+                ([str(self.client), "--fake", "--require-owner"], 5.0),
+                ([str(self.client), "--fake", "--require-owner"], 0.5),
+            ],
+        )
+        self.assertEqual(now[0], 6.0)
+
+    def test_readiness_only_accepts_successful_verified_probe(self):
+        first = workflow.subprocess.CompletedProcess([], 1, stdout="", stderr="")
+        success = workflow.subprocess.CompletedProcess([], 0, stdout="ready", stderr="")
+        with (
+            patch.object(workflow.subprocess, "run", side_effect=[first, success]) as run,
+            patch.object(workflow.time, "sleep"),
+            patch("builtins.print"),
+        ):
+            self.assertEqual(workflow.wait_for_verified_brain(self.client), 0)
+        self.assertEqual(run.call_count, 2)
+        for call in run.call_args_list:
+            self.assertEqual(call.args[0], [str(self.client), "--fake", "--require-owner"])
+            self.assertIs(call.kwargs["shell"], False)
+            self.assertLessEqual(call.kwargs["timeout"], 5)
+
+    def test_readiness_owner_conflict_is_not_retried(self):
+        conflict = workflow.subprocess.CompletedProcess([], 3, stdout="", stderr="")
+        with patch.object(workflow.subprocess, "run", return_value=conflict) as run, patch("builtins.print"):
+            self.assertEqual(workflow.wait_for_verified_brain(self.client), 1)
+        run.assert_called_once()
+
     def test_owner_conflict_stops_without_starting_again(self):
         result, calls = self.menu(["1", "", "SCREEN", "task", ""], code=3)
         self.assertEqual(result, 3)

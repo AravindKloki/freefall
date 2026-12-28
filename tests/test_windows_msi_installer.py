@@ -212,9 +212,11 @@ def test_the_launcher_starts_the_brain_once_and_opens_the_workflow():
     assert '"%CLIENT%" --fake 2>nul\nset "CODE=%errorlevel%"\nif "%CODE%"=="0" goto unverified_brain' in body
     assert 'if not "%CODE%"=="1" goto client_failed' in body
     assert "if not errorlevel 1 goto ready" not in body, "a negative code is not ready"
-    assert '"%CLIENT%" --fake --require-owner 2>nul && goto ready' in body
+    assert '"%MISSING%" -I -B -m freefall.windows_workflow --client "%CLIENT%" --wait-ready' in body
+    assert 'if not "%errorlevel%"=="0" goto startup_failed' in body
+    assert "for /l" not in body
     probes = re.findall(r'"%CLIENT%"[^\n]*>nul', body)
-    assert len(probes) == 2 and all("--fake" in p for p in probes), probes
+    assert len(probes) == 1 and all("--fake" in p for p in probes), probes
     # The menu defaults to Preview and only exposes scoped Background after
     # approval. User requests no longer pass through cmd.exe.
     notice = START.index("Preview and Guide do not click or type.")
@@ -248,6 +250,13 @@ def test_the_launcher_stops_when_the_client_fails_and_never_says_ready(tmp_path)
     script = START.replace(r"bin\freefall-windows.exe", r"bin\freefall-windows.cmd")
     script = script.replace('"%CLIENT%" --fake', 'call "%CLIENT%" --fake')
     script = script.replace('start "Freefall brain" /min "%HERE%', 'call "%HERE%')
+    # Test batch routing independently of Python's deadline logic, which
+    # has its own workflow tests. A fake readiness command exits with the
+    # supplied result and captures nothing.
+    script = script.replace(
+        '"%MISSING%" -I -B -m freefall.windows_workflow --client "%CLIENT%" --wait-ready',
+        'call "%CLIENT%" --fake --require-owner',
+    )
     script = script.replace(
         '"%MISSING%" -I -B -m freefall.windows_workflow --client "%CLIENT%"', "echo TASK-PROMPT& exit /b 0"
     )
@@ -314,10 +323,10 @@ def test_the_launcher_stops_when_the_client_fails_and_never_says_ready(tmp_path)
     # A pre-existing unverified brain is never reused by the Start menu.
     stopped(run([0], brain=False, python=False), "did not start it")
     stopped(run([0], brain=False, python=True), "did not start it")
-    code, out, probes, started = run([1, -1073741819])
-    assert code == 0 and connected in out and probes == 3 and started
-    code, out, probes, started = run([], default=1)
-    assert code == 1 and "within a minute" in out and connected not in out and probes == 61 and started
+    code, out, probes, started = run([1, 1])
+    assert code == 1 and "verified readiness" in out and connected not in out and probes == 2 and started
+    code, out, probes, started = run([1, 0])
+    assert code == 0 and connected in out and probes == 2 and started
 
 
 def test_ci_and_release_install_check_and_remove_the_msi():

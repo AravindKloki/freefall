@@ -181,7 +181,9 @@ and `freefall-windows` both work by name in a new terminal (public #1105).
 - **What a user sees.** The Start menu entry "Freefall" runs
   `freefall.cmd`, checks the brain without capture and starts the bundled
   brain in a minimized window. The Start menu will not reuse an unverified
-  pre-existing brain. Its startup probe and tasks require owner proof. Once connected, the installed
+  pre-existing brain. Its startup probe and tasks require owner proof. The
+  readiness check uses a monotonic 60-second total budget, including each
+  connection attempt, so a stuck handshake cannot extend startup indefinitely. Once connected, the installed
   Python opens the interactive workflow menu:
 
   1. **Preview** (default): plans only; no mouse or keyboard input.
