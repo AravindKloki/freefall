@@ -261,7 +261,8 @@ if ($Worker.version -ne 1 -or $Worker.status -ne "done" -or $Worker.request_id -
     $Worker.result.actions -notcontains "review_motion" -or $Worker.result.actions -notcontains "render_motion" -or
     $Worker.result.actions -notcontains "review_timeline" -or $Worker.result.actions -notcontains "render_timeline" -or
     $Worker.result.motion_timeline_profiles -notcontains "vertical-hd" -or
-    $Worker.result.actions -notcontains "review_editorial") {
+    $Worker.result.actions -notcontains "review_editorial" -or
+    $Worker.result.actions -notcontains "review_narrative") {
   throw "invalid companion worker handshake"
 }
 

@@ -67,3 +67,14 @@ the refinement branch; no private footage, credentials or unrelated merges.
 This queue is the durable worklist for the iterative review/update/check
 cycle. Update individual review states with source evidence, not blanket
 claims based on a repository's README.
+
+### Narrative topics added 28 December 2026
+
+The four newly requested topic inventories are tracked separately in
+[narrative-repository-queue.json](narrative-repository-queue.json): 312 deduplicated
+repositories. 100 of the observed 2,744 storytelling results were screened for
+metadata, and all retrieved story-generation (173), narrative-generation (53)
+and JavaScript narrative-structure (1) entries were inventoried; overlapping
+rows are deduplicated. This is not a full storytelling audit. The new
+[narrative review](narrative-review.md) is a tested original structural
+continuity capability; the remaining inventory still needs individual review.

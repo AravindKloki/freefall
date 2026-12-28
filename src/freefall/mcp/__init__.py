@@ -201,6 +201,16 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         return review_editorial_script(profile, script, editorial)
 
     @m.tool()
+    async def freefall_review_narrative_script(profile: dict, script: dict, narrative: dict) -> dict:
+        """Review narrative continuity, opening/payoff anchors, question closure,
+        scene progression and declared emotional/visual variety. Structural
+        diagnostics only: no retrieval, generation, retention prediction or publication.
+        """
+        from ..narrative_review import review_narrative_script
+
+        return review_narrative_script(profile, script, narrative)
+
+    @m.tool()
     async def freefall_review_youtube_reply(comment: str, draft: str, language: str) -> dict:
         """Stage one proposed reply to a supplied comment. Does not post or read accounts."""
         from ..channel_review import review_reply
