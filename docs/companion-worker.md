@@ -115,3 +115,11 @@ Optional local background audio in plan.json is bound to its SHA-256 in the
 approved manifest. The worker copies and checks the exact asset in the private
 job snapshot before rendering. It never fetches URLs or accepts a separate
 remote path. See the local Shorts workflow for format and gain limits.
+
+### Narrative review-only jobs
+
+`review_narrative` accepts a fixed job ID whose local `plan.json` contains
+exactly `profile`, `script` and `narrative`, as documented in
+[narrative continuity](narrative-review.md). It returns only hashes,
+structural counts, issue codes and review flags. No generation, source
+fetch, rendering, upload, retention prediction or local approval is performed.

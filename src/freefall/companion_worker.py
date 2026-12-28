@@ -146,8 +146,11 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
                 "review_timeline",
                 "render_timeline",
                 "review_editorial",
+                "review_narrative",
             ],
             "motion_timeline_profiles": ["vertical", "landscape", "vertical-hd", "landscape-hd"],
+            "motion_scene_versions": [1, 2],
+            "motion_backdrop_playback": ["frame-for-frame"],
             "media_asset_approval": "manifest-and-domain-separated-asset-set-sha256",
             "render_requires_local_approval": True,
             "local_approval_store": "expiring-single-use",
@@ -166,6 +169,7 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
         "review_timeline",
         "render_timeline",
         "review_editorial",
+        "review_narrative",
     }
     if action not in actions or set(params) != {"job_id"}:
         raise Rejected("Unsupported action or unexpected parameters")
@@ -221,6 +225,28 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
                 }
                 for row in report["draft"]["beat_details"]
             ],
+        }
+    if kind == "narrative":
+        from .narrative_review import review_narrative_script
+
+        raw = _manifest_bytes(job)
+        data = _json(raw)
+        if set(data) != {"profile", "script", "narrative"}:
+            raise Rejected("Invalid narrative job fields")
+        report = review_narrative_script(data["profile"], data["script"], data["narrative"])
+        return {
+            "job_id": job_id,
+            "job_kind": kind,
+            "manifest_sha256": hashlib.sha256(raw).hexdigest(),
+            "packet_sha256": report["packet_sha256"],
+            "narrative_status": report["status"],
+            "requires_review": True,
+            "facts_verified": False,
+            "retention_predicted": False,
+            "rendered": False,
+            "uploaded": False,
+            "summary": report["summary"],
+            "issues": [{k: row[k] for k in ("code", "priority", "beat_index")} for row in report["issues"]],
         }
     with TemporaryDirectory(prefix="freefall-worker-") as tmp:
         snapshot = Path(tmp)

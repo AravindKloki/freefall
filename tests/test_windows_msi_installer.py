@@ -494,3 +494,4 @@ def test_companion_worker_handshake_is_checked_both_staged_and_installed():
         assert '$Worker.result.actions -notcontains "render_timeline"' in script
         assert '$Worker.result.motion_timeline_profiles -notcontains "vertical-hd"' in script
         assert '$Worker.result.actions -notcontains "review_editorial"' in script
+        assert '$Worker.result.actions -notcontains "review_narrative"' in script

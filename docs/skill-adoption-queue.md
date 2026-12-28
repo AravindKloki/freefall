@@ -67,3 +67,31 @@ the refinement branch; no private footage, credentials or unrelated merges.
 This queue is the durable worklist for the iterative review/update/check
 cycle. Update individual review states with source evidence, not blanket
 claims based on a repository's README.
+
+### Narrative topics added 28 December 2026
+
+The four newly requested topic inventories are tracked separately in
+[narrative-repository-queue.json](narrative-repository-queue.json): 312 deduplicated
+repositories. 100 of the observed 2,744 storytelling results were screened for
+metadata, and all retrieved story-generation (173), narrative-generation (53)
+and JavaScript narrative-structure (1) entries were inventoried; overlapping
+rows are deduplicated. This is not a full storytelling audit. The new
+[narrative review](narrative-review.md) is a tested original structural
+continuity capability; the remaining inventory still needs individual review.
+
+### Moving-footage compositing reference reviewed
+
+OpenShot/libopenshot `fc556444cdf8c28c9bee6698a5fcaee1a4ab3375`
+(LGPL-3.0-or-later): README, COPYING and Timeline source inspected for
+reader/layer/range separation. Original Freefall version 2 motion manifest
+implements a rights-reviewed local video backdrop with frame-range decoding,
+crop-first composition and hash-bound render approval. See
+[motion graphics](motion-graphics.md). This is a targeted capability adaptation,
+not an OpenShot integration or a complete audit of all editor repositories.
+
+Related user-supplied OpenShot/openshot-qt
+`35f929cd3b1f08c6c7825c58ca5dfa97150ee337` (GPL-3.0-or-later):
+README, COPYING and src/classes/timeline.py reviewed. Its project-to-timeline
+synchronization is a reference for future editable timelines, not imported
+code or an installed UI. The existing local manifest remains the authoritative
+Freefall scene, and the Qt/native app integration still needs device testing.

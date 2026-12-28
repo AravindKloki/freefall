@@ -103,7 +103,64 @@ Local in-process callers can supply an already decoded, exact-size RGB frame
 through the keyword-only `compose(..., backdrop=frame)` API. The compositor
 retains its keyframed layers and cache while using the supplied frame instead
 of a solid background. The supplied frame is not mutated, and size/mode
-mismatches are refused. This is a composition primitive, not a new remote
-request type, network downloader, or manifest video layer. The caller must
-verify source permissions, frame identity, timing, decoding and resource
-limits separately. JSON manifests and local approval rules are unchanged.
+mismatches are refused. The in-process caller remains responsible for source rights and frame timing.
+
+## Version 2: reviewed moving footage backgrounds
+
+The same Windows motion menu and existing local companion review/render actions
+now accept a version 2 scene. Change `version` to 2 and add exactly this
+`backdrop` object to the version 1 example (replace the placeholder with the
+actual SHA-256 of your local footage):
+
+```json
+"backdrop": {
+  "asset": {
+    "file": "footage.mp4",
+    "sha256": "<64 lowercase hex characters>",
+    "rights": "licensed",
+    "rights_note": "Reviewed footage license and attribution"
+  },
+  "start_frame": 0,
+  "framing": "center-crop",
+  "playback": "frame-for-frame"
+}
+```
+
+All other fields and keyframes are unchanged. A single supported local video
+up to 128 MiB, 60 seconds, square pixels, at most 16 million coded pixels/frame
+is copied and hash checked, including in the existing approval digest.
+The in-point is a zero-based decoded-frame count (maximum 3600). Each selected
+source frame maps once to an output frame, without automatic duplicate frames
+or interpolation; a 30 fps source authored into a 60 fps scene plays roughly
+twice as fast. This is explicit retiming, not native 60 fps camera capture.
+Fit pads the canvas; center-crop trims to near-target aspect before scaling
+(even source dimensions for chroma alignment). Pre-normalize phone rotation;
+the decoder uses coded orientation. Source audio is discarded. This remains
+a silent motion scene; mix narration separately with the existing editor.
+
+A short/malformed source aborts, rather than filling with black/duplicated
+frames. There is no external URL, arbitrary filter, code, or publication.
+Output is independently decoded and checked, and retains the source declaration
+in local review.json. The companion requires the existing expiring single-use
+approval bound to both the manifest and all source bytes.
+
+Source review: OpenShot/libopenshot at
+[fc556444cdf8c28c9bee6698a5fcaee1a4ab3375](https://github.com/OpenShot/libopenshot/tree/fc556444cdf8c28c9bee6698a5fcaee1a4ab3375)
+(LGPL-3.0-or-later), README, COPYING, Timeline.h, Timeline.cpp:
+separate readers, ordered layers and frame-range timing were reviewed as
+architectural reference. The implementation is original Python on the existing
+Pillow/FFmpeg path; no OpenShot code, binary or additional dependency is bundled.
+FFmpeg's [filter documentation](https://ffmpeg.org/ffmpeg-filters.html) and
+[command documentation](https://ffmpeg.org/ffmpeg.html) specify frame-range trim,
+crop, scale and passthrough semantics.
+
+The 28 December cloud FFmpeg 7.1.6 check compared the same original
+4096×2160 source frames 30–59, converted to 1080×1920 RGB with two decoder,
+filter and encoder threads, serial ABBA order. Resize-then-crop took
+16.797/9.488 seconds; crop-then-resize took 5.969/5.380 seconds (medians
+13.143 vs 5.675 seconds, approximately 57% less time in this decoder-only
+workload). Each run yielded 30 different frames. The first corresponding
+RGB frames were close but not byte-identical (PSNR 38.19 dB; mean absolute
+channel difference 2.32/255), as the resize sampling/edge rounding differs.
+This is not a full film render or Windows GPU benchmark. The source media
+and sampled pixels are not distributed with this project.

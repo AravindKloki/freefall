@@ -1,0 +1,3811 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-28",
+  "topics": {
+    "narrative-generation": {
+      "reported": 53,
+      "retrieved": 53,
+      "pages": [
+        1
+      ]
+    },
+    "narrative-structure-js": {
+      "reported": 1,
+      "retrieved": 1,
+      "pages": [
+        1
+      ]
+    },
+    "story-generation": {
+      "reported": 173,
+      "retrieved": 173,
+      "pages": [
+        1,
+        2
+      ]
+    },
+    "storytelling": {
+      "reported": 2744,
+      "retrieved": 100,
+      "pages": [
+        1
+      ]
+    }
+  },
+  "unique_repositories": 312,
+  "note": "Dated first-page storytelling discovery and all returned story-generation/narrative-generation/narrative-structure JavaScript pages. Storytelling is not exhausted. GitHub search cap requires partitioned paging for broader coverage. Metadata does not prove implementation or licence.",
+  "preliminary_counts": {
+    "license_review_required": 155,
+    "candidate_narrative": 89,
+    "candidate_other_review": 56,
+    "archived_hold": 12
+  },
+  "repositories": [
+    {
+      "repo": "LudoNarrative/StoryAssembler",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Write-with-LAIKA/drama-engine",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "selected reference reviewed; source-code adoption requires specific evaluation",
+      "note": "Pinned README; narrative-character state reference, separate future fiction capability.",
+      "source_commit": "54d485d1737661e09f557fca91128053dcc43f6b"
+    },
+    {
+      "repo": "mkremins/winnow",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "mkremins/praxish",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "mkremins/felt",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Carasibana/NarrativeNode",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Speeditidious/CoDi",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "selected reference reviewed; source-code adoption requires specific evaluation",
+      "note": "Pinned README; director/act goal separation informs planned story roles, no actor agents imported.",
+      "source_commit": "dbbed527dc26f3aa830ea608a1565b2a67511ad5"
+    },
+    {
+      "repo": "mkremins/blaseball-sifter",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "MushroomFleet/Johnsons-Narrative-Spittoon-Inversion",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Mermaid",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ShiJbey/minerva",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": true,
+      "screen": "archived_hold",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "zhiyuzi/StoryForge",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Rhovasti/eno-world-simulation",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "Rust",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jd7h/narrative-gen-nanogenmo18",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "buzz/llm-gamebook",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "mordiaky/LMD",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "mkremins/gossamer",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "syed-imadulla/Praroha",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "kayserifserif/wikipedia-narratives",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "mkremins/statistical-sifting",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jy95/fds",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Java",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "gootf/person-derivation-sop",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jpinedaa/Maskarama",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "GPL-3.0",
+      "language": "Tcl",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Starscream-11813/LLM-nonlinear-storytelling",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "therealwestninja/hypnosis-script-generator",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "MIT",
+      "language": null,
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "maxpeeperkorn/creativity-parameter",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "BSD-3-Clause",
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "landry-some/StoryToolkitAI",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "alaminfirdows/vision-ai-video-narration-php",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "PHP",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "papaladin/broadside",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "hec-ovi/urbe-quests",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "BW-matrix/a2a-literary-agents",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "esury27/narrative-seeds",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "skulitom/LitHarness",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Ekansh0301/Dropout-Squad",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "yellowbear27/RPG_MortalWorld",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Tubifix77/red-thread",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "selected reference reviewed; source-code adoption requires specific evaluation",
+      "note": "Pinned README and scene/thread architecture; adapted open-question/close anchors, no prose or code copied.",
+      "source_commit": "ef337deab8d4c336d09dcad393e0c3876c118437"
+    },
+    {
+      "repo": "v1b3x0r/dreamlink",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "NivairaaWhite/AsterWhite",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "superduperpiyuxh/narrator-ai",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "Go",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "SirTonyEdgar/Chronos-Story-Director",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "emergent-wisdom/meaning-model",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "pan-dev-lev/open-reverie",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "MIT",
+      "language": null,
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "zhuobichen/digital-humanities-narrative",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "sciganec/subit-narrative-engine",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "kou-saki/chatgpt-one-line-novel-analysis",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jurisgpt/TruLex",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "MIT",
+      "language": null,
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "videlais/narrative-event-scheduler",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Caser-86/storyforge-interactive-narrative",
+      "topics": [
+        "narrative-generation",
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Vortex711/FootballCareerCompanion",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "C#",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jy95/spring-fhir-humanizer-api",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": null,
+      "language": "Java",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "BMarin2003/ORQUESTADOR-DM-IA",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "HTML",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "gddickinson/story-generator",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "dlasley/account-intelligence",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "DojoGenesis/policy-data-infrastructure",
+      "topics": [
+        "narrative-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Go",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "MuseCrossing/MuseTag",
+      "topics": [
+        "narrative-structure-js"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "selected reference reviewed; source-code adoption requires specific evaluation",
+      "note": "Single JS narrative-structure topic result, annotation README reviewed; license missing, hold code adoption.",
+      "source_commit": "f1b94b75859315561a8131a1ed9d5936b1c155c0"
+    },
+    {
+      "repo": "ExplosiveCoderflome/AI-Novel-Writing-Assistant",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "alecm20/story-flicks",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "selected reference reviewed; source-code adoption requires specific evaluation",
+      "note": "Pinned README reviewed, no LICENSE found and GitHub metadata none; no source copied or executed.",
+      "source_commit": "4f208380150f9c066867360d7ce760cc3e3ba47e"
+    },
+    {
+      "repo": "shenminglinyi/PlotPilot",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "modoojunko/awesome-novel-agent",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "yingpengma/Awesome-Story-Generation",
+      "topics": [
+        "story-generation",
+        "storytelling"
+      ],
+      "observed_license": "CC-BY-4.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "iLearn-Lab/NovelClaw",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "yxuansu/MAGIC",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ydsgangge-ux/dramatica-flow",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Xiaoyangy/novel-studio",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Go",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Picrew/awesome-llm-story-generation",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "RUCAIBox/MVP",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": null,
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "muzishen/RCDMs",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "krystalan/chatgpt_as_nlg_evaluator",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "s-shemmee/Python-Project-Ideas",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "qiyan233/novelops-skill",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "wailers9/bragi",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "UnderleveledBuilder/awesome-story-skills",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "CC0-1.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "oztrkoguz/ComfyUI_StoryCreator",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ekagrashukla/GRANNY-GPT2-Based-Multiple_Genre-Story-Generator-Web-Application",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "WarmBuns/GramPy",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": true,
+      "screen": "archived_hold",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ATboy-web/AI_NovelWriter",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "YichenZW/Pacing",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "catseye/Samovar",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Unlicense",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "badgids/Story-Film-Skills",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "warc0s/llm-storyteller",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "IsaiahN/Serendipity-Engine",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "krystalan/AwesomeSEG",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Vekkul/Infinite-RPG",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "wzxsph/Novel-Claude",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "GPL-3.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "zedarvates/StoryCore-Engine",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "nkmohit/FableForgeAI-StoryEngine",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jiangjiechen/EDUCAT",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Krishnaag23/narrative-core",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jonmartin721/living-story-world",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "YoRengzh/Novel-factory",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Java",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "E-Asrar-Haghighi/ai-screenplay-writer",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "OranDuanStudy/InteractiveFilm-CharacterDailyAgent",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "miladrezanezhad/story-toolkit",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Vovala14/CAEL",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "quasar-pankaj/plot_generator",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "GPL-3.0",
+      "language": "Dart",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "YipingNUS/scratchplot-story-generation",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "OpenCoven/open-fable",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "vwprompt/vwp",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "OrderG-X/StoryEngine",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "p-svacha/PathToAnywhere",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "C#",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "yangrunzhi345-blip/LT",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Dart",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Hariswar8018/Chatting",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Dart",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ying-A/SandC",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "TarunSingh2002/Tell-tale",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Java",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "IndexFziQ/Analysis-of-Story-Cloze-Test-and-ROCStories",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "izdyr/Python",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "AnirudhMukherjee/story-generation",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "greatgodme/Story-Generator",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "MultiTales/childbook-adk",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "VachanVY/gpt.jax",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": true,
+      "screen": "archived_hold",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "woodongk/story-blender",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "HammadRafique29/Magverse",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "HTML",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "pundhiranshul/GenVoiceStudio",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "amlei/amlei-skills",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Geniusly-Stupid/Script-Driven-Narrative-Agent-System",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "emilydotlgbt/Emily",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "GPL-3.0",
+      "language": "GDScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Tonyhrule/StoryGPT",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "PiyushRaj714/story-generator-application",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "vwprompt/vcl",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "waw1w1/Azure-Waters-Promise",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Kotlin",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "biswajyoti-nath/startup-llm-content-pipeline",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "wailers9/bragi_eng",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "zembrodt/story-generation",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "fork123aniket/Agentic-RAG-Story-Generation-with-Multimodal-GenAI",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "SannidhyaDas/AI-StoryWeaver",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ZunKhet/echogate-ai",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "kathleenwest/cloudflare-openai-worker",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Sgvkamalakar/Genre-Genius",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "G00BED/AI-DEATHS-V3.0",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "JDLegaspi/react-storybook-story-generator",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "HTML",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "cxk151/novelforge-skill",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "SouravLenka/AI_StoryTeller",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "HTML",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "J3lly-Been/gpt2-story-generation",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Oz4462/book-llm",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "G00BED/SPAM-BOT-V1.0",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "armin-codes/Story-Generator",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "nandinisingh156/AI-story-forge",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "HTML",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "theiturhs/Story-Generation-using-GPT2",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "HTML",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "elhamabedi/llm-capabilities",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "alihashim786/NLP-Agentic-Microservice-Platform",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "kobe050/anki-story-generator",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jinwanyaozaoshui/story-engine",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "vlsergey/ai-story-builder",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "kok-o/story-forecaster",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "harivilasp/LLM-Story-Generation",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "bk62/spinayarn",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "lemilonkh/faraway-server",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "666feiyu666/Fox-and-Crow",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ibtesaamaslam/STORYWEAVER-AI",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "DanNixon/the-phantasm-press",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Rust",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jajmangold/neo4j-world",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "egarlepp/demoiq",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "harshitv804/Story2VisualAI",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "nawodyaishan/seeded-story-generator",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "rkj43/Believable-Story-Generation-using-Transformers-master",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "DanNixon/the-phantasm-press-stories",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Shell",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "LMPilot/open-story-studio",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "dev-houssam/QuizScie",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "BSD-3-Clause",
+      "language": "C++",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Profusion-AI/ST-Docker",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "nohn3043-arch/ducument-engine",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "pwintri2/BookReader",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "nssntus/graph-novel",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "joyk0117/GeNarrative",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "HTML",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "rekkitcwts/groq-storyteller",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Anshumaan-Chauhan02/VST",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "maquenneville/radventure",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "tuansun/Novel_AI_Toolkit",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "yashwanthraaj1207-ops/AI-Storyteller",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Janvi-M/AudioStoryGen",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "zehhh/short-story-studio",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "shaina-12/Interactive-Story-Generation",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Customdiscipline/symmetrical-doodle",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MPL-2.0",
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "TungDucVu/Agentic-RAG-Visual-Story-Generator",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "MushniAI/Mushni",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": null,
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "markstephenburnham/patandjackweb",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ChaeheePark/The-Glory-Social-network-Analysis",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Alex-Wang66/SleepStory",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "gojiplus/diverse_stories",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Fahism/StoryCrafter",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "amrufathy/thesis",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "GPL-3.0",
+      "language": "TeX",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Bhargava-Ram-Thunga/Dayly",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "WinPhay/burmese-stories",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "PriyankaCreates/storyflow-ai",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "balaraj74/Omnisence",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "AAAMAQ/big-maq-interactive-story-engine",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Snaehath/AI-Author-Pipeline",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ekohrt/fable_generator_gpt2",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "KraszewskiK/TaleMancer",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "sumitjadhav1703/Nano_GPT",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "sumeyyeduz35/Emotion-Conditioned-Story-Generation",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "abrar-syed/ECS289G-Project",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "crsmithdev/cloudchamber",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Md-zaki08/StoryGen",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Jessi-John/CinematicAI-Studio",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "squid-beast/toonlife",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "bhxdianzhang-droid/FossilWriter",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "nkl73/turnbound-story-memory",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Hamster1544/ai-storybook-platform",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "AfnanSharif/Storybook",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "neonforestmist/SmolGPT-Fables",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "wiradifit/storyforge",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "G0dK/GenNovel",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "biggodofziyang/novel-skill-distiller",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "abdielchou-rgb/keel",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "amatayomosley-web/SimToProse",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ZisIsNotZis/sys_gal_rt",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "harshrameshnerkar/Image-Caption-Generator",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "liuzhixuan99/NovelPlotBench",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "HTML",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "brucerc94/AIStoryWriter",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "siddarthaboddu/PersonaPlay-Multi-Agent-AI-Story-Simulation",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Leo-Xiaoyi/ai-storybook-generation-arldm",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ahmedshaban-ai/multimodal-image-to-story-generation",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "adventurewave-labs/excavate",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "zhy007-lab/vocabstory",
+      "topics": [
+        "story-generation"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "doorlessai/stickman-video-director",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "selected reference reviewed; source-code adoption requires specific evaluation",
+      "note": "Pinned README, SKILL.md and story-transfer reference; adapted beat-level visual intent and review gates, no code/style/media copied.",
+      "source_commit": "a51dfdf12ddbdf48eae3a9bed0aaaccbf0b2bb88"
+    },
+    {
+      "repo": "brianlee0113/hire-your-mck",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "vizzuhq/vizzu-lib",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "selected reference reviewed; source-code adoption requires specific evaluation",
+      "note": "Pinned README, chart transition concept; native animated chart implementation remains a candidate.",
+      "source_commit": "d81a7e9abf32830093c7b37101dc89898c700f7c"
+    },
+    {
+      "repo": "LingyiChen-AI/AIComicBuilder",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "vizzuhq/ipyvizzu",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "UCSC-VLAA/story-iter",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "s1dashu/director",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": null,
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "daha1216/dsh-adult-tension",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "codevise/pageflow",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Kirilllive/tuesday-js",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "HTML",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Nigh/show-me-the-story",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Go",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "steffendx/GoNorth",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "danjdewhurst/story-skills",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "iuridepaula/portfolio",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Vue",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jeffstric/ZJT",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "gossip-ink/gossip",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "story-apps/starc",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "GPL-3.0",
+      "language": "C++",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Motionsites-AI/cinematic-scroll",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "cn-vhql/StoryCraft",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "gicentre/litvis",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "BSD-3-Clause",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "microsoft/timelinestoryteller",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "JavaScript",
+      "archived": true,
+      "screen": "archived_hold",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ddxfish/sapphire",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "byliutao/1Prompt1Story",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "sjwilliams/scrollstory",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": true,
+      "screen": "archived_hold",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "sreegjl/timelines",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "GPL-3.0",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "AILab-CVC/TaleCrafter",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "gopro/forgejs",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "weike-zhang/ai-novel-studio",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Go",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "lujih/webnovel-writer-opencode",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "GPL-3.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "EH-bitcoin/true-story-video",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "enclavum/otaku",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "felipelobomotta-blip/book-genesis-studio",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "yihui/rolldown",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "HTML",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ViStoryBench/vistorybench",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "andyhuo520/ink-in-motion",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "akaalias/obsidian-journey-plugin",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Esri/storymap-tour",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "JavaScript",
+      "archived": true,
+      "screen": "archived_hold",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "GetMural/Mural",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jakobzhao/storymap",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "HTML",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "fantasycalendar/Fantasy-Calendar",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": "PHP",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "RevanthRameshkumar/CRD3",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "CC-BY-SA-4.0",
+      "language": "HTML",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jcubic/gaiman",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "GPL-3.0",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ExplosiveCoderflome/ani-book-skill",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "digiwombat/TalkerMakerDeluxe",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "C#",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "phucnguyentvp1/frameweaver",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "abligail/narralume",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "romanticamaj/cinematic-deck",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "opensourcestories/opensourcestories.org",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "HTML",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "dylanhogg/gptauthor",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "beyondtahir/beyondsumi",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "emanchado/narrows",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "BSD-3-Clause",
+      "language": "Elm",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "postlight/account",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "shihaanhussain/odysseus",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "tavaresmeubro-sketch/ai-comic-builder",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": "HTML",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "TaylliSun/worldcraft-codex",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "yfge/salt-story",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "thetobysiu/Deepstory",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Esri/storymap-journal",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "JavaScript",
+      "archived": true,
+      "screen": "archived_hold",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "charlesdong1991/py-roughviz",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Esri/storymap-cascade",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "JavaScript",
+      "archived": true,
+      "screen": "archived_hold",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Hao0321/ai-short-drama",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "nolangz/data2motion",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": "HTML",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Noineri/vibe_tavern",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "chuangcaleb/obsidian-fountain-editor",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "MothCocoon/FlowGame",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "C++",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "yaxeen/storytelling-skills",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "PowerShell",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "mrigankad/novelos",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "SyedBahjat/claude-stickman-shorts",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Esri/storymap-series",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "JavaScript",
+      "archived": true,
+      "screen": "archived_hold",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "toasty-sunbeam/periodic",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": "HTML",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "wgwtest/novel-writing",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ubisoft/vrtist",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "C#",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "isLiuyx1/oh-my-folkstoryphoto",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Carleslc/Readteractive",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": "HTML",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Kallamo/Kallamo",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "MADEVAL/AngleCraft",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "narchart/narrative-chart",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "merlinyan05/mj-universe-wiki",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "CC-BY-SA-4.0",
+      "language": "CSS",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jackterror/writers-room-story-engine",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": null,
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "openslop/openslop",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "horizonfps/project-lunar",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": "Python",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "akarshkashyap4-ui/NovelWriter",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "rajammanabrolu/C2PO",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "ringeringeraja33/NarrativeCanvas",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "AGPL-3.0",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "nocodehack/film-director",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "GLSL",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Esri/storymap-swipe",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "JavaScript",
+      "archived": true,
+      "screen": "archived_hold",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "lukeckprobierts/Hemmingway-1",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": null,
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Treasure-hub-agent/interactive-fiction-skill",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "phivk/trialogue",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "JavaScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "Esri/storymap-shortlist",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "Apache-2.0",
+      "language": "JavaScript",
+      "archived": true,
+      "screen": "archived_hold",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "digiwombat/WorldMuncher",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "JavaScript",
+      "archived": true,
+      "screen": "archived_hold",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "alvarojob20/IBM-Data-Analyst-Capstone-Project",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": null,
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "jon-chun/sentimentarcs_notebooks",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Jupyter Notebook",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "posit-conf-2023/dataviz-storytelling",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "SCSS",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "DuongVuIT/video-short-animation",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "CogappLabs/StoriiiesViewer",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "TypeScript",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "dojoteef/storium-gpt2",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "BSD-3-Clause",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_narrative",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "crimeacs/product-demo-director",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "MIT",
+      "language": "Python",
+      "archived": false,
+      "screen": "candidate_other_review",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    },
+    {
+      "repo": "andreamagan/erase-una-vez-open-source",
+      "topics": [
+        "storytelling"
+      ],
+      "observed_license": "NOASSERTION",
+      "language": "HTML",
+      "archived": false,
+      "screen": "license_review_required",
+      "review_state": "individual review pending",
+      "note": "Metadata only; no code imported."
+    }
+  ]
+}
