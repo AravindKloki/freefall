@@ -227,6 +227,28 @@ class TestWorkflow(unittest.TestCase):
             check.assert_called_once_with(Path("vehicle.json"))
             exe.assert_not_called()
 
+    def test_hardpoint_drawing_menu_requires_create_and_needs_no_blender(self):
+        with (
+            patch(
+                "freefall.vehicle_package_layout.create_package_drawing", return_value={"output": "package.svg"}
+            ) as draw,
+            patch.object(workflow, "local_exe_path") as exe,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["8", "hardpoints.json", "package.svg", "no"]),
+        ):
+            workflow.blender_menu()
+            draw.assert_not_called()
+            exe.assert_not_called()
+        with (
+            patch(
+                "freefall.vehicle_package_layout.create_package_drawing", return_value={"output": "package.svg"}
+            ) as draw,
+            patch("builtins.print"),
+            patch("builtins.input", side_effect=["8", "hardpoints.json", "package.svg", "CREATE"]),
+        ):
+            workflow.blender_menu()
+            draw.assert_called_once_with(Path("hardpoints.json"), Path("package.svg"))
+
     def test_readiness_probe_retries_only_within_total_deadline(self):
         now = [0.0]
         seen = []

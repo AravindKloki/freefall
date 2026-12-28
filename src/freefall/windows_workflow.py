@@ -161,15 +161,25 @@ def blender_menu() -> None:
     print("Use only a trusted Blender project. Automatic Python execution is disabled.")
     choice = (
         input(
-            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   Q. Back [1]: "
+            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   Q. Back [1]: "
         )
         .strip()
         .lower()
         or "1"
     )
-    if choice not in {"1", "2", "3", "4", "5", "6", "7"}:
+    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8"}:
         return
     try:
+        if choice == "8":
+            from .vehicle_package_layout import create_package_drawing
+
+            source = Path(input("Full path of the hard-point JSON: ").strip().strip('"'))
+            output = Path(input("New package drawing SVG path (must not exist): ").strip().strip('"'))
+            if input(f"Create a new schematic at {str(output)!r}? Type CREATE: ").strip() != "CREATE":
+                print("Cancelled. Nothing was created.")
+                return
+            print(json.dumps(create_package_drawing(source, output), indent=2))
+            return
         if choice == "7":
             from .automotive_design import validate_packaging_file
 

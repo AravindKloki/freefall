@@ -15,6 +15,9 @@ Run the three stages in this order.
 - Set an SI packaging envelope before sculpting: length, non-mirror width, height, wheelbase, front/rear overhangs, front/rear track, tire size (width in mm, aspect ratio, rim in mm), ground clearance, dash-to-axle distance, H-point and roof posture. Check length = wheelbase + overhangs; wheel outer envelopes fit the body; tire radius, wheel center and arch clearance are consistent. Note unverified steering/suspension travel, crash zones, visibility and occupant constraints.
 - Use references for normalized ratios (wheelbase/length, height/length, track/width), greenhouse/DLO, tumblehome, shoulders/catwalk, character lines, turn-under, wedge and roof/plan-view taper. Do not claim exact original vehicle dimensions from a scaled asset. Start with side, front, rear and plan views; use measured silhouettes rather than relying on a text-only prompt.
 
+### Hard-point-first package
+Use the [package layout reference](references/package-layout.md) before styling. Locate fixed wheel centers, steering/jounce envelopes, occupant H-point/head envelope, dash-to-axle, roof, and powertrain bounds in side and plan. Separate hard constraints from assumed design targets; revise an infeasible package rather than hiding it with styling.
+
 ## 3D_MODELING_BRIEF — translate design to editable geometry
 
 - Define named body regions and their cross sections before trim. Maintain subtle crown, curvature and reflection continuity. Produce actual separate hood, doors, boot, bumper, glass, lamps and wheel assemblies where the design calls for them; avoid floating details or cosmetic seam lines mistaken for functional panels. Include wheel-arch lip geometry, realistic panel shutlines, glazing thickness, pillars, mirrors, handle and wiper detail for levels 1 and 2.
@@ -29,3 +32,13 @@ Run the three stages in this order.
 - Do not assert production-ready until the intended engine imports, rig/collision and gameplay/performance are tested. Record limitations and revise observed visual failures instead of declaring success from counts alone.
 
 The runtime's scoped automotive guidance is intentionally concise. Read this full project skill for deeper authoring work. The metadata benchmark command is Windows workflow menu 6 → 6. Existing native creation and preparation commands are fixed templates, not arbitrary general-purpose vehicle generation.
+
+
+## Other modular modes
+
+Use the requested mode independently or with the three-stage workflow.
+
+- **DNA_DECONSTRUCT:** compare proportions, surface language, graphics and engineering drivers across references; separate measured evidence from inference and select three transferable principles.
+- **HOMOLOGATE_CONCEPT:** translate show-car styling toward realistic packaging, mirrors, pillars, collision/bumper zones, lamp placement and sensors. Document changes preserving the design theme. This is a plausibility review, not legal certification; any applicable regulations require current jurisdiction-specific verification.
+- **CMF_AND_TRIM_PACKAGE:** define three coordinated launch / track / bespoke variants on one body shell with distinct paint, accents, wheel/brake finishes and interior materials. Reuse named geometry and preserve model/texture integrity.
+- For concept-only VISUAL_PROMPT_FORGE outputs, provide four matching views: front three-quarter, rear three-quarter, pure side, and cockpit. Actual mesh requests still require orthographic front, left, rear, right, top/plan where useful and real renders.
