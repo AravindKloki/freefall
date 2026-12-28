@@ -72,3 +72,56 @@ structured per-cue emotion/language capabilities, maximum duration and cost,
 timeout/cancellation, actual response bytes and optional transcription check.
 Integrate with the existing companion approval flow only after those contract
 tests pass. No automatic outbound calls or paid account actions.
+
+## Optional direct speech-provider adapter
+
+`freefall.narration_speech` introduces the `SpeechProvider` contract and the
+explicit VoiceLabs REST implementation. It uses the provider's
+[documented async synthesis API](https://voicelabs.now/docs/api), profile
+inventory and short-lived signed audio response. It requires an explicitly
+configured `VOICELABS_API_KEY` with read/generate scope and eligible account;
+the REST API is a **paid-plan capability**. No subscription, new key,
+or automatic paid request is created by Freefall.
+
+Read-only readiness: `python -m freefall.narration_speech --doctor`.
+
+An operator can explicitly generate a single reviewed cue with
+`python -m freefall.narration_speech --text-file cue.txt --profile-id PROFILE_ID --language en --direction excited --job-id cue1 --output TAKE_DIR --confirm GENERATE`.
+Use the same stable job ID and body for controlled recovery; no automatic
+resubmission after a failure. The operation returns the actual bounded PCM WAV
+and measured duration in a new directory; normalize to mono 48 kHz with
+trusted FFmpeg, then use the cue mixer.
+
+VoiceLabs currently provides style through the selected profile, not through
+a per-request instructions field. The adapter therefore requires the exact
+built-in profile ID and matching language, rejects an unavailable/cloned
+profile or unsupported sampling control, does not substitute another voice,
+and records direction only as review metadata. An operator can map different
+approved profiles to each emotional cue. Tamil is outside this documented
+REST language enum, so the adapter refuses that language rather than claiming
+support; a future local multilingual provider can implement the same contract.
+
+Sandbox responses are explicitly marked and rejected by the real production
+route. Only an opt-in tester may inspect their canned waveform; it must never
+be passed off as speech. No account changes, outbound calls, clone creation
+or automatic publishing are available. See [Pipecat's expressive processing
+examples](https://github.com/pipecat-ai/pipecat) for a possible future
+capability-aware adapter. The legacy OpenAI Speech endpoint is
+[scheduled for shutdown on January 6, 2027](https://developers.openai.com/api/reference/resources/audio/subresources/speech/methods/create);
+do not start a new implementation on that deprecated endpoint.
+
+The free VoiceLabs MCP connector can generate reviewed takes for an assisted
+edit as already demonstrated, but its authenticated connection is not yet
+available directly inside the standalone Freefall runtime. Keep those separate
+from REST paid-account configuration. A local or MCP synthesis adapter remains
+a future integration; no claim the current paid REST adapter works with a free
+MCP login.
+
+On 28 December 2026, the documented keyless sandbox was exercised against the
+actual REST service: read-only preset discovery, an authorized canned
+synthesis request, generation polling and signed WAV retrieval succeeded
+(2.1 seconds at 16 kHz); normal production mode rejected the sandbox. That
+fixture is explicitly a tone, not spoken text, and cannot establish real
+voice quality or paid-account readiness. The separate assisted video used
+five genuinely generated MCP voice takes, not that fixture. No paid API
+request or subscription was made.
