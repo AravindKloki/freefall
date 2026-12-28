@@ -72,6 +72,18 @@ def main() -> None:
         from blender_mesh_audit import inspect
 
         result = inspect(args[2])
+    elif operation in {"animate-copy", "inspect-keys", "render-frames"}:
+        sys.path.insert(0, str(Path(__file__).parent))
+        from blender_animation_worker import animate, inspect_keys, render_frames
+
+        if operation == "animate-copy" and len(args) == 4:
+            result = animate(json.loads(args[2]), args[3])
+        elif operation == "inspect-keys" and len(args) == 3:
+            result = inspect_keys(json.loads(args[2]))
+        elif operation == "render-frames" and len(args) == 9:
+            result = render_frames(args[2], *(int(x) for x in args[3:8]), args[8])
+        else:
+            raise ValueError("Invalid fixed animation operation")
     elif operation == "inspect" and len(args) == 2:
         objects = list(scene.objects)
         result = {

@@ -1,0 +1,40 @@
+# Capability completion matrix
+
+The 66 entries in assistant-skill-catalog.json are verified reference metadata,
+not installed tools or proof of operational skill. A capability is complete
+only when its native or supported entry point has been exercised, its intended
+output has been independently verified, and failures are handled without
+overwriting original files or bypassing permissions. Overlapping references
+are consolidated into one suitable implementation.
+
+| Group | Verified implementation / current status | Remaining acceptance gate |
+|---|---|---|
+| Core Windows computer control | Select exact visible app instance, task scope, launch, background consent, outcome tracking, fresh-frame recovery; cross-target compiled and unit/scripted integration exercised. | Real Windows scratch tasks, system dialogs, interruptions and recovery, cross-app task routes and saved artifact verification. |
+| Windows package and mobile companion | Offline typed and approval-bound companion/installation handshake, Windows dependency locks and security checks. | Build/install MSI on actual Windows, test local authentication/expiry, end-to-end mobile pairing with the existing application preserved. |
+| Native Blender | Scene inspect, audited copies, original vehicle templates, packaging, mesh/UV and GLB checks; real native local object/camera keyframe copy and bounded frame-accurate clip. | General native scene editing, reusable material/light/camera choreography, GPU render benchmark, actual rig pose motion authoring, generalized native verified FBX/GLB export. |
+| Unreal and Unity | Reference guidance for game design, Unreal C++/Blueprints/input/AI/Niagara/packaging; existing declared asset workflows. | Real scratch-project editor calls, import/reimport mesh and rig, materials, collision, Chaos, interactive controls, level and packaging acceptance; Unity editor adapter and play mode. |
+| Automotive and asset production | Original package validation, vehicle model/rig/LOD/UV/mesh audit and sampled motion; verified Blender export proof. | Production surface fidelity, detailed materials, animation and physics acceptance in target engine, asset variation across designs. |
+| Professional 2D/3D content | Source-declared script beats; offline keyframe motion layers, six native transition presets, frame-reviewed native camera clips, video cutting, captions, scene detection and narration mixing. | Mask/path/depth motion, object and subject tracking, native 3D shot design with verified lighting and motion, high-resolution quality benchmark, voice and sound timing, performance comparison on fixed scenes, independent human visual review. |
+| Voice/transcription/model | Optional local ASR and multilingual direction, local model benchmark, verified caption and voice guidance paths. | Real timed Tamil/English/mixed-language recognition and expressive synthesis, actual low-memory performance, correct pronunciation and graceful model failure. |
+| YouTube/content production | Rights-reviewed local clips, captioned Shorts, offline packaging, source-declared script and upload/reply review. | Live officially authorized channel integration, private signed-in upload verification, scheduling/analytics; ensure human approval and rights. |
+| Structural engineering, CAD and research | Reference guidance for CAD, native Python, scientific figures and engineering methods; automotive packaging checker is not structural certification. | User-selected scratch CAD/analysis models, supported native API operations, input units/load cases and reproducible independent calculation validation; professional sign-off. |
+| Documents/spreadsheets/presentations | Reference guidance and generic scoped computer-control routes. | Reusable native document APIs/format-specific read/write/export, formulas and visual QA with source preservation; actual Office installation or connected alternatives. |
+| Professional copy, audience and brand | Creator profile/script review and source declarations; copywriting/copy-editing reference guidance. | Further review of relevant GitHub copywriting skills, factual claim and evidence QA, original copy variants, language/style and brand checks; no plagiarism or unsupported promises. |
+| Developer quality/process | Reference catalog, local fixtures, scoped tests, source hash and commit verification. | Repeat full regression and security audits; compare actual prior and new result on the same fixture, verify runtime on user hardware and relevant model. |
+
+## Sequence and acceptance
+
+1. Finish the active native 3D motion, Windows packaging/mobile pairing and
+   reliability work before broadening to loosely related optional tools.
+2. Prioritize the actual native application capabilities that unblock the
+   user's work. Do not install duplicate engines, remote live-code bridges,
+   risky scripts, paid tools or unsupported plugins solely to increase count.
+3. For each group, record supported operation, prerequisites, exact scope and
+   independent result checks; execute positives and negatives in isolated
+   scratch projects, preserve the original, compare performance on fixed inputs.
+4. Use source-based content and an original visual benchmark, not a copied
+   reference. A passing technical render is not automatically a professional
+   design, and cloud tests are not native Windows device acceptance.
+5. Continue iterating with test evidence; where real devices, licensed apps or
+   user authorization are required, report the exact blocker rather than
+   silently claiming completion.

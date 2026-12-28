@@ -187,13 +187,13 @@ def blender_menu() -> None:
     print("Use only a trusted Blender project. Automatic Python execution is disabled.")
     choice = (
         input(
-            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   9. Ardent GT   10. Prepare Ardent GT   11. Audit mesh quality   Q. Back [1]: "
+            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   9. Ardent GT   10. Prepare Ardent GT   11. Audit mesh quality   12. Keyframe object/camera in a new copy   13. Render a native camera clip   Q. Back [1]: "
         )
         .strip()
         .lower()
         or "1"
     )
-    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"}:
+    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"}:
         return
     try:
         if choice == "8":
@@ -233,7 +233,32 @@ def blender_menu() -> None:
             print(json.dumps(operation(exe, output), indent=2))
             return
         source = Path(input("Full path of the original .blend: ").strip().strip('"'))
-        if choice == "1":
+        if choice == "12":
+            from .blender_animation import create_copy, read_plan
+
+            plan_path = Path(input("Local transform keyframes JSON: ").strip().strip('"'))
+            plan = read_plan(plan_path)
+            output = Path(input("New animated .blend path (must not exist): ").strip().strip('"'))
+            if input(f"Animate {plan['object']!r} in a separate copy? Type CREATE: ").strip() != "CREATE":
+                print("Cancelled. Nothing was edited.")
+                return
+            result = create_copy(exe, source, plan_path, output, reviewed_plan=plan)
+        elif choice == "13":
+            from .blender_animation import render_clip
+
+            camera = input("Exact camera name in the active scene: ")
+            first = int(input("First source frame: "))
+            last = int(input("Last source frame (up to 90 total): "))
+            preset = input("Preset (draft/preview/landscape/vertical-preview/vertical): ").strip()
+            samples = int(input("Cycles CPU samples (4–64): "))
+            ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
+            ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
+            output = Path(input("New output directory: ").strip().strip('"'))
+            if input("Render the selected trusted Blender scene locally? Type CREATE: ").strip() != "CREATE":
+                print("Cancelled. Nothing was created.")
+                return
+            result = render_clip(exe, source, camera, first, last, preset, samples, ffmpeg, ffprobe, output)
+        elif choice == "1":
             result = blender_workflow.inspect_scene(exe, source)
         elif choice == "11":
             name = input("Exact mesh object name (blank = all active-scene meshes): ")
@@ -256,7 +281,7 @@ def blender_menu() -> None:
                 return
             result = blender_workflow.translate_object_copy(exe, source, output, name, delta)
         print(json.dumps(result, indent=2))
-    except (OSError, RuntimeError, ValueError, KeyError) as exc:
+    except (OSError, RuntimeError, ValueError, KeyError, TypeError, RecursionError) as exc:
         print(f"Blender operation stopped: {exc}")
 
 
