@@ -120,3 +120,40 @@ brain runner tests, and 137 Python regressions passed (plus 9 subtests).
 Windows-target check/Clippy and host core/protocol Clippy passed with
 warnings denied. The two new real-brain defect tests failed on the previous
 clean commit before passing here.
+
+## Private-mode capture recovery regression
+
+The previous core could accept an input line based on an old frame after its
+own bound window went away between capture and input. A clean baseline build
+with a controlled hidden fixture reproduced this: the fake input backend
+reported a click as posted. It is a core fixture result, not a claim that the
+real Windows backend actually clicked a minimized app.
+
+Now the exact process start time is checked before capture, acting and
+accessibility queries. A live but hidden app or unavailable selected display
+enters a local frame hold. Windows also recognizes only its explicit
+temporary no-window/no-frame WGC failures. Cached window streams, coordinate
+and accessibility mappings and old focus data are invalidated, and any held
+input is released. No old or unframed input is replayed after restoration;
+the app needs a fresh frame and new command. A reused/exited/unreadable
+process or foreign frame latches the capture guard; the native runner
+reports the blocker rather than selecting another process. Other capture
+errors still fail, and prior frame mappings are invalidated even if a
+lower-level caller catches the error. Existing timeout and stop mechanisms
+remain in force.
+
+Tests cover hiding between frames, a temporary error and recovery, an old
+element table, raw stale and unframed keys, an AX query while held, fatal
+capture errors, and permanent PID reuse. Real scripted-brain tests exercise
+the held-first-frame recovery and the initial process guard. A Windows-only
+fixture test minimizes/restores its own app and closes it; cross-compilation
+cannot substitute for running that fixture on Windows.
+
+Final checks: 101 core, 144 Windows-client and 4 protocol unit tests; 43
+simulated session tests; and all 15 actual scripted Python-brain tests
+passed (307 total). The original background scripted test was refused by
+the cloud's read-only default home acting-lock path; the whole real-brain
+suite passed in a dedicated writable test home with the normal exclusive
+acting lock intact and fake desktop backends only. Host core/protocol Clippy
+and Windows-target check/Clippy with warnings denied passed. The new
+Windows-only minimize/restore fixture was type-checked, not executed here.

@@ -3,6 +3,31 @@
 //! the target's own window captures on black, nothing else), downscaling,
 //! and the 24-bit BGR rows the JPEG encoder takes.
 
+pub const NO_FRAME: &str = "capture: Windows.Graphics.Capture sent no frame";
+pub const NO_TARGET_WINDOW: &str = "capture: no window of the target app on screen";
+
+/// Only exact temporary Private-mode failures may be retried. Ownership,
+/// permission, device and encoding failures never become recovery holds.
+pub fn temporary_private_capture_error(error: &str) -> bool {
+    matches!(error, NO_FRAME | NO_TARGET_WINDOW)
+}
+
+#[cfg(test)]
+#[test]
+fn only_explicit_temporary_capture_errors_recover() {
+    assert!(temporary_private_capture_error(NO_FRAME));
+    assert!(temporary_private_capture_error(NO_TARGET_WINDOW));
+    for error in [
+        "capture: a window changed owner",
+        "capture: consent denied",
+        "capture: D3D11 device",
+        "capture: short texture readback",
+        "capture: Windows.Graphics.Capture sent no frame and access denied",
+    ] {
+        assert!(!temporary_private_capture_error(error), "{error}");
+    }
+}
+
 /// Packed 8-bit BGRA, `width * 4` bytes per row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Bgra {

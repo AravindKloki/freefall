@@ -358,6 +358,9 @@ pub fn run_with_output(
     for line in log_lines("capture", c.log.drain(..)) {
         output(line);
     }
+    if let Some(reason) = c.capture_failure() {
+        return Err(format!("{reason}; start a new session and select the app again"));
+    }
     if !sent {
         // A refused first capture (Private-mode plan or guard) used to leave
         // no trace: the run exited 0 with nothing on screen (#793).
@@ -558,6 +561,9 @@ fn wait_for_task<T: Transport>(
         if c.stopped() {
             return Ok(()); // Esc twice while a batch ran
         }
+        if let Some(reason) = c.capture_failure() {
+            return Err(format!("{reason}; start a new session and select the app again"));
+        }
         match event {
             Some(BrainEvent::TaskUpdated(t)) => {
                 if let Some(result) = requested.observe(&t) {
@@ -592,6 +598,9 @@ fn wait_for_task<T: Transport>(
                 return Ok(());
             }
             c.capture_once()?;
+            if let Some(reason) = c.capture_failure() {
+                return Err(format!("{reason}; start a new session and select the app again"));
+            }
             // A regular capture may have preceded the last action's repaint.
             response = response.filter(|at| *at > now);
             last_frame = elapsed();

@@ -314,7 +314,7 @@ def check_lock(
 # the extras it ships, and the Python minor version it installs into.
 TARGETS = {
     "macos": (LOCK, "aarch64-apple-darwin", "darwin", BRAIN_EXTRAS, PY_MINOR),
-    "windows": (WINDOWS_LOCK, "x86_64-pc-windows-msvc", "win32", (), WINDOWS_PY_MINOR),
+    "windows": (WINDOWS_LOCK, "x86_64-pc-windows-msvc", "win32", BRAIN_EXTRAS, WINDOWS_PY_MINOR),
 }
 
 

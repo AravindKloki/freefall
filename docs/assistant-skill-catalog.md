@@ -17,6 +17,12 @@ The JSON catalog records exact Git commits, source paths, raw markdown SHA-256 f
 
 - [Automotive design](../skills/automotive-design/SKILL.md): proportion-first original vehicle design, physical panel and detailing workflow, measured verification. Scoped model guidance and metric packaging validator are implemented; see [workflow](automotive-design-workflow.md). This is a project-authored skill, separate from the 66 imported reference files.
 
+- [YouTube channel](../skills/youtube-channel/SKILL.md): rights review, native FFmpeg clipping, local technical validation and private metadata staging. See [workflow](youtube-channel-workflow.md). This is project-authored guidance, not an installed publishing service.
+
+## Supplementary video-editor references
+
+Three newly reviewed skill snapshots and a native-editor survey are recorded with pinned commits and hashes in [video editor integrations](video-editor-integrations.md); separate from the original 66. The scene-aware FFmpeg prototype implements a selected workflow without new dependencies.
+
 ## Index
 
 | Group | Count |

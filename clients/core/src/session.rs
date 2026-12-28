@@ -230,11 +230,16 @@ pub struct Client<T: Transport> {
     /// The hold reported in `client.state` while the Private-mode target has
     /// no window on screen: the reason and since when (public #3401).
     frames_held: Option<(String, f64)>,
+    /// After a hold, every acting command must cite a new retained frame,
+    /// including key/text lines that otherwise do not require a mapping.
+    after_capture_hold: bool,
 }
 
 /// `frames_held` while the Private-mode target has no window on screen. X11
 /// and Windows list a minimized window and one on another desktop alike.
 pub const WINDOW_AWAY: &str = "the window is minimized or on another desktop";
+pub const CAPTURE_WAIT: &str = "the target app is temporarily not providing a fresh frame";
+const DISPLAY_AWAY: &str = "the selected display is temporarily unavailable";
 
 /// Messages `keep_alive` holds at most; past that it stops reading (TCP holds
 /// the brain back) until `pump` catches up.
@@ -276,6 +281,7 @@ impl<T: Transport> Client<T> {
             reported_focus: None,
             unread: VecDeque::new(),
             frames_held: None,
+            after_capture_hold: false,
         }
     }
 
@@ -418,17 +424,96 @@ impl<T: Transport> Client<T> {
         self.send(ev::INPUT_TEXT_APPEND, &json!({ "text": text }))
     }
 
+    /// Permanently latched reason (target left or foreign frame), distinct
+    /// from a temporary hold and from the user's Esc stop.
+    pub fn capture_failure(&self) -> Option<&str> {
+        self.guard.tripped()
+    }
+
+    fn invalidate_frame_context(&mut self) {
+        self.frames.clear();
+        self.tables.clear();
+        self.last_table = None;
+        // A prior click may have been a password field; don't assume typing
+        // is safe until a new action/focus is checked.
+        self.secure_focus |= self.clicked.is_some();
+        self.clicked = None;
+        self.reported_focus = None;
+        self.focus_settled = false;
+        self.after_capture_hold = true;
+        self.b.capture.discard_held_frames();
+        if !self.b.input.held().is_empty() {
+            self.release_input();
+        }
+    }
+
+    fn guard_stopped(&mut self) {
+        self.invalidate_frame_context();
+        self.log
+            .push(format!("capture stopped: {}", self.guard.tripped().unwrap_or("guard")));
+    }
+
+    fn live_target(&mut self) -> bool {
+        let was_tripped = self.guard.tripped().is_some();
+        let ok = self.guard.check_target(self.b.probe.as_ref());
+        if !ok && !was_tripped {
+            self.guard_stopped();
+        }
+        ok
+    }
+
+    fn hold_frames(&mut self, reason: &str) -> Result<(), String> {
+        if self.frames_held.is_none() {
+            self.invalidate_frame_context();
+            self.frames_held = Some((reason.into(), self.now()));
+            let held = self.b.input.held();
+            self.send_state(held, Point { x: 0.0, y: 0.0 }, None)?;
+        }
+        Ok(())
+    }
+
+    /// Do not act or answer an AX query from a pre-hold picture. The window
+    /// list is live; an app can vanish between the last capture and input.
+    fn private_ready(&mut self) -> Result<(), String> {
+        if self.binding().is_none() {
+            return Ok(());
+        }
+        if !self.live_target() {
+            return Err("target_lost: selected process is no longer verifiable; start a new session".into());
+        }
+        if self.frames_held.is_some() {
+            return Err("held: waiting for a fresh frame of the same target".into());
+        }
+        let display = self.cfg.scope.display();
+        let Some(bounds) = self.b.capture.display_bounds(display) else {
+            self.hold_frames(DISPLAY_AWAY)?;
+            return Err("held: selected display unavailable".into());
+        };
+        let windows = self.b.capture.windows();
+        if privacy::plan_capture(&self.cfg.scope, bounds, &windows).is_err() {
+            self.hold_frames(WINDOW_AWAY)?;
+            return Err("held: selected app not visible".into());
+        }
+        Ok(())
+    }
+
     /// Capture and send one frame if the scope allows it, then the target's
     /// element table (Private mode). Returns whether a frame was sent.
     pub fn capture_once(&mut self) -> Result<bool, String> {
-        if self.stopped || self.guard.tripped().is_some() {
+        if self.stopped || !self.live_target() {
             return Ok(false);
         }
         // Live layout first (#748): bounds, windows and input must agree
         // with the OS right now, not with startup coordinates.
         self.b.capture.refresh();
         let display = self.cfg.scope.display();
-        let bounds = self.b.capture.display_bounds(display).ok_or("unknown display")?;
+        let Some(bounds) = self.b.capture.display_bounds(display) else {
+            if self.binding().is_some() {
+                self.hold_frames(DISPLAY_AWAY)?;
+                return Ok(false);
+            }
+            return Err("unknown display".into());
+        };
         let windows = self.b.capture.windows();
         let mut plan = match privacy::plan_capture(&self.cfg.scope, bounds, &windows) {
             Ok(p) => p,
@@ -438,11 +523,7 @@ impl<T: Transport> Client<T> {
                 // settle waits 1.5 s after an action and the next turn
                 // starts right after, so a later report came too late for
                 // a window minimized just after a press (public #3401).
-                if self.frames_held.is_none() {
-                    self.frames_held = Some((WINDOW_AWAY.into(), self.now()));
-                    let held = self.b.input.held();
-                    self.send_state(held, Point { x: 0.0, y: 0.0 }, None)?;
-                }
+                self.hold_frames(WINDOW_AWAY)?;
                 return Ok(false);
             }
         };
@@ -457,10 +538,26 @@ impl<T: Transport> Client<T> {
         // Commands run in this same loop, so every input acknowledged so far
         // was posted before this instant and none during the grab.
         let captured = self.now();
-        let frame = self.b.capture.grab(display, &plan)?;
+        let frame = match self.b.capture.grab(display, &plan) {
+            Ok(frame) => frame,
+            Err(error) if self.binding().is_some() && self.b.capture.temporary_grab_error(&error) => {
+                if self.live_target() {
+                    self.log.push(format!("temporary capture unavailable: {error}"));
+                    self.hold_frames(CAPTURE_WAIT)?;
+                }
+                return Ok(false);
+            }
+            Err(error) => {
+                // The native runner stops on this error. Even a lower-level
+                // caller that catches it cannot act from cached coordinates.
+                if self.binding().is_some() {
+                    self.invalidate_frame_context();
+                }
+                return Err(error);
+            }
+        };
         if !self.guard.allow(frame.owner, self.b.probe.as_ref()) {
-            self.log
-                .push(format!("capture stopped: {}", self.guard.tripped().unwrap_or("guard")));
+            self.guard_stopped();
             return Ok(false);
         }
         if self.frames_held.take().is_some() {
@@ -607,7 +704,9 @@ impl<T: Transport> Client<T> {
             }
             BrainEvent::AxQuery(q) => {
                 // Only the bound target's elements; without one, nothing (no other app is read).
-                let (elements, frame) = match (self.binding(), self.frames.back().map(|(_, m)| *m)) {
+                let ready = self.private_ready().is_ok();
+                let mapping = ready.then(|| self.frames.back().map(|(_, m)| *m)).flatten();
+                let (elements, frame) = match (self.binding(), mapping) {
                     (Some(target), Some(m)) => {
                         let tree = self.b.ax.tree(target, m.region, m.frame)?;
                         (privacy::element_table(&tree, target, m.frame).0, Some(m.frame))
@@ -701,9 +800,6 @@ impl<T: Transport> Client<T> {
         }
         let target = self.binding();
         safety::check_mode(self.cfg.mode, c.mode, self.cfg.drive_consent, target.is_some())?;
-        if line.is_element() {
-            return self.run_element(c, &line);
-        }
         if matches!(&line, Line::Release { key } if key == "all") {
             if self.cfg.mode == Mode::DryRun {
                 return Ok(json!({ "via": "dry-run", "planned": ["release all"] }));
@@ -711,6 +807,21 @@ impl<T: Transport> Client<T> {
             // The brain's own `release all` ends a drag where the pointer is.
             let released = self.release(false);
             return Ok(json!({ "via": "hid-events", "released": released }));
+        }
+        self.private_ready()?;
+        if target.is_some()
+            && self.after_capture_hold
+            && !c
+                .frame_seq
+                .or(c.seq)
+                .is_some_and(|seq| self.frames.iter().any(|(s, _)| *s == seq))
+        {
+            // A stale key/element must not be replayed just because the app
+            // reappeared. Replan from a new frame, never auto-repeat input.
+            return Err("stale_target".into());
+        }
+        if line.is_element() {
+            return self.run_element(c, &line);
         }
         if let Line::Open { target } = &line {
             return self.open(target);

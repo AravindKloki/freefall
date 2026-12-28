@@ -40,7 +40,7 @@ use windows::core::{BOOL, IInspectable, Interface};
 
 use super::jpeg::Jpeg;
 use super::probe;
-use crate::frame::{self, Bgra};
+use crate::frame::{self, Bgra, NO_FRAME, NO_TARGET_WINDOW};
 use crate::winlist;
 
 const FORMAT: DirectXPixelFormat = DirectXPixelFormat::B8G8R8A8UIntNormalized;
@@ -48,7 +48,6 @@ const FIRST_FRAME_WAIT: Duration = Duration::from_secs(2);
 /// One frame waiting to be read, one being read, and one free for the next
 /// to arrive in: with fewer, a frame that arrives during a read is dropped.
 const BUFFERS: i32 = 3;
-const NO_FRAME: &str = "capture: Windows.Graphics.Capture sent no frame";
 
 fn err(what: &'static str) -> impl Fn(windows::core::Error) -> String {
     move |e| format!("capture: {what}: {e}")
@@ -519,7 +518,7 @@ impl Capture for WinCapture {
             }
         }
         if wanted.is_empty() {
-            return Err("capture: no window of the target app on screen".into());
+            return Err(NO_TARGET_WINDOW.into());
         }
         // Close streams of windows that are gone; the monitor streams stay.
         let live: Vec<isize> = wanted.iter().map(|(h, _, _)| *h).collect();
@@ -564,7 +563,7 @@ impl Capture for WinCapture {
             Ok(frame::WindowRead::Pixels(img))
         })?;
         if read.iter().all(|(_, img)| img.is_none()) {
-            return Err("capture: no window of the target app on screen".into());
+            return Err(NO_TARGET_WINDOW.into());
         }
         // A refused window is painted black in its place in the paint order,
         // so the windows under it never show where it really sits.
@@ -572,6 +571,18 @@ impl Capture for WinCapture {
         let hide = plan.hidden_after_grab(|| probe::password_manager_windows_for(plan.target_pid));
         black_out(&mut img.data, img.width, img.height, 4, plan.region, &hide);
         self.encode(img, Some(target))
+    }
+
+    fn temporary_grab_error(&self, error: &str) -> bool {
+        // Only these two exact, temporary WGC conditions may recover.
+        // Permission, ownership, device and encoding errors are fatal.
+        frame::temporary_private_capture_error(error)
+    }
+
+    fn discard_held_frames(&mut self) {
+        // Tear down the private window streams: their cached last images
+        // predate the hold and cannot count as a fresh restored frame.
+        self.streams.retain(|key, _| *key < 0);
     }
 
     fn password_manager_windows(&self) -> Vec<[f64; 4]> {

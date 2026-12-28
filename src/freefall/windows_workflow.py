@@ -24,6 +24,11 @@ MENU = """\nFreefall for Windows (preview)
   5. Open an installed Windows app
   6. Blender: inspect, edit a project copy, or create a demo car
   7. List visible Windows app instances (local only)
+  8. YouTube Shorts: create and verify local clips (no upload)
+  9. Quick Shorts from a local video file
+  10. Review a private YouTube upload (offline only)
+  11. Edit a multi-shot cinematic timeline
+  12. Render a keyframed motion-graphics scene (local only)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -182,13 +187,13 @@ def blender_menu() -> None:
     print("Use only a trusted Blender project. Automatic Python execution is disabled.")
     choice = (
         input(
-            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   9. Ardent GT   10. Prepare Ardent GT   11. Audit mesh quality   Q. Back [1]: "
+            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   9. Ardent GT   10. Prepare Ardent GT   11. Audit mesh quality   12. Keyframe object/camera in a new copy   13. Render a native camera clip   Q. Back [1]: "
         )
         .strip()
         .lower()
         or "1"
     )
-    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"}:
+    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"}:
         return
     try:
         if choice == "8":
@@ -228,7 +233,34 @@ def blender_menu() -> None:
             print(json.dumps(operation(exe, output), indent=2))
             return
         source = Path(input("Full path of the original .blend: ").strip().strip('"'))
-        if choice == "1":
+        if choice == "12":
+            from .blender_animation import create_copy, read_plan
+
+            plan_path = Path(input("Local transform keyframes JSON: ").strip().strip('"'))
+            plan = read_plan(plan_path)
+            output = Path(input("New animated .blend path (must not exist): ").strip().strip('"'))
+            if input(f"Animate {plan['object']!r} in a separate copy? Type CREATE: ").strip() != "CREATE":
+                print("Cancelled. Nothing was edited.")
+                return
+            result = create_copy(exe, source, plan_path, output, reviewed_plan=plan)
+        elif choice == "13":
+            from .blender_animation import render_clip
+
+            camera = input("Exact camera name in the active scene: ")
+            first = int(input("First source frame: "))
+            last = int(input("Last source frame (90 total, 180 HD): "))
+            preset = input(
+                "Preset (draft/preview/landscape/vertical-preview/vertical/landscape-hd/vertical-hd): "
+            ).strip()
+            samples = int(input("Cycles CPU samples (4–64): "))
+            ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
+            ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
+            output = Path(input("New output directory: ").strip().strip('"'))
+            if input("Render the selected trusted Blender scene locally? Type CREATE: ").strip() != "CREATE":
+                print("Cancelled. Nothing was created.")
+                return
+            result = render_clip(exe, source, camera, first, last, preset, samples, ffmpeg, ffprobe, output)
+        elif choice == "1":
             result = blender_workflow.inspect_scene(exe, source)
         elif choice == "11":
             name = input("Exact mesh object name (blank = all active-scene meshes): ")
@@ -251,8 +283,148 @@ def blender_menu() -> None:
                 return
             result = blender_workflow.translate_object_copy(exe, source, output, name, delta)
         print(json.dumps(result, indent=2))
-    except (OSError, RuntimeError, ValueError, KeyError) as exc:
+    except (OSError, RuntimeError, ValueError, KeyError, TypeError, RecursionError) as exc:
         print(f"Blender operation stopped: {exc}")
+
+
+def youtube_menu() -> None:
+    from .youtube_workflow import produce, read_plan
+
+    print("Local production only. Use trusted, rights-reviewed source files. No downloads or publication.")
+    try:
+        manifest = Path(input("Local JSON manifest: ").strip().strip('"'))
+        plan = read_plan(manifest)
+        count = "automatic splitting" if plan["auto_split"] else f"{len(plan['clips'])} clip ranges"
+        print(f"Validated rights declaration and {count}.")
+        ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
+        ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
+        output = Path(input("New output directory: ").strip().strip('"'))
+        if input("Create local clips? Type CREATE to continue: ").strip() != "CREATE":
+            print("Cancelled. Nothing was created.")
+            return
+        report = produce(manifest, output, ffmpeg, ffprobe)
+        print(f"Verified {len(report['clips'])} local clips. Review the videos and review.json; nothing uploaded.")
+    except (ValueError, OSError, KeyError, TypeError) as exc:
+        print(f"Shorts workflow stopped: {exc}")
+
+
+def quick_video_menu() -> None:
+    from .youtube_workflow import produce_local_file
+
+    print("Choose your own or licensed local video file. No download or publication.")
+    try:
+        source = Path(input("Absolute video file path: ").strip().strip('"'))
+        output = Path(input("New output directory: ").strip().strip('"'))
+        ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
+        ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
+        seconds = float(input("Target seconds per Short [30]: ").strip() or "30")
+        title = input("Base title: ").strip()
+        description = input("Description and attribution: ").strip()
+        rights = input("Rights (owned/licensed/public-domain/permission): ").strip()
+        note = input("Rights evidence: ").strip()
+        if input("You have rights to the audio too? Type YES: ").strip() != "YES":
+            print("Cancelled; audio rights not confirmed.")
+            return
+        kids = input("Made for kids? YES or NO: ").strip()
+        synthetic = input("Contains realistic synthetic media? YES or NO: ").strip()
+        scenes = input("Snap cuts to nearby scene changes? YES or NO: ").strip()
+        if any(value not in ("YES", "NO") for value in (kids, synthetic, scenes)):
+            print("Cancelled; explicit choices are required.")
+            return
+        model = input("Offline draft captions: whisper:small / whisper:turbo [none]: ").strip()
+        auto_caption = None
+        if model and model != "none":
+            language = input("Caption language (e.g. ta, hi, en, auto) [auto]: ").strip() or "auto"
+            from .media_transcription import caption_spec, check_ready
+
+            auto_caption = caption_spec({"model": model, "language": language})
+            check_ready(auto_caption)
+            print("Draft timing is approximate. Review before burning or publishing.")
+        if input("Create local Shorts? Type CREATE: ").strip() != "CREATE":
+            print("Cancelled. Nothing was created.")
+            return
+        report = produce_local_file(
+            source,
+            output,
+            ffmpeg,
+            ffprobe,
+            seconds=seconds,
+            title=title,
+            description=description,
+            rights=rights,
+            rights_note=note,
+            audio_rights_confirmed=True,
+            made_for_kids=kids == "YES",
+            contains_synthetic_media=synthetic == "YES",
+            scene_aware=scenes == "YES",
+            auto_caption=auto_caption,
+        )
+        print(f"Verified {len(report['clips'])} local clips. Nothing uploaded.")
+    except (ValueError, OSError, KeyError, TypeError, OverflowError) as exc:
+        print(f"Quick Shorts workflow stopped: {exc}")
+
+
+def youtube_upload_review_menu() -> None:
+    from .youtube_upload import prepare_private_upload
+    from .youtube_workflow import _unique_pairs
+
+    print("Offline review only. No Google login, network or upload.")
+    try:
+        source = Path(input("Absolute verified MP4 path: ").strip().strip('"'))
+        package_file = Path(input("Local publishing package JSON: ").strip().strip('"'))
+        with package_file.open("rb") as stream:
+            data = stream.read(65537)
+        if len(data) > 65536:
+            raise ValueError("Publishing package exceeds 64 KiB")
+        package = json.loads(data, object_pairs_hook=_unique_pairs)
+        channel = input("Selected YouTube channel ID: ").strip()
+        category = input("Video category ID: ").strip()
+        digest = input("Verified clip SHA-256 from review.json: ").strip()
+        report = prepare_private_upload(source, package, channel, category, digest)
+        print(json.dumps(report, indent=2))
+        print("Review receipt only. Nothing uploaded; a real account adapter is not configured.")
+    except (OSError, ValueError, TypeError, KeyError, RecursionError) as exc:
+        print(f"Upload review stopped: {exc}")
+
+
+def editorial_timeline_menu() -> None:
+    from .editorial_timeline import read_timeline, render
+
+    print("Local edit only: hashed, rights-reviewed shots and optional narration. Source audio is omitted.")
+    try:
+        manifest = Path(input("Local timeline JSON: ").strip().strip('"'))
+        plan = read_timeline(manifest)
+        print(f"Validated {len(plan['shots'])} shots, {plan['frames'] / plan['fps']:.2f} seconds.")
+        ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
+        ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
+        output = Path(input("New output directory: ").strip().strip('"'))
+        if input("Render the local film? Type CREATE: ").strip() != "CREATE":
+            print("Cancelled. Nothing was created.")
+            return
+        report = render(manifest, output, ffmpeg, ffprobe)
+        print(f"Verified {report['frames']} frames. Review film.mp4 and review.json. Nothing uploaded.")
+    except (ValueError, OSError, KeyError, TypeError, RecursionError) as exc:
+        print(f"Timeline stopped: {exc}")
+
+
+def motion_graphics_menu() -> None:
+    from .motion_graphics import read_scene, render
+
+    print("Local motion design: declarative keyframes and rights-reviewed assets; no scripts or downloads.")
+    try:
+        manifest = Path(input("Local motion scene JSON: ").strip().strip('"'))
+        plan = read_scene(manifest)
+        print(f"Validated {len(plan['layers'])} layers, {plan['frames'] / plan['fps']:.2f} seconds.")
+        ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
+        ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
+        output = Path(input("New output directory: ").strip().strip('"'))
+        if input("Render the local graphics clip? Type CREATE: ").strip() != "CREATE":
+            print("Cancelled. Nothing was created.")
+            return
+        report = render(manifest, output, ffmpeg, ffprobe)
+        print(f"Verified {report['frames']} frames. Review motion.mp4 and review.json. Nothing uploaded.")
+    except (ValueError, OSError, KeyError, TypeError, RecursionError) as exc:
+        print(f"Motion graphics stopped: {exc}")
 
 
 def menu(client: Path) -> int:
@@ -276,8 +448,23 @@ def menu(client: Path) -> int:
             if choice == "7":
                 list_open_apps(client)
                 continue
+            if choice == "8":
+                youtube_menu()
+                continue
+            if choice == "9":
+                quick_video_menu()
+                continue
+            if choice == "10":
+                youtube_upload_review_menu()
+                continue
+            if choice == "11":
+                editorial_timeline_menu()
+                continue
+            if choice == "12":
+                motion_graphics_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1, 2, 3, 4, 5, 6, 7 or Q.")
+                print("Choose 1–12 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":

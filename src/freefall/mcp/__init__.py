@@ -156,6 +156,58 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
     )
 
     @m.tool()
+    async def freefall_validate_short_captions(duration_seconds: float, cues: list[dict]) -> dict:
+        """Validate clip-relative plain-text captions and return SRT text only.
+        No filesystem, model, screen or publishing access. Use reviewed transcripts;
+        timestamps are milliseconds and must fit the supplied 1–180-second clip.
+        """
+        import math
+
+        from ..youtube_workflow import caption_srt, validate_captions
+
+        if not math.isfinite(duration_seconds) or not 1 <= duration_seconds <= 180:
+            raise ValueError("Clip duration must be 1–180 seconds")
+        captions = validate_captions(cues, duration_seconds)
+        return {"status": "validated", "cue_count": len(captions), "srt": caption_srt(captions)}
+
+    @m.tool()
+    async def freefall_review_youtube_package(package: dict) -> dict:
+        """Validate an inline Shorts/long-form publishing draft and rights declarations.
+        No network, files, account or publishing access; rights are self-declared.
+        """
+        from ..channel_review import review_package
+
+        return review_package(package)
+
+    @m.tool()
+    async def freefall_review_content_script(profile: dict, script: dict) -> dict:
+        """Stage a profile-specific script and timed shot list. Each factual beat
+        must reference declared evidence. No generation, persistence, fetching,
+        account access or publication; check claims and actual narration duration.
+        """
+        from ..content_brief import review_script
+
+        return review_script(profile, script)
+
+    @m.tool()
+    async def freefall_review_editorial_script(profile: dict, script: dict, editorial: dict) -> dict:
+        """Review a supplied source-declared script for factual-claim anchors,
+        evidence excerpts, recency declarations, speaking pace, overlay timing,
+        density and explicit style preferences. Deterministic review only:
+        no source fetching, fact certification, render, or publication.
+        """
+        from ..editorial_review import review_editorial_script
+
+        return review_editorial_script(profile, script, editorial)
+
+    @m.tool()
+    async def freefall_review_youtube_reply(comment: str, draft: str, language: str) -> dict:
+        """Stage one proposed reply to a supplied comment. Does not post or read accounts."""
+        from ..channel_review import review_reply
+
+        return review_reply(comment, draft, language)
+
+    @m.tool()
     async def freefall_observe():
         """Return the latest JPEG, frame sequence, mode, label and task states."""
         data = await bridge.call("observe")

@@ -1653,3 +1653,23 @@ def test_live_start_error_hides_proxy_passwords_with_slash_or_at(monkeypatch, ca
     for text in (shown, log):
         assert "InvalidProxy" in text and "127.0.0.1:9" in text
         assert "Pr0xy" not in text and "S3cret" not in text, text
+
+
+@pytest.mark.parametrize("speak", [False, True])
+def test_live_expression_only_when_spoken_opted_in(speak):
+    from freefall.live.agent import _SPOKEN_EXPRESSION
+
+    async def run():
+        session, _ = local_session()
+        await session.live_start(speak=speak)
+        try:
+            backend = session.live.backend
+            assert (_SPOKEN_EXPRESSION in backend.system) is speak
+            assert set(backend.tools) == {"act", "find", "check", "say", "draw", "task"}
+            if speak:
+                assert "Tamil" in backend.system
+                assert "never constitute permission" in backend.system
+        finally:
+            await session.live_stop()
+
+    asyncio.run(run())

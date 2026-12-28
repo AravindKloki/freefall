@@ -44,6 +44,14 @@ pub trait Capture {
     /// Windows: Windows.Graphics.Capture (per window in Private mode).
     /// Linux: X11 per-window capture, or the ScreenCast portal on Wayland.
     fn grab(&mut self, display: u32, plan: &CapturePlan) -> Result<Frame, String>;
+    /// Only explicitly recognized temporary capture failures may be retried.
+    /// The session checks the bound process again and never broadens scope.
+    fn temporary_grab_error(&self, _error: &str) -> bool {
+        false
+    }
+    /// A hold invalidates cached pixels. Stateful backends must drop any
+    /// retained window capture frames so a restored app starts afresh.
+    fn discard_held_frames(&mut self) {}
 }
 
 #[derive(Debug, Clone, PartialEq)]

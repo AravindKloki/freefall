@@ -258,18 +258,121 @@ fn a_refused_first_capture_leaves_a_line() {
     .map(|s| s.to_string())
     .collect();
     let a = freefall_client_core::runner::parse_args(&args).unwrap();
-    // backends(None): the bound app has no window, so the plan refuses.
+    // The bound target is alive but has no visible window. The plan holds.
     // The task itself may time out; its lines are printed either way.
+    let (mut backends, _) = fakes::backends(Some(APP));
+    backends.capture = Box::new(fakes::FakeCapture::new());
     let mut out = Vec::new();
     let _ = freefall_client_core::runner::run_with_output(
         "freefall-test/0.1",
         &a,
-        fakes::backends(None).0,
+        backends,
         freefall_client_core::runner::RunHooks::fake(),
         |l| out.push(l),
     );
     assert!(out.iter().any(|l| l == "first capture sent no frame"), "{out:?}");
     assert!(out.iter().any(|l| l == "capture: no frame: NoTargetWindow"), "{out:?}");
+}
+
+#[test]
+fn runner_recovers_after_a_temporary_private_capture_failure() {
+    use freefall_client_core::backend::{Capture, Frame};
+    use freefall_client_core::privacy::{CapturePlan, WindowInfo};
+    use freefall_client_core::protocol::DisplayInfo;
+    use freefall_client_core::runner::{parse_args, run};
+
+    struct FirstGrabFails {
+        inner: fakes::FakeCapture,
+        fail: bool,
+    }
+    impl Capture for FirstGrabFails {
+        fn displays(&self) -> Vec<DisplayInfo> {
+            self.inner.displays()
+        }
+        fn display_bounds(&self, display: u32) -> Option<[f64; 4]> {
+            self.inner.display_bounds(display)
+        }
+        fn windows(&self) -> Vec<WindowInfo> {
+            self.inner.windows()
+        }
+        fn grab(&mut self, display: u32, plan: &CapturePlan) -> Result<Frame, String> {
+            if std::mem::take(&mut self.fail) {
+                return Err("fixture temporary unavailable".into());
+            }
+            self.inner.grab(display, plan)
+        }
+        fn temporary_grab_error(&self, error: &str) -> bool {
+            error == "fixture temporary unavailable"
+        }
+    }
+
+    let Some(b) = brain() else { return };
+    let (mut backends, h) = fakes::backends(Some(APP));
+    let fixture = fakes::FakeCapture {
+        owner: Some(APP),
+        windows: vec![WindowInfo {
+            owner: APP,
+            rect: [100.0, 100.0, 800.0, 500.0],
+            on_screen: true,
+        }],
+        ..Default::default()
+    };
+    backends.capture = Box::new(FirstGrabFails {
+        inner: fixture,
+        fail: true,
+    });
+    let args = parse_args(&[
+        "--fake".into(),
+        "--brain".into(),
+        b.url.clone(),
+        "--private".into(),
+        "FixtureApp".into(),
+        "--text".into(),
+        "show me a dry run".into(),
+        "--seconds".into(),
+        "15".into(),
+    ])
+    .unwrap();
+    let output = run("freefall-test/0.1", &args, backends).unwrap();
+    assert!(
+        output.iter().any(|line| line == "first capture sent no frame"),
+        "{output:?}"
+    );
+    assert!(
+        output.iter().any(|line| line.contains("temporary capture unavailable")),
+        "{output:?}"
+    );
+    assert!(
+        output.iter().any(|line| line.starts_with("say: This is a dry run.")),
+        "{output:?}"
+    );
+    assert!(h.posted.borrow().is_empty());
+}
+
+#[test]
+fn runner_never_starts_request_for_an_exited_bound_process() {
+    use freefall_client_core::runner::{parse_args, run};
+    let Some(b) = brain() else { return };
+    let (backends, h) = fakes::backends(Some(APP));
+    h.alive.borrow_mut().clear();
+    let args = parse_args(&[
+        "--fake".into(),
+        "--brain".into(),
+        b.url.clone(),
+        "--private".into(),
+        "FixtureApp".into(),
+        "--text".into(),
+        "show me a dry run".into(),
+        "--seconds".into(),
+        "15".into(),
+    ])
+    .unwrap();
+    let error = run("freefall-test/0.1", &args, backends).unwrap_err();
+    assert!(
+        error.contains("pid was reused") && error.contains("start a new session"),
+        "{error}"
+    );
+    assert_eq!(*h.grabs.borrow(), 0);
 }
 
 #[test]

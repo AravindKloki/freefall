@@ -333,6 +333,11 @@ def build_context(
     if guidance := automotive_guidance(task):
         lines.append(guidance)
 
+    from ..youtube_workflow import youtube_guidance
+
+    if guidance := youtube_guidance(task):
+        lines.append(guidance)
+
     if transcript:
         lines.append("User said (latest last): " + " | ".join(transcript[-5:]))
     if tasks_summary and tasks_summary != "none":

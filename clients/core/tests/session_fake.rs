@@ -428,8 +428,9 @@ fn private_capture_stops_for_good_when_the_pid_is_reused() {
     h.alive.borrow_mut().insert(APP.pid, APP.start_time);
     assert!(!c.capture_once().unwrap(), "latched");
     assert!(brain.idle(), "nothing sent after the guard tripped");
-    assert_eq!(*h.grabs.borrow(), 2);
+    assert_eq!(*h.grabs.borrow(), 1, "identity is rechecked before capturing");
     assert!(c.log.iter().any(|l| l.contains("pid was reused")));
+    assert!(c.capture_failure().unwrap().contains("pid was reused"));
 }
 
 #[test]
@@ -1594,18 +1595,22 @@ fn pointer_lines_on_an_expired_frame_fail_closed() {
     assert_eq!(r[0]["ok"], json!(true), "{r:?}");
 }
 
-/// A Private-mode target whose one window the user can minimize (or move to
-/// another desktop): the window list then shows it as not on screen, as the
-/// Linux and Windows backends do.
-fn hideable_session() -> (Client<MemTransport>, Brain, std::rc::Rc<std::cell::Cell<bool>>) {
+/// Controlled fake capture: hide/restore the same app, inject temporary or
+/// fatal capture failures, and observe cached pixel invalidation.
+#[derive(Clone, Default)]
+struct CaptureControl {
+    away: std::rc::Rc<std::cell::Cell<bool>>,
+    error: std::rc::Rc<std::cell::RefCell<Option<String>>>,
+    discarded: std::rc::Rc<std::cell::Cell<u32>>,
+}
+
+fn hideable_session() -> (Client<MemTransport>, Brain, FakeHandles, CaptureControl) {
     use freefall_client_core::backend::{Capture, Frame};
     use freefall_client_core::privacy::{CapturePlan, WindowInfo};
-    use std::cell::Cell;
-    use std::rc::Rc;
 
     struct Hideable {
         inner: fakes::FakeCapture,
-        away: Rc<Cell<bool>>,
+        control: CaptureControl,
     }
 
     impl Capture for Hideable {
@@ -1619,29 +1624,38 @@ fn hideable_session() -> (Client<MemTransport>, Brain, std::rc::Rc<std::cell::Ce
             vec![WindowInfo {
                 owner: APP,
                 rect: [100.0, 100.0, 800.0, 500.0],
-                on_screen: !self.away.get(),
+                on_screen: !self.control.away.get(),
             }]
         }
         fn grab(&mut self, display: u32, plan: &CapturePlan) -> Result<Frame, String> {
+            if let Some(error) = self.control.error.borrow().clone() {
+                return Err(error);
+            }
             self.inner.grab(display, plan)
+        }
+        fn temporary_grab_error(&self, error: &str) -> bool {
+            error == "fixture temporarily no frame"
+        }
+        fn discard_held_frames(&mut self) {
+            self.control.discarded.set(self.control.discarded.get() + 1);
         }
     }
 
-    let away = Rc::new(Cell::new(false));
+    let control = CaptureControl::default();
     let (client_end, brain_end) = mem_pair();
     let mut brain = Brain(brain_end);
     brain.say("session.created", json!({"session": "s_1", "brain": "test"}));
-    let (mut backends, _h) = fakes::backends(Some(APP));
+    let (mut backends, h) = fakes::backends(Some(APP));
     backends.capture = Box::new(Hideable {
         inner: fakes::FakeCapture {
             owner: Some(APP),
             ..Default::default()
         },
-        away: away.clone(),
+        control: control.clone(),
     });
-    let mut cfg = ClientConfig::new("freefall-linux/0.1");
+    let mut cfg = ClientConfig::new("freefall-windows/0.3");
     cfg.mode = Mode::Background;
-    cfg.platform = Some("linux".into());
+    cfg.platform = Some("windows".into());
     cfg.scope = CaptureScope::Private {
         display: 1,
         binding: APP,
@@ -1650,7 +1664,7 @@ fn hideable_session() -> (Client<MemTransport>, Brain, std::rc::Rc<std::cell::Ce
     let mut c = Client::new(cfg, client_end, backends);
     c.start(T).unwrap();
     brain.expect("session.create");
-    (c, brain, away)
+    (c, brain, h, control)
 }
 
 /// Everything the client sent until it went quiet, binary frames as "media".
@@ -1666,7 +1680,7 @@ fn a_hidden_target_window_is_reported_as_a_frame_hold_until_it_is_back() {
     // it were current. The client now says it holds frames, on the first
     // capture that finds no window: the brain's settle waits 1.5 s after an
     // action, and the next turn must already know the picture is old.
-    let (mut c, mut brain, away) = hideable_session();
+    let (mut c, mut brain, _h, control) = hideable_session();
     assert!(c.capture_once().unwrap());
     let first = drain(&mut brain);
     assert_eq!(first[0].0, "media");
@@ -1676,7 +1690,7 @@ fn a_hidden_target_window_is_reported_as_a_frame_hold_until_it_is_back() {
             .all(|(k, d)| k != "client.state" || d.get("frames_held").is_none())
     );
 
-    away.set(true); // minimized, or moved to another desktop
+    control.away.set(true); // minimized, or moved to another desktop
     assert!(!c.capture_once().unwrap());
     let held = drain(&mut brain);
     assert_eq!(held.len(), 1, "{held:?}");
@@ -1692,7 +1706,7 @@ fn a_hidden_target_window_is_reported_as_a_frame_hold_until_it_is_back() {
     assert!(drain(&mut brain).is_empty());
 
     // Back: the hold is cleared before the next frame goes out.
-    away.set(false);
+    control.away.set(false);
     assert!(c.capture_once().unwrap());
     let back = drain(&mut brain);
     assert_eq!(back[0].0, "client.state", "{back:?}");
@@ -1708,13 +1722,151 @@ fn a_hidden_target_window_is_reported_as_a_frame_hold_until_it_is_back() {
 
 #[test]
 fn a_target_hidden_from_the_first_capture_is_reported_too() {
-    let (mut c, mut brain, away) = hideable_session();
-    away.set(true);
+    let (mut c, mut brain, _h, control) = hideable_session();
+    control.away.set(true);
     assert!(!c.capture_once().unwrap());
     let held = drain(&mut brain);
     assert_eq!(held.len(), 1, "{held:?}");
     assert_eq!(
         held[0].1["frames_held"],
         "the window is minimized or on another desktop"
+    );
+}
+
+#[test]
+fn temporary_capture_failure_holds_actions_and_invalidates_old_frame_and_table() {
+    let (mut c, mut brain, h, control) = hideable_session();
+    h.tree.borrow_mut().push(button("Save draft", [210, 210, 80, 20], true));
+    assert!(c.capture_once().unwrap());
+    let initial = drain(&mut brain);
+    let old_table = initial.iter().find(|(kind, _)| kind == "ax.elements").unwrap().1["table"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let reads = h.ax_reads.borrow().len();
+    *control.error.borrow_mut() = Some("fixture temporarily no frame".into());
+    assert!(!c.capture_once().unwrap(), "temporary error pauses instead of ending");
+    let held = drain(&mut brain);
+    assert_eq!(held.len(), 1);
+    assert_eq!(held[0].1["frames_held"], freefall_client_core::session::CAPTURE_WAIT);
+    assert_eq!(control.discarded.get(), 1);
+    assert!(!c.capture_once().unwrap());
+    assert!(drain(&mut brain).is_empty());
+    let refused = command(
+        &mut brain,
+        &mut c,
+        json!([
+            {"cmd_id":"old_click","line":"click 200 200","mode":"background","frame_seq":1},
+            {"cmd_id":"old_key","line":"press return","mode":"background"},
+            {"cmd_id":"old_ax","line":"press #1","mode":"background","frame_seq":1,"element":{"table":old_table,"n":1}}
+        ]),
+    );
+    assert!(
+        refused
+            .iter()
+            .all(|result| !result["ok"].as_bool().unwrap() && result["error"].as_str().unwrap().starts_with("held:"))
+    );
+    brain.say(ev::AX_QUERY, json!({"query_id":"during_hold"}));
+    c.pump(T).unwrap();
+    let ax = brain.expect(ev::AX_RESULT);
+    assert!(ax["elements"].as_array().unwrap().is_empty());
+    assert_eq!(h.ax_reads.borrow().len(), reads, "no stale accessibility reads");
+    assert!(h.posted.borrow().is_empty() && h.acted.borrow().is_empty());
+
+    *control.error.borrow_mut() = None;
+    assert!(c.capture_once().unwrap());
+    let restored = drain(&mut brain);
+    assert_eq!(restored[0].0, "client.state");
+    assert!(restored[0].1.get("frames_held").is_none());
+    let new_table = restored.iter().find(|(kind, _)| kind == "ax.elements").unwrap().1["table"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert_ne!(new_table, old_table);
+    let r = command(
+        &mut brain,
+        &mut c,
+        json!([
+            {"cmd_id":"stale","line":"press return","mode":"background","frame_seq":1},
+            {"cmd_id":"unframed","line":"type \"old\"","mode":"background"},
+            {"cmd_id":"stale_ax","line":"press #1","mode":"background","frame_seq":2,"element":{"table":old_table,"n":1}},
+            {"cmd_id":"fresh","line":"click 200 200","mode":"background","frame_seq":2}
+        ]),
+    );
+    assert!(r[..3].iter().all(|result| result["error"] == "stale_target"), "{r:?}");
+    assert_eq!(r[3]["ok"], true);
+    assert!(!h.posted.borrow().is_empty(), "newly planned input can run");
+}
+
+#[test]
+fn app_hidden_between_frames_refuses_input_before_any_backend_action() {
+    let (mut c, mut brain, h, control) = hideable_session();
+    assert!(c.capture_once().unwrap());
+    drain(&mut brain);
+    control.away.set(true);
+    brain.say(
+        "computer.commands",
+        json!({"cmds":[
+            {"cmd_id":"click","line":"click 200 200","mode":"background","frame_seq":1}
+        ]}),
+    );
+    c.pump(T).unwrap();
+    let held = brain.expect("client.state");
+    assert_eq!(held["frames_held"], freefall_client_core::session::WINDOW_AWAY);
+    let r = brain.expect("computer.command.results");
+    assert!(r["results"][0]["error"].as_str().unwrap().starts_with("held:"));
+    assert!(h.posted.borrow().is_empty());
+    control.away.set(false);
+    let r = command(
+        &mut brain,
+        &mut c,
+        json!([{"cmd_id":"too_soon","line":"press return","mode":"background","frame_seq":1}]),
+    );
+    assert!(r[0]["error"].as_str().unwrap().starts_with("held:"));
+    assert!(c.capture_once().unwrap());
+    drain(&mut brain);
+    assert_eq!(control.discarded.get(), 1);
+}
+
+#[test]
+fn exited_or_reused_process_cannot_recover_even_if_its_window_returns() {
+    let (mut c, mut brain, h, control) = hideable_session();
+    assert!(c.capture_once().unwrap());
+    drain(&mut brain);
+    control.away.set(true);
+    assert!(!c.capture_once().unwrap());
+    drain(&mut brain);
+    h.alive.borrow_mut().insert(APP.pid, APP.start_time + 1);
+    assert!(!c.capture_once().unwrap());
+    assert!(c.capture_failure().unwrap().contains("pid was reused"));
+    control.away.set(false);
+    h.alive.borrow_mut().insert(APP.pid, APP.start_time);
+    assert!(!c.capture_once().unwrap(), "latched permanently");
+    let r = command(
+        &mut brain,
+        &mut c,
+        json!([{"cmd_id":"late","line":"click 200 200","mode":"background","frame_seq":1}]),
+    );
+    assert!(r[0]["error"].as_str().unwrap().starts_with("target_lost:"));
+    assert!(h.posted.borrow().is_empty());
+}
+
+#[test]
+fn unrecognized_capture_error_still_fails_closed() {
+    let (mut c, mut brain, _h, control) = hideable_session();
+    assert!(c.capture_once().unwrap());
+    drain(&mut brain);
+    *control.error.borrow_mut() = Some("capture: a window changed owner".into());
+    assert_eq!(c.capture_once().unwrap_err(), "capture: a window changed owner");
+    assert!(drain(&mut brain).is_empty());
+    assert_eq!(control.discarded.get(), 1);
+    let r = command(
+        &mut brain,
+        &mut c,
+        json!([{"cmd_id":"old","line":"click 200 200","mode":"background","frame_seq":1}]),
+    );
+    assert_eq!(
+        r[0]["error"], "stale_target",
+        "old picture is invalid even if the caller catches the fatal error"
     );
 }

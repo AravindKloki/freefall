@@ -44,7 +44,7 @@ def test_local_servers_loopback_does_not_hit_proxy(monkeypatch):
             )
         )
     )
-    assert seen_trust_env == [False, True]
+    assert seen_trust_env == [False]  # no remote proxy client needed for loopback-only probes
     assert all(not msg.startswith("reachable") for msg in status.values())
 
 
@@ -74,3 +74,41 @@ def test_local_servers_sends_bearer_auth_when_ollama_api_key_is_set(monkeypatch)
     assert seen_headers[11434] == f"Bearer {token}"
     assert seen_headers[1234] is None and seen_headers[8000] is None
     assert status_with_key["ollama"] == f"reachable at {cfg.base_url('ollama')} (1 models)"
+
+
+def test_missing_optional_socks_support_does_not_abort_loopback_checks(monkeypatch):
+    real_client = httpx.AsyncClient
+
+    class MissingSocksClient(real_client):
+        def __init__(self, *args, **kwargs):
+            if kwargs.get("trust_env", True):
+                raise ImportError("SOCKS transport absent")
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(httpx, "AsyncClient", MissingSocksClient)
+    cfg = Config()
+    cfg.base_urls["lmstudio"] = "https://example.invalid/v1"
+    status = dict(
+        asyncio.run(
+            _local_servers(
+                cfg,
+                transport=httpx.MockTransport(
+                    lambda request: httpx.Response(200, json={"data": [{"id": "local-model"}]})
+                ),
+            )
+        )
+    )
+    assert status["ollama"].startswith("reachable")
+    assert "proxy transport unavailable" in status["lmstudio"]
+    assert status["vllm"].startswith("reachable")
+
+
+def test_unsupported_platform_does_not_report_macos_permission_problem(monkeypatch):
+    from freefall import cli
+
+    monkeypatch.setattr(cli.sys, "platform", "linux")
+    rows = cli._perm_checks()
+    assert rows[0][:2] == ("Desktop CLI", "UNSUPPORTED")
+    fixes = cli.terminal_permission_fixes(rows, "terminal")
+    assert len(fixes) == 1 and "native client" in fixes[0]
+    assert "System Settings" not in fixes[0]
