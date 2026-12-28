@@ -161,15 +161,21 @@ def blender_menu() -> None:
     print("Use only a trusted Blender project. Automatic Python execution is disabled.")
     choice = (
         input(
-            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   Q. Back [1]: "
+            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   Q. Back [1]: "
         )
         .strip()
         .lower()
         or "1"
     )
-    if choice not in {"1", "2", "3", "4", "5"}:
+    if choice not in {"1", "2", "3", "4", "5", "6"}:
         return
     try:
+        if choice == "6":
+            from .glb_benchmark import benchmark_glb
+
+            path = Path(input("Full path of the GLB file: ").strip().strip('"'))
+            print(json.dumps(benchmark_glb(path), indent=2))
+            return
         exe = Path(local_exe_path(input("Full path of Blender's installed blender.exe: ")))
         if choice in {"3", "4"}:
             output = Path(input("New .blend output path (must not exist): ").strip().strip('"'))
