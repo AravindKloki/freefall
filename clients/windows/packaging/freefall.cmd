@@ -1,16 +1,16 @@
 @echo off
 rem Freefall (the Start menu entry): start the bundled brain in its own window
-rem unless one already answers, then ask for tasks and run each one with the
-rem Windows client in its default mode, dry-run: nothing is clicked or typed.
-rem No program of its own: cmd.exe runs this, and the brain runs through
+rem only when no brain answers, then open the bundled Python workflow menu.
+rem Preview is the default; Background requires a named app and confirmation.
+rem The brain runs through
 rem freefall-brain.cmd (python.exe -I -B).
 setlocal EnableExtensions DisableDelayedExpansion
 title Freefall
 set "HERE=%~dp0"
 set "CLIENT=%HERE%bin\freefall-windows.exe"
 
-echo Windows preview: Freefall plans each task and shows what it would do.
-echo It does not click or type yet.
+echo Windows preview: choose Preview, Guide or scoped Background from the menu.
+echo Preview and Guide do not click or type. Background requires your approval.
 echo.
 
 rem Is a brain answering? --fake: fake backends, so the check installs no
@@ -27,13 +27,12 @@ set "FREEFALL_OWNER_BRAIN="
 if not exist "%CLIENT%" goto no_client
 "%CLIENT%" --fake 2>nul
 set "CODE=%errorlevel%"
-if "%CODE%"=="0" goto ready
+if "%CODE%"=="0" goto unverified_brain
 rem 3: another Freefall's brain answers and serves only the Freefall that
 rem started it. A second brain could not get the port: say so instead.
 if "%CODE%"=="3" goto other_freefall
 if not "%CODE%"=="1" goto client_failed
-rem No brain answers: start one, but only when its files are there. A brain
-rem that already answers needs none of them.
+rem No brain answers: start one, but only when its files are there.
 set "MISSING=%HERE%freefall-brain.cmd"
 if not exist "%MISSING%" goto missing
 set "MISSING=%HERE%brain\python\python.exe"
@@ -50,14 +49,20 @@ echo Starting the Freefall brain in its own window...
 rem --only-named-hosted: a key in the environment alone never picks a hosted
 rem safety checker or speech-to-text (as the client's own brain start).
 start "Freefall brain" /min "%HERE%freefall-brain.cmd" --only-named-hosted
-for /l %%i in (1,1,60) do (
-  timeout /t 1 /nobreak >nul
-  "%CLIENT%" --fake 2>nul && goto ready
-)
-echo The brain did not answer within a minute. Open the "Freefall brain"
+"%MISSING%" -I -B -m freefall.windows_workflow --client "%CLIENT%" --wait-ready
+if not "%errorlevel%"=="0" goto startup_failed
+goto ready
+
+:startup_failed
+echo The brain did not reach verified readiness. Open the "Freefall brain"
 echo window on the taskbar to see why.
 pause
 exit /b 1
+
+:unverified_brain
+echo A brain is already running but this launcher did not start it.
+echo Close it and reopen Freefall to begin a verified session.
+goto stop
 
 :other_freefall
 echo Freefall is already running: its brain serves only the Freefall that
@@ -98,15 +103,9 @@ echo Connected to the Freefall brain. Esc twice stops a task.
 echo The brain keeps running in its own window; close that window to stop it.
 echo.
 
-:ask
-set "TASK="
-set /p "TASK=What should Freefall do? "
-if not defined TASK goto ask
-rem Delayed expansion keeps & | < > ^ in the task as text; quotes are dropped
-rem so the task stays one argument.
-setlocal EnableDelayedExpansion
-set "TASK=!TASK:"=!"
-"!CLIENT!" --text "!TASK!"
-endlocal
-echo.
-goto ask
+rem Use the bundled Python, not cmd.exe, to handle task text. This preserves
+rem quotes and shell metacharacters and keeps the native client consent flow.
+set "MISSING=%HERE%brain\python\python.exe"
+if not exist "%MISSING%" goto missing
+"%MISSING%" -I -B -m freefall.windows_workflow --client "%CLIENT%"
+exit /b %errorlevel%

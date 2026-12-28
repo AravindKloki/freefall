@@ -1,0 +1,66 @@
+"""Fixed Blender-side operations; invoked only in a background Blender process.
+
+No user-supplied Python, no network access requested, no arbitrary file
+operations. The host chooses the input project and fresh staging paths.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+
+def main() -> None:
+    import bpy
+
+    args = sys.argv[sys.argv.index("--") + 1 :]
+    operation, result_path = args[:2]
+    scene = bpy.context.scene
+    if operation == "inspect" and len(args) == 2:
+        objects = list(scene.objects)
+        result = {
+            "blender_version": bpy.app.version_string,
+            "scene": scene.name,
+            "object_count": len(objects),
+            "truncated": len(objects) > 200,
+            "objects": [
+                {"name": obj.name, "type": obj.type, "location": list(obj.location)}
+                for obj in sorted(objects, key=lambda item: item.name)[:200]
+            ],
+        }
+    elif operation == "object" and len(args) == 3:
+        obj = scene.objects.get(args[2])
+        if obj is None:
+            raise ValueError("The named object is not in the active scene")
+        result = {"name": obj.name, "location": list(obj.location)}
+    elif operation == "translate-copy" and len(args) == 7:
+        object_name, output = args[2:4]
+        delta = tuple(float(v) for v in args[4:])
+        if any(not math.isfinite(v) or abs(v) > 10000 for v in delta):
+            raise ValueError("Invalid translation")
+        obj = scene.objects.get(object_name)
+        if obj is None or obj.library is not None:
+            raise ValueError("The named object is absent or linked from a library")
+        staging = Path(output)
+        if staging.is_symlink() or not staging.is_file() or staging.stat().st_size != 0:
+            raise FileExistsError("Expected an empty host-created staging file")
+        old = list(obj.location)
+        obj.location = tuple(a + b for a, b in zip(old, delta))
+        if any(not math.isfinite(value) for value in obj.location):
+            raise ValueError("Resulting location is not finite")
+        # Disable backups for this new staging copy. Relative remapping keeps
+        # linked resources pointed at their source locations when possible.
+        bpy.context.preferences.filepaths.save_version = 0
+        status = bpy.ops.wm.save_as_mainfile(filepath=output, copy=True, relative_remap=True, check_existing=False)
+        if "FINISHED" not in status:
+            raise RuntimeError("Blender did not save the requested copy")
+        result = {"name": obj.name, "before": old, "location": list(obj.location)}
+    else:
+        raise ValueError("Unsupported Blender operation")
+    Path(result_path).write_text(json.dumps(result, allow_nan=False), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

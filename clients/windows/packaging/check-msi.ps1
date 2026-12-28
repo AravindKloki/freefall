@@ -149,6 +149,13 @@ Write-Host "Start menu: Freefall -> $($Link.TargetPath)"
 $Python = Join-Path $InstallDir "brain\python\python.exe"
 & $Python -I -B -c "import freefall.cli, pywintypes, win32api, win32con, win32job, mcp.os.win32.utilities; print('installed brain imports')"
 if ($LASTEXITCODE -ne 0) { throw "the installed brain does not import" }
+# Smoke-test the actual installed workflow entry point without sending a frame
+# or starting a task: the quit selection returns immediately.
+$MenuOutput = "q" | & $Python -I -B -m freefall.windows_workflow --client (Join-Path $BinDir "freefall-windows.exe")
+if ($LASTEXITCODE -ne 0 -or ($MenuOutput -join "`n") -notmatch "Preview a task") {
+  throw "the installed Windows workflow menu did not open and quit"
+}
+
 
 Write-Host "uninstall"
 Invoke-Msiexec @("/x", "`"$Msi`"", "/qn", "/norestart", "/l*v", "`"$(Join-Path $Logs 'uninstall.log')`"")

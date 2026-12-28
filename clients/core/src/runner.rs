@@ -3,7 +3,7 @@
 //! ```text
 //! freefall-windows [--fake] [--brain ws://127.0.0.1:8765/v1/session] [--text "..."]
 //!                  [--mode dry-run|background|guide] [--private NAME] [--seconds N]
-//!                  [--yes] [--show-password-managers]
+//!                  [--yes] [--show-password-managers] [--require-owner]
 //! ```
 //!
 //! Password manager windows are blacked out of every frame unless
@@ -40,6 +40,8 @@ pub struct Args {
     /// Send password manager windows as they are (`--show-password-managers`);
     /// by default every frame blacks them out.
     pub show_password_managers: bool,
+    /// Refuse a session without an owner token; the brain must prove it before capture.
+    pub require_owner: bool,
 }
 
 pub fn parse_args(args: &[String]) -> Result<Args, String> {
@@ -52,6 +54,7 @@ pub fn parse_args(args: &[String]) -> Result<Args, String> {
         seconds: 30,
         yes: false,
         show_password_managers: false,
+        require_owner: false,
     };
     let mut it = args.iter();
     while let Some(flag) = it.next() {
@@ -71,6 +74,7 @@ pub fn parse_args(args: &[String]) -> Result<Args, String> {
             "--fake" => a.fake = true,
             "--yes" => a.yes = true,
             "--show-password-managers" => a.show_password_managers = true,
+            "--require-owner" => a.require_owner = true,
             "--help" | "-h" => return Err(USAGE.into()),
             other => return Err(format!("unknown argument {other}\n{USAGE}")),
         }
@@ -123,7 +127,7 @@ fn startup_private_display(
 const REPEATED_TEXT: &str = "--text was given more than once: this client takes one --text per run \
      (for several tasks, put them in one --text as a numbered list, one task per line)";
 
-pub const USAGE: &str = "usage: [--fake] [--brain URL] [--text TEXT] [--mode dry-run|background|guide] [--private NAME] [--seconds N] [--yes] [--show-password-managers]
+pub const USAGE: &str = "usage: [--fake] [--brain URL] [--text TEXT] [--mode dry-run|background|guide] [--private NAME] [--seconds N] [--yes] [--show-password-managers] [--require-owner]
 Without --text, check the brain connection and exit. The default mode is dry-run.
 --fake uses a simulated desktop. It does not select an offline model.";
 
@@ -151,6 +155,9 @@ const TASK_TIMEOUT: &str = "timed out before the task ended";
 /// scripted demo model was asked to act outside dry-run, or the model spec
 /// can never work (a vendor with no model, public #2487).
 const REFUSED_REQUEST: [&str; 3] = ["missing_key", "dry_run_only", "bad_config"];
+/// A strict session refuses an unverified brain before capture.
+pub const OWNER_REQUIRED: &str = "brain not verified: this task requires an owner token; restart Freefall";
+
 /// What a run without `--text` prints: it captured nothing.
 pub const NO_SCREEN_SENT: &str = "connected, no screen sent (no --text: connection check only)";
 /// Printed for a brain this launch did not start: it holds no token we
@@ -268,6 +275,9 @@ pub fn run_with_output(
     // (Session::start fails otherwise); any other brain is named unverified.
     cfg.owner_token = hooks.owner_token.clone().or_else(|| owner::from_env(&a.brain));
     let verified = cfg.owner_token.is_some();
+    if a.require_owner && !verified {
+        return Err(OWNER_REQUIRED.into());
+    }
     cfg.mode = a.mode;
     cfg.hide_password_managers = !a.show_password_managers;
     if let Some(name) = &a.private {
@@ -1098,6 +1108,25 @@ mod tests {
     fn yes_is_a_flag() {
         assert!(parse_args(&s(&["--yes"])).unwrap().yes);
         assert!(!parse_args(&s(&[])).unwrap().yes);
+    }
+
+    #[test]
+    fn required_owner_refuses_before_any_capture_or_connection() {
+        let a = parse_args(&s(&[
+            "--brain",
+            "ws://127.0.0.1:1/v1/session",
+            "--text",
+            "preview",
+            "--require-owner",
+            "--yes",
+        ]))
+        .unwrap();
+        assert!(a.require_owner);
+        assert!(!parse_args(&s(&[])).unwrap().require_owner);
+        let (backends, handle) = fakes::backends(None);
+        let result = run_with_output("freefall-windows/0.3", &a, backends, RunHooks::fake(), |_| {});
+        assert_eq!(result, Err(OWNER_REQUIRED.into()));
+        assert_eq!(*handle.grabs.borrow(), 0);
     }
 
     #[test]

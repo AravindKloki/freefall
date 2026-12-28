@@ -1,0 +1,304 @@
+"""Interactive Windows Start menu workflow for the existing native client.
+
+The client retains responsibility for capture consent, target binding, action
+confirmation, redaction, and emergency stop. This launcher never captures a
+screen or sends input itself. It passes user text as an argument, not a shell
+command, preserving quotes and Unicode.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from pathlib import Path, PureWindowsPath
+
+MENU = """\nFreefall for Windows (preview)
+  1. Preview a task (default; no input)
+  2. Guide me (no input)
+  3. Act inside one open app (Background)
+  4. Connection and model diagnostics
+  5. Open an installed Windows app
+  6. Blender: inspect or edit a project copy
+  Q. Quit this menu
+"""
+MODES = {"1": "dry-run", "2": "guide", "3": "background"}
+
+
+def task_arguments(client: Path, mode: str, task: str, app: str, seconds: int) -> list[str]:
+    """Only the supported, scoped modes can be launched from this menu."""
+    if mode not in MODES.values():
+        raise ValueError("Unsupported mode")
+    if not task.strip() or "\0" in task or "\0" in app:
+        raise ValueError("A non-empty task and valid app name are required")
+    if mode == "background" and not app.strip():
+        raise ValueError("Background mode requires one open app")
+    if not 1 <= seconds <= 600:
+        raise ValueError("Time limit must be 1–600 seconds")
+    args = [str(client), "--mode", mode, "--text", task, "--seconds", str(seconds), "--require-owner"]
+    if app.strip():
+        args.extend(["--private", app.strip()])
+    return args
+
+
+def _run(args: list[str]) -> int:
+    # An executable and an argument vector (not cmd.exe or PowerShell).
+    # Inherit the real console for the native client's consent prompts.
+    try:
+        return subprocess.run(args, shell=False, check=False).returncode
+    except (OSError, ValueError) as exc:
+        print(f"Freefall could not start: {exc}")
+        return 1
+
+
+# A launched desktop app does not need the agent's owner token or provider
+# credentials. Preserve only normal Windows desktop/path variables; an app
+# requiring specialized license variables can be opened normally by the user.
+APP_ENV_NAMES = frozenset(
+    {
+        "ALLUSERSPROFILE",
+        "APPDATA",
+        "COMMONPROGRAMFILES",
+        "COMMONPROGRAMFILES(X86)",
+        "COMMONPROGRAMW6432",
+        "COMPUTERNAME",
+        "COMSPEC",
+        "HOMEDRIVE",
+        "HOMEPATH",
+        "LOCALAPPDATA",
+        "NUMBER_OF_PROCESSORS",
+        "OS",
+        "PATH",
+        "PATHEXT",
+        "PROCESSOR_ARCHITECTURE",
+        "PROGRAMDATA",
+        "PROGRAMFILES",
+        "PROGRAMFILES(X86)",
+        "PROGRAMW6432",
+        "PUBLIC",
+        "SESSIONNAME",
+        "SYSTEMDRIVE",
+        "SYSTEMROOT",
+        "TEMP",
+        "TMP",
+        "USERDOMAIN",
+        "USERNAME",
+        "USERPROFILE",
+        "WINDIR",
+    }
+)
+
+
+def desktop_app_env(env: dict[str, str]) -> dict[str, str]:
+    return {key: value for key, value in env.items() if key.upper() in APP_ENV_NAMES}
+
+
+def local_exe_path(raw: str) -> PureWindowsPath:
+    """Accept one absolute drive-qualified EXE path, never shell syntax."""
+    text = raw.strip()
+    if len(text) >= 2 and text.startswith('"') and text.endswith('"'):
+        text = text[1:-1]
+    path = PureWindowsPath(text)
+    if (
+        not path.is_absolute()
+        or len(path.drive) != 2
+        or not path.drive[0].isascii()
+        or not path.drive[0].isalpha()
+        or path.drive[1] != ":"
+        or path.suffix.lower() != ".exe"
+        or any(ord(ch) < 32 or ch in '"<>|?*' for ch in text)
+        or ":" in text[2:]
+    ):
+        raise ValueError("Use an absolute local .exe path, without arguments")
+    return path
+
+
+def open_app() -> None:
+    """A separate user-approved launch; no model output becomes a command."""
+    if sys.platform != "win32":
+        print("Opening installed apps is available on Windows only.")
+        return
+    raw = input("Paste the full path of an installed, trusted .exe: ")
+    try:
+        path = Path(local_exe_path(raw)).resolve(strict=True)
+        # Revalidate after resolving junctions/symlinks and reject directories.
+        local_exe_path(str(path))
+        if not path.is_file():
+            raise ValueError("Not a file")
+    except (ValueError, OSError):
+        print("No valid local executable found. Nothing was opened.")
+        return
+    if input(f"Open {str(path)!r} without arguments? Type YES to continue: ").strip() != "YES":
+        print("Cancelled. Nothing was opened.")
+        return
+    try:
+        subprocess.Popen(
+            [str(path)],
+            shell=False,
+            cwd=str(path.parent),
+            env=desktop_app_env(dict(os.environ)),
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0),
+        )
+    except (OSError, ValueError) as exc:
+        print(f"Application could not start: {exc}")
+        return
+    # Some executables forward to an existing process or hand off to a Store
+    # app. A process launch is not proof that a usable window is visible.
+    print(f"Launch requested for {path.name}. Wait for its window to open.")
+    print("Then choose Background and enter the actual executable name. Freefall will bind and check the target.")
+
+
+def blender_menu() -> None:
+    """User-selected, fixed native Blender operations; never screen clicks."""
+    from . import blender_workflow
+
+    print("Use only a trusted Blender project. Automatic Python execution is disabled.")
+    choice = input("1. Inspect scene   2. Translate an object in a new copy   Q. Back [1]: ").strip().lower() or "1"
+    if choice not in {"1", "2"}:
+        return
+    try:
+        exe = Path(local_exe_path(input("Full path of Blender's installed blender.exe: ")))
+        source = Path(input("Full path of the original .blend: ").strip().strip('"'))
+        if choice == "1":
+            result = blender_workflow.inspect_scene(exe, source)
+        else:
+            name = input("Exact object name in the active scene: ")
+            values = input("Local translation in scene units (X Y Z): ").split()
+            delta = blender_workflow.validate_delta(values)
+            output = Path(input("New .blend output path (must not exist): ").strip().strip('"'))
+            if input(f"Save a separate verified copy to {str(output)!r}? Type COPY: ").strip() != "COPY":
+                print("Cancelled. Nothing was edited.")
+                return
+            result = blender_workflow.translate_object_copy(exe, source, output, name, delta)
+        print(json.dumps(result, indent=2))
+    except (OSError, RuntimeError, ValueError, KeyError) as exc:
+        print(f"Blender operation stopped: {exc}")
+
+
+def menu(client: Path) -> int:
+    """Run until the user quits, preserving the native client's safety gates."""
+    try:
+        while True:
+            print(MENU)
+            choice = input("Choose a mode [1]: ").strip().lower() or "1"
+            if choice in {"q", "quit", "exit"}:
+                return 0
+            if choice == "4":
+                # No --ping: the doctor must not make paid hosted model calls.
+                _run([sys.executable, "-I", "-B", "-m", "freefall.cli", "doctor"])
+                continue
+            if choice == "5":
+                open_app()
+                continue
+            if choice == "6":
+                blender_menu()
+                continue
+            if choice not in MODES:
+                print("Choose 1, 2, 3, 4, 5, 6 or Q.")
+                continue
+            mode = MODES[choice]
+            if mode == "background":
+                app = input("Open app executable (e.g. notepad; required): ").strip()
+                if not app:
+                    print("No app selected. Nothing was run.")
+                    continue
+            else:
+                app = input("Open app executable (blank = whole screen): ").strip()
+                if not app:
+                    allow_screen = input("Share the entire screen for this task? Type SCREEN to continue: ")
+                    if allow_screen.strip() != "SCREEN":
+                        print("Cancelled. Nothing was run.")
+                        continue
+            print("Do not put passwords, API keys or other secrets in your task text.")
+            task = input("What should Freefall do? ")
+            if not task.strip():
+                print("No task entered. Nothing was run.")
+                continue
+            duration = input("Time limit in seconds [30, up to 600]: ").strip() or "30"
+            try:
+                args = task_arguments(client, mode, task, app, int(duration))
+            except ValueError:
+                print("Invalid task, app name or time limit. Nothing was run.")
+                continue
+            if mode == "background":
+                confirm = input(f"Allow Freefall to act inside {app!r} for this task? Type YES to continue: ")
+                if confirm.strip() != "YES":
+                    print("Cancelled. Nothing was run.")
+                    continue
+            print("Esc twice stops the native client. Its sharing and action prompts still apply.")
+            code = _run(args)
+            if code == 3:
+                print("Another Freefall session owns the brain. Close it and reopen this menu.")
+                return 3
+            if code != 0:
+                print(f"Task did not complete successfully (exit {code}). Review the client's message above.")
+            # Code zero also covers a user stop. Do not claim the task succeeded.
+    except (EOFError, KeyboardInterrupt):
+        print("\nLeaving Freefall's menu.")
+        return 0
+
+
+def wait_for_verified_brain(client: Path, timeout: float = 60.0) -> int:
+    """Bound the whole startup wait, including connection and handshake.
+
+    Probes use fake backends without a task, so they cannot capture or act.
+    The native client verifies owner proof. A single stalled probe cannot
+    extend the advertised total wait; a conflicting owner stops immediately.
+    """
+    deadline = time.monotonic() + timeout
+    while True:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            print("The brain did not reach verified readiness within the startup time limit.")
+            return 1
+        try:
+            probe = subprocess.run(
+                [str(client), "--fake", "--require-owner"],
+                shell=False,
+                check=False,
+                stdin=subprocess.DEVNULL,
+                capture_output=True,
+                text=True,
+                errors="replace",
+                timeout=min(5.0, remaining),
+            )
+        except subprocess.TimeoutExpired:
+            # A fake connection may be interrupted; it never sent a frame.
+            pass
+        except OSError:
+            print("The Windows client could not start. Check the installation.")
+            return 1
+        else:
+            if probe.returncode == 0:
+                if probe.stdout:
+                    print(probe.stdout.rstrip())
+                return 0
+            if probe.returncode in (2, 3):
+                print("The brain or client refused the readiness check. Restart Freefall.")
+                return 1
+        remaining = deadline - time.monotonic()
+        if remaining > 0:
+            time.sleep(min(0.5, remaining))
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--client", type=Path, required=True, help="Path to the installed freefall-windows.exe")
+    parser.add_argument("--wait-ready", action="store_true", help="Check verified brain readiness without capture")
+    args = parser.parse_args(argv)
+    if not args.client.is_file():
+        print("Windows client missing; reinstall Freefall.", file=sys.stderr)
+        return 1
+    if args.wait_ready:
+        return wait_for_verified_brain(args.client.resolve())
+    return menu(args.client.resolve())
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
