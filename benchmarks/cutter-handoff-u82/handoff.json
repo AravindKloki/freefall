@@ -1,0 +1,37 @@
+{
+  "schema": "freefall.cutter_handoff.v1",
+  "status": "source_bound_needs_review",
+  "input_sha256": "3d414d465260b3a64c4a5d2ec911e087bcccb273ac41d954d9139dacc3b720f4",
+  "candidate_sha256": "a8b7e31203eebfc8b151fb74300925419ea2e8c5f4d8fd8dd4ee6302cee4b81c",
+  "pair_sha256": "bc86998b379273c42025a251c5568feab1281d04717c587d1252dd6a0fa32011",
+  "review_sha256": "01d3a615c806d396f45923977c690a287426c32ff18ce6824c53ea3a14474a8d",
+  "mapping_sha256": "9642f69132d21ac73ed8ba54a7a81f93bae8074e47c6f32fd8eca481f7f12468",
+  "manifest_sha256": "50774dff326fada5863e040bccedbaeaac07581b4cde509d819d35c4099c26b7",
+  "asset_set_sha256": "a28dc78263990d9d3778c5593afc3d0dc7131bac37dcc2be31eff0d58f35afa0",
+  "frames": 60,
+  "fps": 30,
+  "source_checks": [
+    {
+      "id": "blue",
+      "sha256": "eebdb10aeda122e06cb5c50dd6fbe1190758a07542f872cdd67c4eaf1760e71f",
+      "frames": 36,
+      "fps": 30
+    },
+    {
+      "id": "red",
+      "sha256": "20bed1d202d2b4529baa19fb18c3ee04829fbc860c7ef8eb7af9e72cd9744ea6",
+      "frames": 35,
+      "fps": 30
+    }
+  ],
+  "source_bytes_verified": true,
+  "rights_declared": true,
+  "rights_verified": false,
+  "artifact_verified": false,
+  "human_approved": false,
+  "approved_to_render": false,
+  "execution_authorized": false,
+  "rendered": false,
+  "uploaded": false,
+  "note": "Local source/frame verification and timeline preparation only; inspect the exact manifest and independently approve any render."
+}

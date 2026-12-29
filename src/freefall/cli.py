@@ -1766,6 +1766,15 @@ def build_parser() -> argparse.ArgumentParser:
     )
     cutter.set_defaults(func=cmd_cutter_council)
 
+    handoff = sub.add_parser(
+        "cutter-handoff", help="verify local cutter sources and prepare silent timeline (never renders)"
+    )
+    for name in ("input", "candidate", "review", "mapping", "output", "ffprobe"):
+        handoff.add_argument("--" + name, type=Path, required=True)
+    for name in ("input-sha256", "pair-sha256", "mapping-sha256"):
+        handoff.add_argument("--" + name, required=True)
+    handoff.set_defaults(func=cmd_cutter_handoff)
+
     r = sub.add_parser("run", help="run the agent loop")
     common(r)
     r.add_argument("--provider", help="vendor:model, e.g. openrouter:anthropic/claude-haiku-5.5")
@@ -2390,6 +2399,28 @@ def cmd_cutter_council(args):
         return 2
     print(json.dumps(receipt, ensure_ascii=True, indent=2))
     return 0 if receipt["selected_candidate"] is not None else 2
+
+
+def cmd_cutter_handoff(args):
+    from .cutter_handoff import prepare
+
+    try:
+        receipt = prepare(
+            args.input,
+            args.candidate,
+            args.review,
+            args.mapping,
+            args.output,
+            input_sha256=args.input_sha256,
+            pair_sha256=args.pair_sha256,
+            mapping_sha256=args.mapping_sha256,
+            ffprobe=args.ffprobe,
+        )
+    except (ValueError, OSError, TypeError, KeyError, RecursionError, RuntimeError) as exc:
+        print(f"Cutter handoff stopped: {redact(str(exc))[:240]}", file=sys.stderr)
+        return 2
+    print(json.dumps(receipt, ensure_ascii=True, indent=2))
+    return 0
 
 
 def cmd_mcp(args):

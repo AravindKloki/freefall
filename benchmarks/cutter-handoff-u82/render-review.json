@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "manifest_sha256": "50774dff326fada5863e040bccedbaeaac07581b4cde509d819d35c4099c26b7",
+  "shots": [
+    {
+      "asset": {
+        "file": "red.mp4",
+        "rights": "owned",
+        "rights_note": "Original synthetic solid-color clip created for this technical fixture only.",
+        "sha256": "20bed1d202d2b4529baa19fb18c3ee04829fbc860c7ef8eb7af9e72cd9744ea6"
+      },
+      "frames": 30,
+      "framing": "fit",
+      "grade": "neutral",
+      "purpose": "Silent sequence of red followed by blue, one second each, hard cut, neutral grade, fit framing",
+      "start_frame": 0,
+      "transition_frames": 0,
+      "transition_style": "cut",
+      "timeline_start_frame": 0
+    },
+    {
+      "asset": {
+        "file": "blue.mp4",
+        "rights": "owned",
+        "rights_note": "Original synthetic solid-color clip created for this technical fixture only.",
+        "sha256": "eebdb10aeda122e06cb5c50dd6fbe1190758a07542f872cdd67c4eaf1760e71f"
+      },
+      "frames": 30,
+      "framing": "fit",
+      "grade": "neutral",
+      "purpose": "Silent sequence of blue followed by red, one second each, hard cut, neutral grade, fit framing",
+      "start_frame": 3,
+      "transition_frames": 0,
+      "transition_style": "cut",
+      "timeline_start_frame": 30
+    }
+  ],
+  "frames": 60,
+  "duration": 2.0,
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "format": "landscape",
+  "sha256": "70ab658d5f871bfb95a8fc35341bb73396fb6dae59d1cd1a7c6fafb17fcf0c43",
+  "source_audio": "omitted",
+  "narration": null,
+  "narration_loudness_target_lufs": null,
+  "uploaded": false
+}

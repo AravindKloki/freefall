@@ -357,6 +357,18 @@ def export(corpus_path, output, expected_sha):
 
 
 
+def cutter_manifest(prompt, candidate, mapping):
+    """Pure translation: model clip IDs become operator-declared local assets."""
+    clips = validate_cutter(prompt, candidate)
+    _fields(mapping, "assets narration", "local asset map")
+    used = {s["source_id"] for s in candidate["shots"]}
+    if not isinstance(mapping["assets"], dict) or set(mapping["assets"]) != used:
+        raise ValueError("Map exactly the selected clip identifiers")
+    shots = [{**{k: v for k, v in shot.items() if k != "source_id"},
+              "asset": mapping["assets"][shot["source_id"]]} for shot in candidate["shots"]]
+    return {"version": 1, "format": prompt["format"], "shots": shots, "narration": mapping["narration"]}, clips, used
+
+
 def compile_cutter(corpus_path, record_id, mapping_path, output, expected_sha):
     """Translate inert, reviewed-source cut decisions into a local timeline.
 
@@ -372,16 +384,12 @@ def compile_cutter(corpus_path, record_id, mapping_path, output, expected_sha):
     if record is None or record["specialist"] != "cutter" or record["candidate"] is None:
         raise ValueError("Select an existing Cutter decision")
     prompt, candidate = record["input"], record["candidate"]
-    clips = validate_cutter(prompt, candidate)
     with Path(mapping_path).open("rb") as f:
         raw = f.read(MAX_PACKET + 1)
     if len(raw) > MAX_PACKET:
         raise ValueError("Asset map exceeds byte budget")
     mapping = json.loads(raw, object_pairs_hook=yt._unique_pairs)
-    _fields(mapping, "assets narration", "local asset map")
-    used = {s["source_id"] for s in candidate["shots"]}
-    if not isinstance(mapping["assets"], dict) or set(mapping["assets"]) != used:
-        raise ValueError("Map exactly the selected clip identifiers")
+    timeline, clips, used = cutter_manifest(prompt, candidate, mapping)
     output = Path(output).absolute()
     root = output.parent.resolve(strict=True)
     if output.exists() or output.is_symlink() or output.suffix.lower() != ".json":
@@ -402,9 +410,6 @@ def compile_cutter(corpus_path, record_id, mapping_path, output, expected_sha):
         size = voice["path"].stat().st_size
         if not 0 < size <= min(yt.MAX_AUDIO_BYTES, budget) or yt.sha256(voice["path"]) != voice["sha256"]:
             raise ValueError("Narration changed or exceeds byte budget")
-    shots = [{**{k: v for k, v in shot.items() if k != "source_id"},
-              "asset": mapping["assets"][shot["source_id"]]} for shot in candidate["shots"]]
-    timeline = {"version": 1, "format": prompt["format"], "shots": shots, "narration": narration}
     with NamedTemporaryFile(dir=root, prefix=".cutter-", suffix=".json", delete=False) as f:
         stage = Path(f.name)
         f.write(canonical(timeline))
@@ -416,7 +421,7 @@ def compile_cutter(corpus_path, record_id, mapping_path, output, expected_sha):
     finally:
         stage.unlink(missing_ok=True)
     return {"timeline_sha256": yt.sha256(output), "record_id": record_id, "frames": checked["frames"],
-            "fps": checked["fps"], "shot_count": len(shots), "rendered": False, "approved_to_render": False,
+            "fps": checked["fps"], "shot_count": len(timeline["shots"]), "rendered": False, "approved_to_render": False,
             "uploaded": False, "trained": False}
 
 

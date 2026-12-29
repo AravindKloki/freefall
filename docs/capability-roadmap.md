@@ -101,3 +101,15 @@ SmolLM2 exceeded source range and was rejected. 41.09 seconds for two calls,
 87 scoped regression tests passed; the separate U78 CLI independently matched
 Qwen's exact pair hash. No peer consensus, human approval or render. See
 [exact native evidence](../benchmarks/cutter-council-u81/README.md).
+
+## U82 source-bound cutter handoff
+
+Source-only local preflight recomputes U78's exact pair review, pins operator
+map bytes, snapshots actual assets, checks decoded CFR frame inventory and
+rechecks originals before publishing a fresh inert manifest. It never issues
+an approval or renders. In a separately initiated original synthetic fixture,
+companion missing/stale/replayed approvals were refused and a test-only permit
+allowed an actual render: exactly 60 frames, 30 fps, all red then all blue,
+no audio, unchanged originals. 62 scoped tests passed. [Workflow](cutter-handoff.md)
+[Technical evidence](../benchmarks/cutter-handoff-u82/README.md). Native Windows,
+MGC integration, creative quality and user-specific approvals remain pending.

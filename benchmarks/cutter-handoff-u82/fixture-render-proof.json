@@ -1,0 +1,43 @@
+{
+  "fixture_test_only": true,
+  "human_approval_claimed": false,
+  "separate_test_permit_used": true,
+  "missing_approval_refused": true,
+  "stale_approval_refused": true,
+  "replay_refused": true,
+  "manifest_sha256": "50774dff326fada5863e040bccedbaeaac07581b4cde509d819d35c4099c26b7",
+  "asset_set_sha256": "a28dc78263990d9d3778c5593afc3d0dc7131bac37dcc2be31eff0d58f35afa0",
+  "render_seconds": 2.767,
+  "decoded_frames": 60,
+  "fps": 30,
+  "duration_s": 2,
+  "audio_streams": 0,
+  "frame_0_rgb": [
+    254,
+    0,
+    0
+  ],
+  "frame_29_rgb": [
+    254,
+    0,
+    0
+  ],
+  "frame_30_rgb": [
+    1,
+    0,
+    255
+  ],
+  "frame_59_rgb": [
+    1,
+    0,
+    255
+  ],
+  "all_30_red_then_all_30_blue": true,
+  "source_hashes_unchanged": {
+    "blue": true,
+    "red": true
+  },
+  "output_sha256": "70ab658d5f871bfb95a8fc35341bb73396fb6dae59d1cd1a7c6fafb17fcf0c43",
+  "width": 1280,
+  "height": 720
+}

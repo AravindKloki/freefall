@@ -1,0 +1,17 @@
+{
+  "assets": {
+    "red": {
+      "file": "red.mp4",
+      "sha256": "20bed1d202d2b4529baa19fb18c3ee04829fbc860c7ef8eb7af9e72cd9744ea6",
+      "rights": "owned",
+      "rights_note": "Original synthetic solid-color clip created for this technical fixture only."
+    },
+    "blue": {
+      "file": "blue.mp4",
+      "sha256": "eebdb10aeda122e06cb5c50dd6fbe1190758a07542f872cdd67c4eaf1760e71f",
+      "rights": "owned",
+      "rights_note": "Original synthetic solid-color clip created for this technical fixture only."
+    }
+  },
+  "narration": null
+}
