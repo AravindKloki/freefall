@@ -1,0 +1,35 @@
+{
+  "schema": "freefall.council.v1",
+  "status": "no_valid_proposal",
+  "task_sha256": "72a8e364ea203fe3f6cce468d27e3e5d7a45d0744467f5a9fe88e95b452ad6fd",
+  "shared_task_sha256": "72a8e364ea203fe3f6cce468d27e3e5d7a45d0744467f5a9fe88e95b452ad6fd",
+  "members": [
+    {
+      "spec": "openai-compatible:qwen",
+      "route": "local"
+    },
+    {
+      "spec": "lmstudio:smol",
+      "route": "local"
+    }
+  ],
+  "calls": 2,
+  "max_calls": 9,
+  "proposals": [],
+  "reviews": [],
+  "failures": [
+    {
+      "member": "openai-compatible:qwen",
+      "stage": "proposal",
+      "reason": "JSONDecodeError"
+    },
+    {
+      "member": "lmstudio:smol",
+      "stage": "proposal",
+      "reason": "ValueError"
+    }
+  ],
+  "recommended_plan": null,
+  "execution_authorized": false,
+  "executed": false
+}

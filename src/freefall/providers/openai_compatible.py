@@ -74,6 +74,7 @@ class OpenAICompatibleProvider:
         self._key = api_key
         self.base_url = base_url
         self.timing = StreamTiming()
+        self.response_format: dict | None = None
         self.coordinate_space = model_space(model)
 
     def headers(self) -> dict[str, str]:
@@ -84,6 +85,10 @@ class OpenAICompatibleProvider:
 
     def payload(self, messages: list[Message], images: Sequence[Frame], max_tokens: int) -> dict:
         p = build_payload(self.model, messages, images, max_tokens)
+        if self.response_format is not None:
+            p["response_format"] = self.response_format
+            if not _requires_unit_temperature(self.model):
+                p["temperature"] = 0
         if self.think_off:
             p.update(OLLAMA_THINK_OFF)
         elif self.reasoning_effort:

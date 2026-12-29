@@ -66,3 +66,23 @@ cost separate. Outputs are always unapproved recommendations, not actions.
 See [model council](model-council.md) for account restrictions, setup and test
 scope. Native local and signed-in cloud model quality, accepted handoff and
 Windows/MGC UI integration remain unverified.
+
+## U80 Windows free-first council selection
+
+Menu 24 exposes the existing council using the local model default and per-member
+hosted-sharing confirmation. Potentially billable API routes require a distinct
+explicit authorization; declining a member cannot enable a substitute. The
+actual menu dispatch and argument boundary passed Linux-side tests. Windows
+installation and MGC interface integration remain separate acceptance gates.
+
+A real local baseline (Qwen2.5 1.5B and SmolLM2 360M) exposed malformed plain
+outputs, both correctly refused. Added per-stage schema-constrained decoding
+for compatible loopback servers, retaining independent validation and an
+explicit plain-local compatibility switch. 142 combined scoped tests passed;
+see the [native council evidence](../benchmarks/model-council-u80/README.md).
+
+In the live CPU benchmark both models gave valid proposals after constrained
+local decoding, then completed two critiques and synthesis (5 calls, 102.38 s).
+The final recommendation missed the required original-source hash verification;
+shape validation alone cannot ensure semantic completeness. No execution was
+allowed. Stronger local models and deterministic semantic checks are next.

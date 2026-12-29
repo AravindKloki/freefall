@@ -40,6 +40,7 @@ MENU = """\nFreefall for Windows (preview)
   21. Split at hard cuts and propose tracking per scene (local review)
   22. Isolate a foreground subject as a transparent still (local review)
   23. Validate a model-proposed creative decision (local review only)
+  24. Ask a free-first model council (review only, no execution)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -560,6 +561,59 @@ def specialist_proposal_menu() -> None:
         print(f"Proposal review stopped: {exc}")
 
 
+def model_council_menu() -> None:
+    from .cli import main as brain_cli
+    from .config import ConfigError
+    from .model_council import MAX_MEMBERS, MAX_TASK, describe_member
+
+    print("Free-first council: local model by default. No screen, files or actions. Hosted members are optional.")
+    print("Examples: ollama:qwen3:4b, chatgpt:, openrouter:openrouter/free")
+    try:
+        raw = input("Choose 1–4 vendor:model entries separated by commas (blank = local Ollama): ").strip()
+        specs = raw.split(",") if raw else ["ollama:qwen3:4b"]
+        if not 1 <= len(specs) <= MAX_MEMBERS or any(not x.strip() for x in specs):
+            raise ConfigError("Choose one to four distinct members.")
+        members = [describe_member(spec.strip()) for spec in specs]
+        if len({member.spec for member in members}) != len(members):
+            raise ConfigError("Duplicate council members.")
+        task = input("Describe your task (no passwords, API keys or private details for hosted use): ").strip()
+        if not task or len(task) > MAX_TASK:
+            raise ConfigError("Task is empty or too long.")
+        args = ["council", "--text", task]
+        selected = 0
+        for member in members:
+            if member.route != "local":
+                print(f"{member.spec}: receives your task AND other selected models' proposal/review text.")
+                if member.route == "chatgpt-plan":
+                    print("Requires an eligible Codex ChatGPT sign-in; account limits may apply.")
+                elif member.route == "free-router":
+                    print("Requires your own OpenRouter API key; free model price ceiling and quota limits apply.")
+                if input("Allow this particular hosted member? Type SHARE: ").strip() != "SHARE":
+                    print("Skipped hosted member.")
+                    continue
+                if member.route == "api-may-charge":
+                    print("This API route may bill your account even if the consumer chat is free.")
+                    if input("Allow API use for this member? Type ALLOW API: ").strip() != "ALLOW API":
+                        print("Skipped API member. No request was made.")
+                        continue
+                    args.extend(["--allow-api", member.spec])
+                args.extend(["--allow-hosted", member.spec])
+            args.extend(["--member", member.spec])
+            selected += 1
+        if not selected:
+            print("No authorized members selected. Nothing was sent.")
+            return
+        print(f"Convene {selected} selected member(s). Plans are advice; nothing will execute.")
+        if input("Type PLAN to proceed: ").strip() != "PLAN":
+            print("Cancelled. Nothing was sent.")
+            return
+        # Same process, no task text in a child command line or shell. The
+        # council CLI validates endpoint/permission again before any request.
+        brain_cli(args)
+    except (ConfigError, ValueError, OSError) as exc:
+        print(f"Council stopped: {exc}")
+
+
 def motion_template_menu() -> None:
     from .motion_templates import CATALOG, CONTENT_TEMPLATES, SCENE_PREFERENCES, prepare_manifest, select_template
 
@@ -787,8 +841,11 @@ def menu(client: Path) -> int:
             if choice == "23":
                 specialist_proposal_menu()
                 continue
+            if choice == "24":
+                model_council_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–23 or Q.")
+                print("Choose 1–24 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":

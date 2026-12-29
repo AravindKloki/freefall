@@ -276,3 +276,57 @@ def test_free_router_price_guard_and_no_paid_substitute(monkeypatch):
     payload = seen[0]
     assert payload["model"] == "some/model:free" and "models" not in payload
     assert payload["provider"] == {"max_price": {"prompt": 0, "completion": 0, "request": 0}, "allow_fallbacks": False}
+
+
+def test_local_schema_opt_in_wire_schema_matches_stage(monkeypatch):
+    import httpx
+    from freefall.providers import _http
+
+    seen = []
+
+    def handler(request):
+        payload = json.loads(request.content)
+        seen.append(payload)
+        stage = payload["response_format"]["json_schema"]["name"]
+        reply = json.dumps(REVIEW if stage == "council_review" else BASE_PLAN)
+        return httpx.Response(
+            200, text=f"data: {json.dumps({'choices': [{'delta': {'content': reply}}]})}\n\ndata: [DONE]\n\n"
+        )
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+            monkeypatch.setattr(_http, "client", lambda base_url="": c)
+            return await model_council.convene("Test", ["ollama:a", "ollama:b"], Config())
+
+    receipt = asyncio.run(go())
+    assert receipt["status"] == "deliberated_recommendation" and len(seen) == 5
+    assert [x["response_format"]["json_schema"]["name"] for x in seen] == [
+        "council_proposal",
+        "council_proposal",
+        "council_review",
+        "council_review",
+        "council_synthesis",
+    ]
+    review_schema = seen[2]["response_format"]["json_schema"]["schema"]
+    assert review_schema["properties"]["preferred"]["enum"] == ["P1", "P2"]
+    assert all(x["temperature"] == 0 for x in seen)
+
+
+def test_plain_local_removes_schema_without_removing_validation(monkeypatch):
+    import httpx
+    from freefall.providers import _http
+
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return httpx.Response(200, text='data: {"choices":[{"delta":{"content":"bad json"}}]}\n\ndata: [DONE]\n\n')
+
+    async def go():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as c:
+            monkeypatch.setattr(_http, "client", lambda base_url="": c)
+            return await model_council.convene("Test", ["ollama:a"], Config(), structured_local=False)
+
+    r = asyncio.run(go())
+    assert "response_format" not in seen[0] and len(seen) == 1
+    assert r["recommended_plan"] is None

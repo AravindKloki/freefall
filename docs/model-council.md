@@ -116,3 +116,32 @@ the direct equivalent of the Python CLI is PowerShell's
 `& 'C:\Program Files\Freefall\brain\python\python.exe' -I -B -m freefall.cli council ...`
 (adjust to the user's actual install directory). U75 installed earlier does not
 contain this U79 command; no upgrade is performed by the new CLI.
+
+## Windows menu (U80)
+
+Option 24 opens the council without launching the native capture/action loop.
+Blank member selection uses the installed local Ollama model. Each hosted
+member must be approved separately by typing `SHARE`; an API route that may
+charge additionally requires `ALLOW API`. Declined members are skipped, not
+replaced. The last `PLAN` confirmation convenes only the selected members.
+Use the resulting JSON as a review aid; not a permission receipt. No screen,
+account passwords or input injection. The menu calls the same CLI within its
+process, so the task is not placed in a child process command line. 67 scoped
+Windows menu and council tests passed on Linux; native Windows UI acceptance is
+pending.
+
+Local decoding also defaults to a bounded JSON schema for each proposal,
+review and synthesis, following [Ollama structured outputs](https://docs.ollama.com/capabilities/structured-outputs),
+[LM Studio](https://lmstudio.ai/docs/developer/openai-compat/structured-output) and
+[llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md).
+The client still independently validates every response; constrained decoding
+cannot make a claim true. For a local server that does not implement
+`response_format`, use `--plain-local` explicitly; no hidden retry or fallback.
+Hosted provider payloads are unchanged. See [live CPU benchmark](../benchmarks/model-council-u80/README.md).
+
+Live proof: the same two small local models failed the plain-output test but
+completed all five council calls using the new constrained setup. The final
+plan omitted an explicit source-hash verification requirement, so it failed full
+semantic acceptance. The CLI's success code means it produced a structurally
+valid recommendation, not that it solved the task. 142 combined regression
+checks passed, including the menu and provider wire contracts.

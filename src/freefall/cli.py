@@ -1737,6 +1737,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     council.add_argument("--text", required=True, help="task to deliberate; do not include secrets")
     council.add_argument("--timeout", type=float, default=90, help="seconds per model call (1-180)")
+    council.add_argument(
+        "--plain-local",
+        action="store_true",
+        help="omit JSON decoding schema for older local servers; validation still applies",
+    )
     council.set_defaults(func=cmd_council)
 
     r = sub.add_parser("run", help="run the agent loop")
@@ -2320,6 +2325,7 @@ def cmd_council(args):
                 hosted=args.allow_hosted,
                 metered=args.allow_api,
                 timeout=args.timeout,
+                structured_local=not args.plain_local,
             )
         finally:
             await aclose_all()

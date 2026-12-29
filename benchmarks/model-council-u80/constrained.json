@@ -1,0 +1,98 @@
+{
+  "schema": "freefall.council.v1",
+  "status": "deliberated_recommendation",
+  "task_sha256": "72a8e364ea203fe3f6cce468d27e3e5d7a45d0744467f5a9fe88e95b452ad6fd",
+  "shared_task_sha256": "72a8e364ea203fe3f6cce468d27e3e5d7a45d0744467f5a9fe88e95b452ad6fd",
+  "members": [
+    {
+      "spec": "openai-compatible:qwen",
+      "route": "local"
+    },
+    {
+      "spec": "lmstudio:smol",
+      "route": "local"
+    }
+  ],
+  "calls": 5,
+  "structured_local": true,
+  "max_calls": 9,
+  "proposals": [
+    {
+      "id": "P1",
+      "member": "openai-compatible:qwen",
+      "plan": {
+        "summary": "Create a four-second silent video from two locally generated solid-color stills, two seconds each, at 30 frames per second.",
+        "steps": [
+          "Locate two solid-color stills.",
+          "Generate a video file with 30 frames per second.",
+          "Insert the first still into the video at the 0-second mark.",
+          "Insert the second still into the video at the 2-second mark."
+        ],
+        "checks": [
+          "Verify the video file has exactly 120 frames.",
+          "Confirm the video duration is exactly 4 seconds.",
+          "Ensure the source stills are not overwritten."
+        ],
+        "risks": [
+          "The video file may not have exactly 120 frames.",
+          "The video duration may not be exactly 4 seconds."
+        ]
+      }
+    },
+    {
+      "id": "P2",
+      "member": "lmstudio:smol",
+      "plan": {
+        "summary": "Plan a four-second silent video from two locally generated solid-color stills, two seconds each. Output exactly 120 frames at 30 frames per ",
+        "steps": [
+          "1. Generate a 30-second still"
+        ],
+        "checks": [
+          "2. Generate a 30-second still"
+        ],
+        "risks": [
+          "3. Generate a 30-second still"
+        ]
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "member": "openai-compatible:qwen",
+      "preferred": "P1",
+      "critique": [
+        "Feasibility: The plan is straightforward and aligns with the task requirements.",
+        "Accuracy: The plan specifies exactly 120 frames per second, which is accurate.",
+        "Safety: The plan ensures the source stills are not overwritten, which is safe for the project's integrity."
+      ]
+    },
+    {
+      "member": "lmstudio:smol",
+      "preferred": "P1",
+      "critique": [
+        "The plan is to create a four-second silent video from two locally generated solid-color stills, two seconds each, at 30 frames per second. A"
+      ]
+    }
+  ],
+  "failures": [],
+  "recommended_plan": {
+    "summary": "Plan a four-second silent video from two locally generated solid-color stills, two seconds each. Output exactly 120 frames at 30 frames per ",
+    "steps": [
+      "Locate two solid-color stills.",
+      "Generate a video file with 30 frames per second.",
+      "Insert the first still into the video at the 0-second mark.",
+      "Insert the second still into the video at the 2-second mark."
+    ],
+    "checks": [
+      "Verify the video file has exactly 120 frames.",
+      "Confirm the video duration is exactly 4 seconds.",
+      "Ensure the source stills are not overwritten."
+    ],
+    "risks": [
+      "The video file may not have exactly 120 frames.",
+      "The video duration may not be exactly 4 seconds."
+    ]
+  },
+  "execution_authorized": false,
+  "executed": false
+}

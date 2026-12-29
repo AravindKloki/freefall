@@ -47,6 +47,28 @@ def _canonical(spec: str) -> str:
     return f"{ALIASES.get(vendor, vendor)}:{model}"
 
 
+def describe_member(spec: str) -> Member:
+    """Classify an exact text-only member without contacting or creating it."""
+    spec = _canonical(spec)
+    if len(spec) > 160 or any(ord(c) < 32 for c in spec) or spec_problem(spec):
+        raise ConfigError("invalid council provider specification")
+    vendor, model = split_spec(spec)
+    if model and (not re.fullmatch(r"[A-Za-z0-9._:/-]+", model) or ".." in model or "//" in model):
+        raise ConfigError("invalid council model identifier")
+    if vendor in LOCAL:
+        if vendor == "ollama" and ("cloud" in model.lower().split(":")[-1] or model.lower().endswith("-cloud")):
+            raise ConfigError("cloud-backed Ollama models are not allowed as local council members")
+        route = "local"
+    elif vendor == "chatgpt":
+        route = "chatgpt-plan"
+    elif vendor in API:
+        free = vendor == "openrouter" and (model.endswith(":free") or model == "openrouter/free")
+        route = "free-router" if free else "api-may-charge"
+    else:
+        raise ConfigError("provider is not supported for text-only council planning")
+    return Member(spec, route)
+
+
 def _members(specs: list[str], hosted: list[str], metered: list[str], config: Config) -> list[Member]:
     if not 1 <= len(specs) <= MAX_MEMBERS:
         raise ConfigError(f"council requires 1–{MAX_MEMBERS} explicitly selected members")
@@ -59,15 +81,10 @@ def _members(specs: list[str], hosted: list[str], metered: list[str], config: Co
         raise ConfigError("authorizations must name selected members exactly")
     result = []
     for spec in specs:
-        if len(spec) > 160 or any(ord(c) < 32 for c in spec) or spec_problem(spec):
-            raise ConfigError("invalid council provider specification")
-        vendor, model = split_spec(spec)
-        if model and (not re.fullmatch(r"[A-Za-z0-9._:/-]+", model) or ".." in model or "//" in model):
-            raise ConfigError("invalid council model identifier")
-        if vendor in LOCAL:
+        member = describe_member(spec)
+        vendor, _ = split_spec(member.spec)
+        if member.route == "local":
             # Even an Ollama-named provider may be configured with a remote URL.
-            if vendor == "ollama" and ("cloud" in model.lower().split(":")[-1] or model.lower().endswith("-cloud")):
-                raise ConfigError("cloud-backed Ollama models are not allowed as local council members")
             try:
                 url = config.base_url(vendor)
                 parsed = urlsplit(url)
@@ -75,20 +92,14 @@ def _members(specs: list[str], hosted: list[str], metered: list[str], config: Co
                 raise ConfigError("invalid local council endpoint") from None
             if not _is_loopback(parsed.hostname) or parsed.query or parsed.fragment:
                 raise ConfigError("council local members require actual loopback endpoints")
-            result.append(Member(spec, "local"))
-        elif vendor == "chatgpt":
+        else:
             if spec not in hosted:
                 raise ConfigError(f"explicit --allow-hosted {spec} required")
-            result.append(Member(spec, "chatgpt-plan"))
-        elif vendor in API:
-            free = vendor == "openrouter" and (model.endswith(":free") or model == "openrouter/free")
-            if spec not in hosted or (not free and spec not in metered):
-                raise ConfigError(f"explicit --allow-hosted and --allow-api {spec} required (may incur charges)")
-            if config.base_url_unchecked(vendor) != DEFAULT_BASE_URLS[vendor]:
+            if member.route == "api-may-charge" and spec not in metered:
+                raise ConfigError(f"explicit --allow-api {spec} required (may incur charges)")
+            if vendor in API and config.base_url_unchecked(vendor) != DEFAULT_BASE_URLS[vendor]:
                 raise ConfigError("council hosted API members require official default endpoints")
-            result.append(Member(spec, "free-router" if free else "api-may-charge"))
-        else:
-            raise ConfigError("provider is not supported for text-only council planning")
+        result.append(member)
     return result
 
 
@@ -141,6 +152,27 @@ def _review(data: dict, ids: set[str]) -> dict:
     return data
 
 
+def _schema_for(stage: str, payload: dict) -> dict:
+    """Small local-decoding schema; the independent Python validator remains mandatory."""
+    string = {"type": "string", "minLength": 1, "maxLength": 140}
+
+    def items(count: int) -> dict:
+        return {"type": "array", "items": string, "minItems": 1, "maxItems": count}
+
+    if stage == "review":
+        props = {"preferred": {"type": "string", "enum": [p["id"] for p in payload["proposals"]]}, "critique": items(3)}
+    else:
+        props = {"summary": string, "steps": items(4), "checks": items(3), "risks": items(2)}
+    return {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "council_" + stage,
+            "strict": True,
+            "schema": {"type": "object", "properties": props, "required": list(props), "additionalProperties": False},
+        },
+    }
+
+
 async def _ask(provider: Provider, instruction: str, payload: dict, timeout: float) -> dict:
     # The existing Codex adapter can only return command-line strings via its
     # dynamic output tool; here they are inert and are NEVER sent to a parser
@@ -178,6 +210,7 @@ async def convene(
     hosted: list[str] | None = None,
     metered: list[str] | None = None,
     timeout: float = 90,
+    structured_local: bool = True,
     factory: Callable[[str, Config], Provider] = get_provider,
 ) -> dict:
     """Produce a receipt; never execute it. One available member is enough.
@@ -222,8 +255,14 @@ async def convene(
                         provider.allow_reasoning_retry = False
                         provider.free_only = member.route == "free-router"
                 providers[member.spec] = provider
+            provider = providers[member.spec]
+            if member.route == "local" and structured_local:
+                from .providers.openai_compatible import OpenAICompatibleProvider
+
+                if isinstance(provider, OpenAICompatibleProvider):
+                    provider.response_format = _schema_for(stage, payload)
             calls += 1
-            return validate(await _ask(providers[member.spec], instruction, payload, timeout))
+            return validate(await _ask(provider, instruction, payload, timeout))
         except Exception as exc:
             # Do not log raw provider errors, which may echo a sensitive prompt.
             failures.append({"member": member.spec, "stage": stage, "reason": type(exc).__name__})
@@ -274,6 +313,7 @@ async def convene(
         "shared_task_sha256": hashlib.sha256(task.encode()).hexdigest(),
         "members": [{"spec": m.spec, "route": m.route} for m in members],
         "calls": calls,
+        "structured_local": structured_local,
         "max_calls": MAX_CALLS,
         "proposals": proposals,
         "reviews": reviews,
