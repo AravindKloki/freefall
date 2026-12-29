@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "records": [
+    {
+      "id": "sample-cutter-draft",
+      "project_id": "synthetic-example",
+      "split": "train",
+      "specialist": "cutter",
+      "training_rights": "review-only",
+      "rights_note": "Schema example only; hashes are placeholders, not actual media or a training grant.",
+      "input": {
+        "brief": "Two evidence-driven shots",
+        "format": "vertical-hd",
+        "target_frames": 120,
+        "clips": [
+          {
+            "id": "a",
+            "sha256": "d76428f6be8afb322c8bb5d6906b1793351f987849a8f5e78332bee02fcab116",
+            "frames": 180,
+            "description": "Original reviewed sample placeholder",
+            "transcript": [
+              {
+                "start_frame": 0,
+                "end_frame": 60,
+                "text": "Demonstration placeholder"
+              }
+            ]
+          }
+        ],
+        "speech_beats": [
+          {
+            "start_frame": 0,
+            "end_frame": 120,
+            "text": "Explain the demonstration"
+          }
+        ],
+        "beat_frames": [
+          0,
+          60
+        ]
+      },
+      "candidate": {
+        "shots": [
+          {
+            "source_id": "a",
+            "start_frame": 0,
+            "frames": 60,
+            "transition_frames": 0,
+            "transition_style": "cut",
+            "framing": "fit",
+            "grade": "neutral",
+            "purpose": "Introduce the subject"
+          },
+          {
+            "source_id": "a",
+            "start_frame": 60,
+            "frames": 60,
+            "transition_frames": 0,
+            "transition_style": "cut",
+            "framing": "fit",
+            "grade": "neutral",
+            "purpose": "Reveal the detail"
+          }
+        ]
+      },
+      "artifact_sha256": "11e3c69e7e41be2688c14d051ba44daa4352dc24960001fb1af968abed75f46c",
+      "review": {
+        "candidate_sha256": "d5eaca2c844af957ae2fb8774df42a8db7dabb00a4c1860e3286a6164de2455b",
+        "decision": "pending",
+        "reviewer": "schema-example",
+        "scores": null,
+        "critical_checks": null,
+        "feedback": "Not a reviewed result. Replace placeholders and have the human reviewer assess the actual rendered artifact."
+      }
+    }
+  ]
+}
