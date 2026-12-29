@@ -135,7 +135,10 @@ def validate_cutter(prompt, candidate):
         raise ValueError("Choose two to twelve shot ranges")
     actual, last = 0, 0
     for i, shot in enumerate(shots):
-        _fields(shot, "source_id start_frame frames transition_frames transition_style framing grade purpose", "shot")
+        fields = "source_id start_frame frames transition_frames transition_style framing grade purpose"
+        if isinstance(shot, dict) and shot.get("framing") == "guided-crop":
+            fields += " crop_keyframes"
+        _fields(shot, fields, "shot")
         ident = _id(shot["source_id"])
         if ident not in clips:
             raise ValueError("Unknown source clip")
@@ -149,9 +152,9 @@ def validate_cutter(prompt, candidate):
         style = shot["transition_style"]
         if not isinstance(style, str) or (style not in ed.TRANSITIONS if overlap else style != "cut"):
             raise ValueError("Unsupported transition style")
-        if (shot["framing"] not in ("fit", "center-crop") or not isinstance(shot["grade"], str)
-                or shot["grade"] not in ed.GRADES):
+        if not isinstance(shot["grade"], str) or shot["grade"] not in ed.GRADES:
             raise ValueError("Unsupported treatment")
+        ed.validate_crop_keyframes(shot["framing"], shot.get("crop_keyframes"), n)
         _text(shot["purpose"], 160, "shot purpose")
         actual += n - overlap
         last = n

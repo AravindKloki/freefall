@@ -7,6 +7,7 @@ import json
 import re
 import shutil
 from fractions import Fraction
+from math import gcd
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -62,6 +63,66 @@ def _frames(value: object, label: str, low: int, high: int) -> int:
     return value
 
 
+def validate_crop_keyframes(framing, keys, frames):
+    """Inert shot-relative crop travel, not an untrusted filter expression."""
+    if framing not in ("fit", "center-crop", "guided-crop"):
+        raise ValueError("Use a supported framing")
+    if framing != "guided-crop":
+        if keys is not None:
+            raise ValueError("Crop keyframes require guided-crop framing")
+        return
+    if not isinstance(keys, list) or not 2 <= len(keys) <= 12:
+        raise ValueError("Guided crop needs two to twelve keyframes")
+    previous = -1
+    for key in keys:
+        if not isinstance(key, dict) or set(key) != {"frame", "x", "y"}:
+            raise ValueError("Unexpected crop keyframe fields")
+        previous = _frames(key["frame"], "crop keyframe", previous + 1, frames - 1)
+        _frames(key["x"], "crop horizontal travel (0 to 1000)", 0, 1000)
+        _frames(key["y"], "crop vertical travel (0 to 1000)", 0, 1000)
+    if keys[0]["frame"] != 0 or previous != frames - 1:
+        raise ValueError("Crop keyframes must include first and last shot frames")
+
+
+
+def _check_guided_orientation(ffprobe, source):
+    data = json.loads(yt._run(ffprobe, [
+        "-v", "error", "-protocol_whitelist", "file", "-format_whitelist", "mov,matroska,webm",
+        "-select_streams", "v:0", "-show_entries", "stream_side_data=side_data_type", "-of", "json", str(source)
+    ], timeout=30))
+    if any(side.get("side_data_type") == "Display Matrix"
+           for stream in data["streams"] for side in stream.get("side_data_list", [])):
+        raise ValueError("Normalize source display orientation before guided crop")
+
+
+def _guided_crop(video, width, height, fps, keys):
+    sw, sh = video["width"], video["height"]
+    if any(type(v) is not int or not 2 <= v <= 8192 for v in (sw, sh)) or sw * sh > 16_000_000:
+        raise ValueError("Guided crop needs bounded source dimensions")
+    # Largest even exact-aspect rectangle; crop before scaling so we never
+    # grow landscape footage into a huge intermediate vertical canvas.
+    g = gcd(width, height)
+    rw, rh = width // g, height // g
+    k = min(sw // rw, sh // rh) // 2 * 2
+    cw, ch = rw * k, rh * k
+    if min(cw, ch) < 2 or (fps == 60 and (cw < width or ch < height)):
+        raise ValueError("Guided crop cannot preserve required source resolution")
+
+    def axis(field, travel):
+        # FFmpeg crop n starts at zero after our trim. A bounded piecewise
+        # linear expression uses validated integers only; no caller syntax.
+        expr = str(keys[-1][field])
+        for a, b in reversed(list(zip(keys, keys[1:]))):
+            start, end = a["frame"], b["frame"]
+            delta = b[field] - a[field]
+            line = f"{a[field]}+({delta})*(n-{start})/{end-start}"
+            expr = f"if(lt(n,{end}),{line},{expr})"
+        return f"({travel})*({expr})/1000"
+
+    x, y = axis("x", sw - cw), axis("y", sh - ch)
+    return f"crop={cw}:{ch}:'{x}':'{y}',scale={width}:{height}:flags=lanczos", [cw, ch]
+
+
 def read_timeline(manifest: Path) -> dict:
     manifest = manifest.resolve(strict=True)
     with manifest.open("rb") as stream:
@@ -79,7 +140,7 @@ def read_timeline(manifest: Path) -> dict:
     shots = []
     total = 0
     for i, shot in enumerate(plan["shots"]):
-        if not isinstance(shot, dict) or set(shot) - {"transition_style"} != {
+        if not isinstance(shot, dict) or set(shot) - {"transition_style", "crop_keyframes"} != {
             "asset",
             "start_frame",
             "frames",
@@ -97,8 +158,11 @@ def read_timeline(manifest: Path) -> dict:
         style = shot.get("transition_style", "dissolve" if transition else "cut")
         if not isinstance(style, str) or (style not in TRANSITIONS if transition else style != "cut"):
             raise ValueError("Choose a supported transition style matching its frame duration")
-        if shot["framing"] not in ("fit", "center-crop") or shot["grade"] not in GRADES:
-            raise ValueError("Use a supported fixed framing and grade")
+        if not isinstance(shot["grade"], str) or shot["grade"] not in GRADES:
+            raise ValueError("Use a supported grade")
+        if "crop_keyframes" in shot and shot["framing"] != "guided-crop":
+            raise ValueError("Crop keyframes require guided-crop framing")
+        validate_crop_keyframes(shot["framing"], shot.get("crop_keyframes"), frames)
         asset = _asset(shot["asset"], manifest.parent, yt.VIDEO_SUFFIXES)
         purpose = yt._string(shot["purpose"], "editorial purpose", 160)
         shots.append(
@@ -222,6 +286,7 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
             filters = []
             paths = {}
             checked_hd = {}
+            checked_guided = set()
             size_budget = yt.MAX_BYTES
             total_frames = 0
             current = ""
@@ -251,10 +316,17 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                     "mov,matroska,webm",
                     "-threads",
                     "2",
+                    *(["-noautorotate"] if shot["framing"] == "guided-crop" else []),
                     "-i",
                     str(source),
                 ]
-                if shot["framing"] == "fit":
+                crop_size = None
+                if shot["framing"] == "guided-crop":
+                    if key not in checked_guided:
+                        _check_guided_orientation(ffprobe, source)
+                        checked_guided.add(key)
+                    framing, crop_size = _guided_crop(info["video"], width, height, fps, shot["crop_keyframes"])
+                elif shot["framing"] == "fit":
                     framing = f"scale={width}:{height}:force_original_aspect_ratio=decrease:force_divisible_by=2,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2"
                 else:
                     framing = f"scale={width}:{height}:force_original_aspect_ratio=increase,crop={width}:{height}"
@@ -274,7 +346,8 @@ def render(manifest: Path, output: Path, ffmpeg: Path, ffprobe: Path) -> dict:
                 else:
                     current = "s0"
                 records.append(
-                    {**shot, "asset": _public_asset(asset), "timeline_start_frame": total_frames - transition}
+                    {**shot, "asset": _public_asset(asset), "timeline_start_frame": total_frames - transition,
+                     **({"crop_source_pixels": crop_size} if crop_size is not None else {})}
                 )
                 total_frames += shot["frames"] - transition
             duration = total_frames / fps

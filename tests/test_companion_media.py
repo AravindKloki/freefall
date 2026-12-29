@@ -67,6 +67,7 @@ def test_new_capabilities_and_no_remote_path_or_approval():
     result = reply["result"]
     assert {"review_motion", "render_motion", "review_timeline", "render_timeline"} <= set(result["actions"])
     assert "vertical-hd" in result["motion_timeline_profiles"]
+    assert result["editorial_framings"] == ["fit", "center-crop", "guided-crop"]
     assert not result["network_listener"] and not result["screen_capture"]
     for action, params in [
         ("render_motion", {"job_id": "x", "approved": True}),
@@ -144,7 +145,8 @@ def test_motion_and_editorial_actual_hd_approval_chain(tmp_path):
             start_frame=0,
             frames=40,
             transition_frames=0,
-            framing="fit",
+            framing="guided-crop",
+            crop_keyframes=[{"frame": 0, "x": 0, "y": 500}, {"frame": 39, "x": 1000, "y": 500}],
             grade="neutral",
             purpose="opening",
         ),
@@ -187,6 +189,9 @@ def test_motion_and_editorial_actual_hd_approval_chain(tmp_path):
     assert yt.sha256(timeline / t["file"]) == t["sha256"]
     assert yt.sha256(timeline / t["contact_sheet_file"]) == t["contact_sheet_sha256"]
     assert yt.sha256(clip) == m["sha256"]
+    timeline_receipt = json.loads((timeline / "output" / "review.json").read_text())
+    assert timeline_receipt["shots"][0]["crop_keyframes"] == shots[0]["crop_keyframes"]
+    assert timeline_receipt["shots"][0]["crop_source_pixels"] == [1080, 1920]
 
 
 def test_snapshot_open_detects_replacement_before_read(tmp_path, monkeypatch):

@@ -75,7 +75,7 @@ external calls, training runs, secrets, arbitrary generated scripts or uploads.
 Use source clip IDs and actual hashes, a fixed output format (the Freefall
 30/60 fps presets), exact target frame count, bounded source descriptions and
 timed transcript segments, speech beats and music beat markers. Model outputs
-choose only clip IDs, source in/out ranges, approved transitions, framing,
+choose only clip IDs, source in/out ranges, approved transitions, framing (including reviewed shot-relative guided-crop keyframes),
 grading and purpose. No generated Python, shell or FFmpeg commands. The v1
 contract is deliberately limited to the existing native sequential timeline;
 layered B-roll, audio J/L cuts, caption tracks and OTIO interchange remain
