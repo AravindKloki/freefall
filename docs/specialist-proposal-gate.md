@@ -65,3 +65,55 @@ The model remains unfit for autonomous native editing on this fixture.
 75 distinct focused unit/regression tests passed (15 proposal gate, 9
 specialist contracts, 22 creative corpus, 29 Windows menu). Ruff and
 staged diff checks passed. Native Windows installation/test remains separate.
+
+## U86: explicit cutter constraints (timing and order, review only)
+
+The U85 actual model benchmark exposed a contract-validity gap in generation:
+both local models exceeded source ranges on a 3-shot dissolve. A model may
+also submit a technically valid edit with the wrong shot order. For exact
+operator-specified requirements, use `cutter-constraints compile` or
+`cutter-constraints check`, which never contacts a model or renderer.
+
+The sidecar is a separately selected, exact hashed JSON document. It contains
+`schema: "freefall.cutter.constraints.v1"`, the exact reviewed
+`input_sha256`, and 2–12 ordered shots. Each shot must specify exactly
+`source_id, start_frame, frames, transition_frames, transition_style, framing,
+grade`. Fit and center-crop framing are supported; guided crops need their
+own reviewed keyframes and are intentionally outside v1. `start_frame:null`
+explicitly permits any valid in-point; deterministic compilation chooses zero
+and does not claim artistic judgment. All constraints must pass the existing
+U78 production cutter contract, including total frames minus overlaps, each
+source range and transition compatibility. Invalid requirements are refused,
+not silently changed.
+
+```sh
+freefall cutter-constraints compile --input input.json --input-sha256 EXACT_INPUT_SHA \
+  --requirements requirements.json --requirements-sha256 EXACT_REQUIREMENTS_SHA \
+  --output new-candidate.json
+freefall cutter-constraints check --input input.json --input-sha256 EXACT_INPUT_SHA \
+  --requirements requirements.json --requirements-sha256 EXACT_REQUIREMENTS_SHA \
+  --candidate candidate.json --candidate-sha256 EXACT_CANDIDATE_SHA
+```
+
+Compile writes only an explicitly chosen fresh candidate JSON via exclusive
+same-volume publication. Check is read-only and returns exit 2 for a
+contract-valid candidate that differs from the explicit semantic requirements.
+Both return a receipt with the exact input, requirement and candidate hashes,
+existing U78 pair hash and constraint-pair hash. An exact existing production
+review is included. Hashes establish consistency, not authorship or human
+approval. Every output remains review-only; no source assets opened by the
+new command, no approval issued, no action executed. Use U82 to verify local
+assets and prepare a manifest, then an independently reviewed permit for any
+render. Semantic requirements must be explicitly supplied/reviewed: the
+command does not infer them from free text or automatically repair model
+output. For creative choices not specified, manual/model advice remains
+separate, unapproved and subject to quality review.
+
+[U86 actual original fixture proof](../benchmarks/cutter-constraints-u86/README.md):
+deterministic compilation of the exact failed U85 three-shot timing case,
+wrong-order candidate rejected, U82 preflight and independently authorized
+development-only native render produced exactly 78 frames, both dissolves
+visible, no audio and unchanged sources. No claims of professional creative
+quality or real user approval.
+
+U86 scoped regression: 146 tests + 11 subtests passed; Ruff passed.

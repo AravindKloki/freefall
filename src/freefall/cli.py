@@ -1782,6 +1782,19 @@ def build_parser() -> argparse.ArgumentParser:
     )
     cutter.set_defaults(func=cmd_cutter_council)
 
+    constraints = sub.add_parser(
+        "cutter-constraints", help="compile or check explicit shot timing constraints (review only; never renders)"
+    )
+    constraints.add_argument("mode", choices=["compile", "check"])
+    constraints.add_argument("--input", type=Path, required=True)
+    constraints.add_argument("--input-sha256", required=True)
+    constraints.add_argument("--requirements", type=Path, required=True)
+    constraints.add_argument("--requirements-sha256", required=True)
+    constraints.add_argument("--output", type=Path, help="fresh candidate JSON for compile mode")
+    constraints.add_argument("--candidate", type=Path, help="existing candidate JSON for check mode")
+    constraints.add_argument("--candidate-sha256", help="exact reviewed candidate bytes for check mode")
+    constraints.set_defaults(func=cmd_cutter_constraints)
+
     handoff = sub.add_parser(
         "cutter-handoff", help="verify local cutter sources and prepare silent timeline (never renders)"
     )
@@ -2466,6 +2479,31 @@ def cmd_cutter_council(args):
         return 2
     print(json.dumps(receipt, ensure_ascii=True, indent=2))
     return 0 if receipt["selected_candidate"] is not None else 2
+
+
+def cmd_cutter_constraints(args):
+    from .cutter_constraints import check_candidate, compile_candidate
+
+    try:
+        if args.mode == "compile":
+            if args.output is None or args.candidate is not None or args.candidate_sha256 is not None:
+                raise ValueError("compile requires only a fresh --output")
+            receipt = compile_candidate(
+                args.input, args.requirements, args.output, input_sha256=args.input_sha256,
+                requirements_sha256=args.requirements_sha256,
+            )
+        else:
+            if args.output is not None or args.candidate is None or args.candidate_sha256 is None:
+                raise ValueError("check requires exactly --candidate and --candidate-sha256")
+            receipt = check_candidate(
+                args.input, args.requirements, args.candidate, input_sha256=args.input_sha256,
+                requirements_sha256=args.requirements_sha256, candidate_sha256=args.candidate_sha256,
+            )
+    except (ValueError, OSError, TypeError, KeyError, RecursionError, OverflowError) as exc:
+        print(f"Cutter constraints refused: {redact(str(exc))[:240]}", file=sys.stderr)
+        return 2
+    print(json.dumps(receipt, ensure_ascii=True, indent=2))
+    return 0 if receipt["constraints_valid"] else 2
 
 
 def cmd_cutter_handoff(args):

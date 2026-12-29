@@ -1,0 +1,33 @@
+{
+  "schema": "freefall.cutter.constraints.v1",
+  "input_sha256": "9313ef3de3aa1567f8c22e793c54a6579c64543144338347a91f38f6d5cd2c4a",
+  "shots": [
+    {
+      "source_id": "green",
+      "start_frame": null,
+      "frames": 30,
+      "transition_frames": 0,
+      "transition_style": "cut",
+      "framing": "fit",
+      "grade": "neutral"
+    },
+    {
+      "source_id": "yellow",
+      "start_frame": null,
+      "frames": 30,
+      "transition_frames": 6,
+      "transition_style": "dissolve",
+      "framing": "fit",
+      "grade": "neutral"
+    },
+    {
+      "source_id": "cyan",
+      "start_frame": null,
+      "frames": 30,
+      "transition_frames": 6,
+      "transition_style": "dissolve",
+      "framing": "fit",
+      "grade": "neutral"
+    }
+  ]
+}

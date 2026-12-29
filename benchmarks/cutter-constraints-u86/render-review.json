@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "manifest_sha256": "100de16aa498f911e19511db2334db69b11051b18ba840be8fc948020a6f1ee3",
+  "shots": [
+    {
+      "asset": {
+        "file": "green.mp4",
+        "rights": "owned",
+        "rights_note": "Original synthetic solid-color fixture generated locally by U85; no external source.",
+        "sha256": "1f3de4ca5baa1a49d5ee7cdcc11f8f92ed3600974668c6b3149d244c6f55b385"
+      },
+      "frames": 30,
+      "framing": "fit",
+      "grade": "neutral",
+      "purpose": "Operator-specified shot 1: green",
+      "start_frame": 0,
+      "transition_frames": 0,
+      "transition_style": "cut",
+      "timeline_start_frame": 0
+    },
+    {
+      "asset": {
+        "file": "yellow.mp4",
+        "rights": "owned",
+        "rights_note": "Original synthetic solid-color fixture generated locally by U85; no external source.",
+        "sha256": "dc6a06ac920588e943fd1ef012b4f44ff9d23b9a8f7123895b5f200beeb5d977"
+      },
+      "frames": 30,
+      "framing": "fit",
+      "grade": "neutral",
+      "purpose": "Operator-specified shot 2: yellow",
+      "start_frame": 0,
+      "transition_frames": 6,
+      "transition_style": "dissolve",
+      "timeline_start_frame": 24
+    },
+    {
+      "asset": {
+        "file": "cyan.mp4",
+        "rights": "owned",
+        "rights_note": "Original synthetic solid-color fixture generated locally by U85; no external source.",
+        "sha256": "d18b4afe56859552ebb1f59293c9c011880cfe7e972d7e77c09680e2b023250e"
+      },
+      "frames": 30,
+      "framing": "fit",
+      "grade": "neutral",
+      "purpose": "Operator-specified shot 3: cyan",
+      "start_frame": 0,
+      "transition_frames": 6,
+      "transition_style": "dissolve",
+      "timeline_start_frame": 48
+    }
+  ],
+  "frames": 78,
+  "duration": 2.6,
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "format": "landscape",
+  "sha256": "5b83b4de614f330dafba7ef898f77cbbdb2efff79745d8a280dedd244287a316",
+  "source_audio": "omitted",
+  "narration": null,
+  "narration_loudness_target_lufs": null,
+  "uploaded": false
+}

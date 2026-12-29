@@ -1,0 +1,43 @@
+{
+  "schema": "freefall.cutter_handoff.v1",
+  "status": "source_bound_needs_review",
+  "input_sha256": "9313ef3de3aa1567f8c22e793c54a6579c64543144338347a91f38f6d5cd2c4a",
+  "candidate_sha256": "5c168c7db0c61d5b049e30f4de0ef104cef9b16631e974894aca5c2764dfa596",
+  "pair_sha256": "6d27c476d6437d7b0eee53b0265fc6c48ea3b08c0359a6430e1128c5b5961b01",
+  "review_sha256": "ce969bc9137498387c7b0c36561826434c00595ffd499756ae0a83098240b2f7",
+  "mapping_sha256": "f002f6bab5eb6b0d0939fddb337fc863bd5557ce9a8e60d28e9dab257deb421a",
+  "manifest_sha256": "100de16aa498f911e19511db2334db69b11051b18ba840be8fc948020a6f1ee3",
+  "asset_set_sha256": "a8ba89533a8d9d5c203e7cc417cedd4da53f8a5e4c06a182805c9f964392f212",
+  "frames": 78,
+  "fps": 30,
+  "source_checks": [
+    {
+      "id": "cyan",
+      "sha256": "d18b4afe56859552ebb1f59293c9c011880cfe7e972d7e77c09680e2b023250e",
+      "frames": 38,
+      "fps": 30
+    },
+    {
+      "id": "green",
+      "sha256": "1f3de4ca5baa1a49d5ee7cdcc11f8f92ed3600974668c6b3149d244c6f55b385",
+      "frames": 40,
+      "fps": 30
+    },
+    {
+      "id": "yellow",
+      "sha256": "dc6a06ac920588e943fd1ef012b4f44ff9d23b9a8f7123895b5f200beeb5d977",
+      "frames": 42,
+      "fps": 30
+    }
+  ],
+  "source_bytes_verified": true,
+  "rights_declared": true,
+  "rights_verified": false,
+  "artifact_verified": false,
+  "human_approved": false,
+  "approved_to_render": false,
+  "execution_authorized": false,
+  "rendered": false,
+  "uploaded": false,
+  "note": "Local source/frame verification and timeline preparation only; inspect the exact manifest and independently approve any render."
+}

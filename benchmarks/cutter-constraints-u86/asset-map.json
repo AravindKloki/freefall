@@ -1,0 +1,23 @@
+{
+  "assets": {
+    "green": {
+      "file": "green.mp4",
+      "sha256": "1f3de4ca5baa1a49d5ee7cdcc11f8f92ed3600974668c6b3149d244c6f55b385",
+      "rights": "owned",
+      "rights_note": "Original synthetic solid-color fixture generated locally by U85; no external source."
+    },
+    "yellow": {
+      "file": "yellow.mp4",
+      "sha256": "dc6a06ac920588e943fd1ef012b4f44ff9d23b9a8f7123895b5f200beeb5d977",
+      "rights": "owned",
+      "rights_note": "Original synthetic solid-color fixture generated locally by U85; no external source."
+    },
+    "cyan": {
+      "file": "cyan.mp4",
+      "sha256": "d18b4afe56859552ebb1f59293c9c011880cfe7e972d7e77c09680e2b023250e",
+      "rights": "owned",
+      "rights_note": "Original synthetic solid-color fixture generated locally by U85; no external source."
+    }
+  },
+  "narration": null
+}

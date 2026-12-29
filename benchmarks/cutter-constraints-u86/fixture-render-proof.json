@@ -1,0 +1,80 @@
+{
+  "schema": "freefall.cutter-constraints-u86.fixture.v1",
+  "input_sha256": "9313ef3de3aa1567f8c22e793c54a6579c64543144338347a91f38f6d5cd2c4a",
+  "requirements_sha256": "5093197bbf59c0a6e4278462d4884ec892abb2a8c0294f49a9ceb274af9e56bc",
+  "candidate_sha256": "5c168c7db0c61d5b049e30f4de0ef104cef9b16631e974894aca5c2764dfa596",
+  "constraint_pair_sha256": "13fcccbedd3c4e332e5b17e0ab0bfb274cb60e90efbf6671e50c84193a889ce3",
+  "contract_pair_sha256": "6d27c476d6437d7b0eee53b0265fc6c48ea3b08c0359a6430e1128c5b5961b01",
+  "compile_cli_seconds": 0.401,
+  "three_shot_exact": true,
+  "contract_valid_wrong_order_rejected": true,
+  "manifest_sha256": "100de16aa498f911e19511db2334db69b11051b18ba840be8fc948020a6f1ee3",
+  "asset_set_sha256": "a8ba89533a8d9d5c203e7cc417cedd4da53f8a5e4c06a182805c9f964392f212",
+  "source_hashes_unchanged": {
+    "green.mp4": "1f3de4ca5baa1a49d5ee7cdcc11f8f92ed3600974668c6b3149d244c6f55b385",
+    "yellow.mp4": "dc6a06ac920588e943fd1ef012b4f44ff9d23b9a8f7123895b5f200beeb5d977",
+    "cyan.mp4": "d18b4afe56859552ebb1f59293c9c011880cfe7e972d7e77c09680e2b023250e"
+  },
+  "missing_approval_refused": true,
+  "stale_approval_refused": true,
+  "replay_refused": true,
+  "development_fixture_only_permit": true,
+  "human_approval_claimed": false,
+  "render_seconds": 4.058,
+  "decoded_frames": 78,
+  "duration_seconds": 2.6,
+  "fps": 30,
+  "width": 1280,
+  "height": 720,
+  "audio_streams": 0,
+  "pure_green_initial_hold": true,
+  "pure_yellow_middle_hold": true,
+  "pure_cyan_final_hold": true,
+  "sample_frames": {
+    "0": [
+      1,
+      128,
+      1
+    ],
+    "23": [
+      1,
+      128,
+      1
+    ],
+    "27": [
+      128,
+      191,
+      0
+    ],
+    "35": [
+      255,
+      255,
+      0
+    ],
+    "47": [
+      255,
+      255,
+      0
+    ],
+    "51": [
+      128,
+      255,
+      128
+    ],
+    "60": [
+      0,
+      255,
+      255
+    ],
+    "77": [
+      0,
+      255,
+      255
+    ]
+  },
+  "both_dissolve_interiors_mixed": true,
+  "output_sha256": "5b83b4de614f330dafba7ef898f77cbbdb2efff79745d8a280dedd244287a316",
+  "model_calls": 0,
+  "hosted_calls": 0,
+  "uploaded": false
+}

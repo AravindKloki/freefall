@@ -1,0 +1,43 @@
+{
+  "schema": "freefall.cutter.constraints.receipt.v1",
+  "status": "constraints_rejected",
+  "input_sha256": "9313ef3de3aa1567f8c22e793c54a6579c64543144338347a91f38f6d5cd2c4a",
+  "requirements_sha256": "5093197bbf59c0a6e4278462d4884ec892abb2a8c0294f49a9ceb274af9e56bc",
+  "candidate_sha256": "a1bfb4caa3d73672e896c7ee9bb2a6a2efa512979bc95d906484fbe5a9fb45bd",
+  "pair_sha256": "93d173a8e41e16942f4beed2041b144fc48616129ac25dde56fd1f7557a0360c",
+  "constraint_pair_sha256": "81b7c6e712aa480e493799d715fefb363ce652f1a3c51f5df6a6b5b56d44aeec",
+  "contract_valid": true,
+  "constraints_valid": false,
+  "constraint_issues": [
+    "shot 2: source_id differs",
+    "shot 3: source_id differs"
+  ],
+  "compiled_without_model": false,
+  "contract_review": {
+    "schema": 1,
+    "role": "cutter",
+    "input_sha256": "9313ef3de3aa1567f8c22e793c54a6579c64543144338347a91f38f6d5cd2c4a",
+    "candidate_sha256": "a1bfb4caa3d73672e896c7ee9bb2a6a2efa512979bc95d906484fbe5a9fb45bd",
+    "pair_sha256": "93d173a8e41e16942f4beed2041b144fc48616129ac25dde56fd1f7557a0360c",
+    "status": "contract_valid_needs_review",
+    "contract_valid": true,
+    "contract_issues": [],
+    "source_sha256s": [
+      "1f3de4ca5baa1a49d5ee7cdcc11f8f92ed3600974668c6b3149d244c6f55b385",
+      "dc6a06ac920588e943fd1ef012b4f44ff9d23b9a8f7123895b5f200beeb5d977",
+      "d18b4afe56859552ebb1f59293c9c011880cfe7e972d7e77c09680e2b023250e"
+    ],
+    "artifact_verified": false,
+    "human_approved": false,
+    "approved_to_execute": false,
+    "approved_to_render": false,
+    "approved_to_publish": false,
+    "approved_for_training": false,
+    "note": "Contract validation only; inspect actual sources, artifact, rights and user approval separately."
+  },
+  "artifact_verified": false,
+  "human_approved": false,
+  "execution_authorized": false,
+  "executed": false,
+  "note": "Exact operator-specified constraints only; not free-text comprehension, source verification, creative quality or human approval."
+}

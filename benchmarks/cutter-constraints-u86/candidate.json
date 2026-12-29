@@ -1,0 +1,34 @@
+{
+  "shots": [
+    {
+      "source_id": "green",
+      "start_frame": 0,
+      "frames": 30,
+      "transition_frames": 0,
+      "transition_style": "cut",
+      "framing": "fit",
+      "grade": "neutral",
+      "purpose": "Operator-specified shot 1: green"
+    },
+    {
+      "source_id": "yellow",
+      "start_frame": 0,
+      "frames": 30,
+      "transition_frames": 6,
+      "transition_style": "dissolve",
+      "framing": "fit",
+      "grade": "neutral",
+      "purpose": "Operator-specified shot 2: yellow"
+    },
+    {
+      "source_id": "cyan",
+      "start_frame": 0,
+      "frames": 30,
+      "transition_frames": 6,
+      "transition_style": "dissolve",
+      "framing": "fit",
+      "grade": "neutral",
+      "purpose": "Operator-specified shot 3: cyan"
+    }
+  ]
+}
