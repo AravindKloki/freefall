@@ -495,3 +495,21 @@ def test_companion_worker_handshake_is_checked_both_staged_and_installed():
         assert '$Worker.result.motion_timeline_profiles -notcontains "vertical-hd"' in script
         assert '$Worker.result.actions -notcontains "review_editorial"' in script
         assert '$Worker.result.actions -notcontains "review_narrative"' in script
+
+
+def test_signed_companion_package_smoke_checked_at_both_stages():
+    for script in (SCRIPT, CHECK):
+        assert '$Worker.result.request_authentication -ne "trusted-local-only"' in script
+        assert "$Worker.result.signed_envelope_version -ne 1" in script
+        assert "& $Python -I -B -m freefall.package_smoke" in script
+        assert 'throw "bundled package smoke check failed"' in script
+
+
+def test_installed_style_package_smoke_process():
+    done = subprocess.run([sys.executable, "-I", "-B", "-m", "freefall.package_smoke"],
+                          capture_output=True, timeout=120)
+    assert done.returncode == 0, done.stderr
+    result = json.loads(done.stdout)
+    assert result["status"] == "passed"
+    assert result["signed_handshake"] and result["replay_rejected"] and result["unsigned_rejected"]
+    assert result["menu_open_quit"] and not result["native_client_started"] and not result["network_used"]

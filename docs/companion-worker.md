@@ -204,3 +204,19 @@ transport must still provide authentication, encryption, private isolation,
 request and queue limits and cancellation. Native mobile-to-PC pairing,
 Windows ACL/installation on the actual device, and MGC compatibility
 remain acceptance gates. No changes to the MGC app.
+
+### Installed-package smoke check
+
+The Windows MSI staging and post-install checks also run:
+```powershell
+& $python -I -B -m freefall.package_smoke
+```
+It imports the current workflow modules and packaged JSON data, generates an
+ephemeral synthetic signing key and private temporary store, launches the
+actual installed worker with a signed capabilities request, verifies replay
+and unsigned rejection, and opens/quits the Windows menu using a dummy
+client file. It does not start a native client, use a model, access a real
+phone/account, connect to a network, or create credentials outside the
+temporary store. This catches missing bundled SQLite/Ed25519/authorization
+dependencies before MSI handoff. The check is not proof of a live MGC
+connection or a validated Windows installation until it runs there.
