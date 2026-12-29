@@ -261,3 +261,32 @@ website login, provider network request, API cost or creative-quality claim.
 The U84 scoped regression passed 75 tests and 5 subtests; Ruff passed. The
 actual four-member CLI packet round-trip proof is
 [here](../benchmarks/manual-council-u84/README.md).
+
+## U87: optional exact cutter requirements before deliberation
+
+For cutter tasks with explicitly selected machine-readable requirements,
+add both `--requirements requirements.json` and
+`--requirements-sha256 EXACT_REQUIREMENTS_SHA` to the existing
+`cutter-council` command. See [U86 requirements schema](specialist-proposal-gate.md#u86-explicit-cutter-constraints-timing-and-order-review-only).
+They must bind the same exact reviewed cutter input and pass the existing
+contract before any provider call. This pilot accepts up to four required
+shots. The exact requirements and task are sent only to the selected
+council members under the existing explicit hosted consent rules;
+do not include secrets or private material in hosted packets.
+
+The local schema couples required duration and source bounds; a separate
+exact semantic check verifies order, transitions, grade, framing and other
+specified fields. With `--plain-local`, the independent check still applies.
+Only proposals passing both checks are shown to peers or eligible for
+selection. If no proposal satisfies the requirements, there is no selected
+candidate and no fallback; constraints and input bytes are checked through
+the entire deliberation. The receipt carries the requirement hash and
+constraint-pair hash, not human authorization. For fully specified timing,
+U86 deterministic compilation is much faster and needs no model.
+
+[U87 actual model proof](../benchmarks/cutter-requirements-u87/README.md):
+the exact failed U85 three-shot synthetic case, same 4B model and local
+runtime, with the explicitly selected U86 requirements. One model call in
+94.475s passed the existing contract and independent semantic check.
+U86 deterministic compilation solved the same timing constraints without
+model calls in 0.401s. No training or render permission was inferred.

@@ -192,3 +192,68 @@ def test_cli_exact_input_path_and_inert_output(tmp_path, monkeypatch, capsys):
     assert cli.main(["cutter-council", "--input", str(p), "--input-sha256", sp.input_sha256(p)]) == 0
     receipt = json.loads(capsys.readouterr().out)
     assert receipt["input_sha256"] == sp.input_sha256(p) and not receipt["executed"]
+
+
+def exact_requirements(tmp_path, fixture_record):
+    from freefall.cutter_constraints import FIELDS, SCHEMA
+
+    p = write(tmp_path / "pinned-input.json", fixture_record["input"])
+    required = {"schema": SCHEMA, "input_sha256": sp.input_sha256(p),
+                "shots": [{k: s[k] for k in FIELDS} for s in fixture_record["candidate"]["shots"]]}
+    req = write(tmp_path / "requirements.json", required)
+    return p, req, required
+
+
+def test_exact_requirements_filter_contract_valid_but_wrong_candidate(tmp_path):
+    record = fixture()
+    p, req, required = exact_requirements(tmp_path, record)
+    good = copy.deepcopy(record["candidate"])
+    bad = copy.deepcopy(good)
+    bad["shots"][0]["grade"] = "studio" if good["shots"][0]["grade"] != "studio" else "neutral"
+    calls = []
+    scripts = {"ollama:bad": [bad], "ollama:good": [good], "ollama:other": [
+        good, {"preferred": "P2", "critique": ["Matches exact timing"]}]}
+    scripts["ollama:good"].append({"preferred": "P2", "critique": ["Matches selected constraints"]})
+    result = asyncio.run(cc.convene_cutter(p, sp.input_sha256(p), list(scripts), Config(),
+        requirements_path=req, requirements_sha256=sp.input_sha256(req), structured_local=False,
+        factory=lambda s, c: Model(s, scripts[s], calls)))
+    assert result["checked"][0]["contract_valid"] and not result["checked"][0]["constraints_valid"]
+    assert result["checked"][0]["constraint_issues"] == ["shot 1: grade differs"]
+    assert [r["id"] for r in result["valid_candidates"]] == ["P2", "P3"]
+    assert [r["id"] for r in calls[-1][1]["proposals"]] == ["P2", "P3"]
+    assert calls[0][1]["reviewed_constraints"] == required
+    assert result["selected_candidate"]["requirements_sha256"] == sp.input_sha256(req)
+    assert len(result["selected_candidate"]["constraint_pair_sha256"]) == 64
+    assert not result["execution_authorized"]
+
+
+def test_requirements_hash_stale_prevents_provider_and_mid_call_aborts(tmp_path):
+    record = fixture()
+    p, req, _ = exact_requirements(tmp_path, record)
+    pin = sp.input_sha256(req)
+    req.write_text(req.read_text() + " ")
+    with pytest.raises(ValueError, match="changed"):
+        asyncio.run(cc.convene_cutter(p, sp.input_sha256(p), ["ollama:a"], Config(),
+            requirements_path=req, requirements_sha256=pin, factory=lambda *_: pytest.fail("contacted")))
+    pin = sp.input_sha256(req)
+    def mutate():
+        req.write_text(req.read_text() + " ")
+        return record["candidate"]
+    calls = []
+    with pytest.raises(ValueError, match="requirements changed"):
+        asyncio.run(cc.convene_cutter(p, sp.input_sha256(p), ["ollama:a"], Config(),
+            requirements_path=req, requirements_sha256=pin, factory=lambda s, c: Model(s, [mutate], calls)))
+    assert len(calls) == 1
+
+
+def test_required_schema_couples_range_to_exact_duration(tmp_path):
+    record = fixture()
+    p, req, required = exact_requirements(tmp_path, record)
+    required["shots"][0]["start_frame"] = None
+    _, _, clips = cc.ct.validate_cutter_input(record["input"])
+    props = cc._required_schema(required, clips)["json_schema"]["schema"]["properties"]["shots"]
+    assert props["minItems"] == props["maxItems"] == len(required["shots"])
+    first = props["items"]["anyOf"][0]["properties"]
+    n = required["shots"][0]["frames"]
+    assert first["frames"]["enum"] == [n]
+    assert first["start_frame"]["maximum"] == clips[required["shots"][0]["source_id"]]["frames"] - n

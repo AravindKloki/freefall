@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import creative_training as ct
+from . import cutter_constraints as constraints
 from . import editorial_timeline as ed
 from . import model_council as mc
 from . import specialist_proposal as sp
@@ -67,6 +68,31 @@ def _cutter_schema(fps: int, total: int, clips: dict) -> dict:
     }
 
 
+def _required_schema(requirements: dict, clips: dict) -> dict:
+    """Constrain individual source ranges; independently check shot order later."""
+    branches = []
+    for row in requirements["shots"]:
+        props = {}
+        for field in constraints.FIELDS:
+            value = row[field]
+            if field == "start_frame" and value is None:
+                props[field] = {"type": "integer", "minimum": 0, "maximum": clips[row["source_id"]]["frames"] - row["frames"]}
+            else:
+                props[field] = {"type": "integer" if type(value) is int else "string", "enum": [value]}
+        props["purpose"] = {"type": "string", "minLength": 1, "maxLength": 100}
+        branches.append({"type": "object", "properties": props, "required": list(props), "additionalProperties": False})
+    count = len(requirements["shots"])
+    return {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "required_cutter_decision", "strict": True,
+            "schema": {"type": "object", "properties": {
+                "shots": {"type": "array", "minItems": count, "maxItems": count, "items": {"anyOf": branches}}
+            }, "required": ["shots"], "additionalProperties": False},
+        },
+    }
+
+
 async def convene_cutter(
     input_path: Path,
     expected_sha256: str,
@@ -77,6 +103,8 @@ async def convene_cutter(
     metered: list[str] | None = None,
     timeout: float = 90,
     structured_local: bool = True,
+    requirements_path: Path | None = None,
+    requirements_sha256: str | None = None,
     factory: Callable[[str, Config], Provider] = get_provider,
 ) -> dict:
     """Generate proposed edit decisions, validate each exact response, rank only valid ones."""
@@ -101,11 +129,28 @@ async def convene_cutter(
         "supported_transitions": ["cut", *ed.TRANSITIONS],
     }
 
+    if (requirements_path is None) != (requirements_sha256 is None):
+        raise ConfigError("Exact requirements path and SHA-256 must be supplied together")
+    requirements = None
+    raw_requirements = None
+    instruction = INSTRUCTION
+    if requirements_path is not None:
+        raw_requirements, requirements_pin = constraints._exact(requirements_path, requirements_sha256)
+        requirements, _, _ = constraints._packet(raw_input, actual, raw_requirements)
+        if len(requirements["shots"]) > MAX_SHOTS:
+            raise ConfigError("Cutter council constraints exceed the bounded four-shot pilot")
+        schema = _required_schema(requirements, clips)
+        input_payload["reviewed_constraints"] = requirements
+        input_payload["requirements_sha256"] = requirements_pin
+        instruction += " The separately reviewed constraints are exact; keep their shot order and all specified fields."
+
     # A raw input is bound by exact file bytes; the model sees parsed JSON data
     # and the exact hash, never a file path. Recheck before each outbound call.
     def still_current():
         if sp.input_sha256(input_path) != actual:
             raise ValueError("Selected input changed during deliberation; discard all candidates")
+        if requirements_path is not None and sp.input_sha256(requirements_path) != requirements_pin:
+            raise ValueError("Selected requirements changed during deliberation; discard all candidates")
 
     providers = {}
     checked, valid, failures, reviews = [], [], [], []
@@ -119,10 +164,15 @@ async def convene_cutter(
             if member.route == "local" and structured_local and isinstance(provider, OpenAICompatibleProvider):
                 provider.response_format = schema
             calls += 1
-            raw = await mc._ask_raw(provider, INSTRUCTION, input_payload, timeout, max_tokens=MAX_TOKENS)
+            raw = await mc._ask_raw(provider, instruction, input_payload, timeout, max_tokens=MAX_TOKENS)
             # U78 gate uses exact unmodified wire bytes (including whitespace).
             receipt = sp.review_bytes("cutter", raw_input, raw.encode(), actual)
-            if receipt["contract_valid"]:
+            if requirements is not None:
+                constraint_review = constraints._outcome(requirements, raw_requirements, raw.encode(), receipt, compiled=False)
+                receipt = {**receipt, "constraints_valid": constraint_review["constraints_valid"],
+                           "constraint_issues": constraint_review["constraint_issues"],
+                           "requirements_sha256": requirements_pin, "constraint_pair_sha256": constraint_review["constraint_pair_sha256"]}
+            if receipt["contract_valid"] and receipt.get("constraints_valid", True):
                 candidate = sp._parse(raw.encode())
                 if redact_value(candidate) != candidate or redact(raw) != raw:
                     raise ValueError("credential pattern in provider output")
@@ -135,6 +185,8 @@ async def convene_cutter(
                         "candidate": candidate,
                         "candidate_json": raw,
                         "pair_sha256": receipt["pair_sha256"],
+                        **({"requirements_sha256": requirements_pin, "constraint_pair_sha256": receipt["constraint_pair_sha256"]}
+                           if requirements is not None else {}),
                     }
                 )
             checked.append({"id": ident, "member": member.spec, **receipt})
@@ -142,7 +194,7 @@ async def convene_cutter(
             failures.append({"member": member.spec, "stage": "proposal", "reason": type(exc).__name__})
         still_current()
     selected = None
-    status = "no_contract_valid_candidate"
+    status = "no_constraints_valid_candidate" if requirements is not None else "no_contract_valid_candidate"
     if len(valid) == 1:
         selected = valid[0]
         status = "single_contract_valid_needs_review"
@@ -180,6 +232,7 @@ async def convene_cutter(
         "schema": "freefall.cutter_council.v1",
         "status": status,
         "input_sha256": actual,
+        **({"requirements_sha256": requirements_pin, "constraints_applied": True} if requirements is not None else {}),
         "members": [{"spec": m.spec, "route": m.route} for m in members],
         "calls": calls,
         "max_calls": mc.MAX_MEMBERS * 2,

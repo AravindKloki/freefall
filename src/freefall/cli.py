@@ -1766,6 +1766,8 @@ def build_parser() -> argparse.ArgumentParser:
     cutter.add_argument("--config", help="TOML config path")
     cutter.add_argument("--input", type=Path, required=True, help="reviewed cutter request JSON")
     cutter.add_argument("--input-sha256", required=True, help="exact reviewed request hash captured before inference")
+    cutter.add_argument("--requirements", type=Path, help="optional reviewed exact shot constraints shared with selected members")
+    cutter.add_argument("--requirements-sha256", help="exact hash of the selected constraints")
     cutter.add_argument("--member", action="append", help="vendor:model; repeat for up to four members")
     cutter.add_argument(
         "--allow-hosted",
@@ -2463,6 +2465,8 @@ def cmd_cutter_council(args):
                 metered=args.allow_api,
                 timeout=args.timeout,
                 structured_local=not args.plain_local,
+                requirements_path=args.requirements,
+                requirements_sha256=args.requirements_sha256,
             )
         finally:
             await aclose_all()
