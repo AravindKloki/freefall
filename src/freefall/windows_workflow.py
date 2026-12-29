@@ -38,6 +38,7 @@ MENU = """\nFreefall for Windows (preview)
   19. Suggest a subject-following crop (local tracking review)
   20. Detect a subject and suggest crop tracking (local review)
   21. Split at hard cuts and propose tracking per scene (local review)
+  22. Isolate a foreground subject as a transparent still (local review)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -505,6 +506,38 @@ def scene_tracking_menu() -> None:
         print(f"Scene tracking stopped: {exc}")
 
 
+def subject_mask_menu() -> None:
+    from .subject_masks import isolate
+
+    print("Single-frame transparent PNG draft only; source and timeline remain unchanged.")
+    try:
+        manifest = Path(input("Local timeline JSON: ").strip().strip('"'))
+        shot = int(input("Zero-based shot index: ").strip())
+        box_text = input("Source-pixel box x y width height (blank for auto detection): ").strip()
+        if box_text:
+            box = [int(v) for v in box_text.split()]
+            category = detector = None
+        else:
+            box = None
+            category = input("Subject class, e.g. car: ").strip()
+            detector = Path(input("Pinned local YOLOX ONNX path: ").strip().strip('"'))
+        model = Path(input("Pinned local EfficientSAM ONNX path: ").strip().strip('"'))
+        exclude = input("Optional background coordinates, x y pairs separated by commas: ").strip()
+        points = [[int(v) for v in pair.split()] for pair in exclude.split(",")] if exclude else []
+        ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
+        ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
+        output = Path(input("New cutout output directory: ").strip().strip('"'))
+        if input("Create only this local transparent still? Type CREATE: ").strip() != "CREATE":
+            print("Cancelled. Nothing was created.")
+            return
+        report = isolate(manifest, shot, model, output, ffmpeg, ffprobe,
+                         seed_box=box, category=category, detector_model=detector, exclude_points=points)
+        print(json.dumps(report, indent=2))
+        print("Review subject.png, mask.png and review.json before applying effects.")
+    except (ValueError, OSError, KeyError, TypeError, RecursionError, RuntimeError) as exc:
+        print(f"Subject mask stopped: {exc}")
+
+
 def motion_template_menu() -> None:
     from .motion_templates import CATALOG, CONTENT_TEMPLATES, SCENE_PREFERENCES, prepare_manifest, select_template
 
@@ -726,8 +759,11 @@ def menu(client: Path) -> int:
             if choice == "21":
                 scene_tracking_menu()
                 continue
+            if choice == "22":
+                subject_mask_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–21 or Q.")
+                print("Choose 1–22 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":
