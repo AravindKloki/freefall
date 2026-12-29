@@ -213,6 +213,27 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         return review_narrative_script(profile, script, narrative)
 
     @m.tool()
+    async def freefall_prepare_voice_cue(text: str, language: str, profile_id: str,
+                                         direction: str, aliases: list[dict] | None = None) -> dict:
+        """Prepare a bounded Tamil, English or mixed-script spoken cue with explicit
+        pronunciation aliases. Preserve the source transcript separately. No generation,
+        voice cloning, file access, automatic transliteration or paid service.
+        """
+        from ..voice_cue_tools import prepare_voice_cue
+
+        return prepare_voice_cue(text, language, profile_id, direction, aliases)
+
+    @m.tool()
+    async def freefall_review_voice_evidence(expected_text: str, asr_text: str, evidence: dict) -> dict:
+        """Compare an expected spoken cue to an actual caller-supplied ASR transcript
+        and hash-bound measured PCM evidence. Flag mismatch, clipping and loudness;
+        no file access, speech generation, inferred emotion or training approval.
+        """
+        from ..voice_cue_tools import review_voice_evidence
+
+        return review_voice_evidence(expected_text, asr_text, evidence)
+
+    @m.tool()
     async def freefall_motion_template_catalog() -> dict:
         """List the ten original editable local motion templates and selection roles."""
         from ..motion_templates import CATALOG, CONTENT_TEMPLATES, SCENE_PREFERENCES
