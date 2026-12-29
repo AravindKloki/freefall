@@ -36,6 +36,7 @@ MENU = """\nFreefall for Windows (preview)
   17. Review and export local creative training examples
   18. Prepare an editable motion template (10 original designs)
   19. Suggest a subject-following crop (local tracking review)
+  20. Detect a subject and suggest crop tracking (local review)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -459,6 +460,28 @@ def subject_tracking_menu() -> None:
         print(f"Subject tracking stopped: {exc}")
 
 
+def subject_detection_menu() -> None:
+    from .subject_detection import CATEGORIES, detect
+
+    print("Local visible-object proposals only; no identity detection or camera.")
+    try:
+        manifest = Path(input("Local timeline JSON: ").strip().strip('"'))
+        shot = int(input("Zero-based shot index: ").strip())
+        category = input("Subject class (" + ", ".join(sorted(CATEGORIES)) + "): ").strip()
+        model = Path(input("Pinned local YOLOX ONNX path: ").strip().strip('"'))
+        ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
+        ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
+        follow = input("Also propose crop tracking for a unique detection? Type FOLLOW (or blank): ").strip() == "FOLLOW"
+        if input("Analyze only this local shot? Type DETECT: ").strip() != "DETECT":
+            print("Cancelled. Nothing was created.")
+            return
+        report = detect(manifest, shot, category, model, ffmpeg, ffprobe, follow=follow)
+        print(json.dumps(report, indent=2))
+        print("Review proposed boxes and keys before option 11. Nothing applied or uploaded.")
+    except (ValueError, OSError, KeyError, TypeError, RecursionError, RuntimeError) as exc:
+        print(f"Subject detection stopped: {exc}")
+
+
 def motion_template_menu() -> None:
     from .motion_templates import CATALOG, CONTENT_TEMPLATES, SCENE_PREFERENCES, prepare_manifest, select_template
 
@@ -674,8 +697,11 @@ def menu(client: Path) -> int:
             if choice == "19":
                 subject_tracking_menu()
                 continue
+            if choice == "20":
+                subject_detection_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–19 or Q.")
+                print("Choose 1–20 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":
