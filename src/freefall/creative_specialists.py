@@ -61,7 +61,7 @@ def _animator(prompt, out):
     if not isinstance(out["layers"], list):
         raise ValueError("Animation layers required")
     for layer in out["layers"]:
-        if not isinstance(layer, dict) or layer.get("kind") not in ("rect", "ellipse", "text", "counter", "bar-chart"):
+        if not isinstance(layer, dict) or layer.get("kind") not in ("rect", "ellipse", "gradient", "text", "counter", "bar-chart"):
             raise ValueError("Only bounded asset-free original motion layers export")
         if layer.get("font") is not None or "asset" in layer:
             raise ValueError("Animator cannot choose any local or remote asset")

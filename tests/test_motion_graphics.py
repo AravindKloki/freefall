@@ -177,3 +177,42 @@ def test_trusted_backdrop_keeps_live_frame_and_existing_layers(tmp_path):
         mg.compose(plan, prepared, 0, backdrop=Image.new("RGB", (640, 360)))
     with pytest.raises(ValueError, match="decoded RGB"):
         mg.compose(plan, prepared, 0, backdrop=Image.new("RGBA", (1280, 720)))
+
+
+def test_original_gradient_mask_and_kinetic_stretch(tmp_path):
+    n = 30
+    base = dict(kind="gradient", width=720, height=1280, color="#102034", end_color="#304060", direction="vertical",
+                keyframes=[key(0, 360, 640), key(n - 1, 360, 640)])
+    rect = dict(kind="rect", width=200, height=100, color="#E9D050", radius=16,
+                keyframes=[key(0, 360, 640), key(n - 1, 360, 640)],
+                reveal=dict(direction="left", start_frame=0, end_frame=20, ease="linear"))
+    title = dict(kind="text", text="Signal", size=55, color="#FFFFFF", font=None,
+                 keyframes=[dict(key(0, 360, 250), stretch_x=.4, stretch_y=1.6),
+                            dict(key(14, 360, 250), stretch_x=1.2, stretch_y=.8),
+                            dict(key(n - 1, 360, 250), stretch_x=1, stretch_y=1)])
+    data = dict(version=1, format="vertical", frames=n, background="#000000", layers=[base, rect, title])
+    plan = mg.read_scene(save(tmp_path, data))
+    prepared = [mg._prepare(x) for x in plan["layers"]]
+    original = prepared[1].tobytes()
+    cache = {}
+    a, b, c = (mg.compose(plan, prepared, i, cache=cache) for i in (0, 10, 29))
+    assert a.getpixel((10, 10)) != a.getpixel((10, 1270))
+    assert a.getpixel((330, 640)) != (233, 208, 80)
+    assert b.getpixel((330, 640)) == (233, 208, 80)
+    assert b.getpixel((410, 640)) != (233, 208, 80)
+    assert c.getpixel((410, 640)) == (233, 208, 80)
+    assert prepared[1].tobytes() == original
+    assert mg.state_at(plan["layers"][2]["keyframes"], 14)["stretch_x"] == 1.2
+    assert mg.compose(plan, prepared, 10).tobytes() == b.tobytes()
+
+
+@pytest.mark.parametrize("invalid", [
+    {"direction": "eval", "start_frame": 0, "end_frame": 20, "ease": "linear"},
+    {"direction": "left", "start_frame": 20, "end_frame": 20, "ease": "linear"},
+    {"direction": "left", "start_frame": 0, "end_frame": 20, "ease": "hold"},
+])
+def test_invalid_reveal_refused(tmp_path, invalid):
+    data = fixture(tmp_path)
+    data["layers"][0]["reveal"] = invalid
+    with pytest.raises(ValueError):
+        mg.read_scene(save(tmp_path, data))

@@ -16,7 +16,7 @@ never claim model training or an external evaluation.
 | --- | --- | --- |
 | Director | Existing creator profile + evidence-reviewed story brief | Existing `beats` and `narrative`, validated against exact source IDs, mode and duration via story planner and narrative review. Substantive story issues cannot be approved. |
 | Cutter | Fixed clip-ID catalog and source hashes, timed transcript and cue/beat windows | Existing bounded cut/transition decisions, compiled separately to a native editorial timeline with operator-local asset map. |
-| Animator | Brief, output profile, exact frames, cue frames, style notes | Native asset-free scene v1, bounded original rect, ellipse, counter, text and chart layers. Uses existing scene validator, no generated scripts, paths, source media or fonts. |
+| Animator | Brief, output profile, exact frames, cue frames, style notes | Native asset-free scene v1, bounded original rect, ellipse, gradient, counter, text and chart layers. Uses existing scene validator, no generated scripts, paths, source media or fonts. |
 | Voice Actor | Exact spoken text, language, 30/60 FPS, cue frames, acting intent | Text unchanged, voice method (`neural`, `human`, `non-neural`), emotion direction, descriptive performance guidance, indexed pauses/emphasis and measured 48k audio samples. A take exceeding the cue or a non-neural take cannot pass professional acceptance; they can be actual rejected alternatives. |
 | Composer | Brief, mood, exact 30/60 FPS and frame count, beat and reviewed narration windows | Original native MIDI/WAV score schema, validated by existing score validator; no re-used songs or external audio. Duration matches exact video timebase. Originality/rights are declarations, not automatically certified. |
 | Reviewer | Specialist, actual artifact hash, task brief, observed evaluation evidence | Evaluator decision, exact dimension scores, critical checks, reason and bounded revision suggestions. An internally inconsistent approval cannot qualify; rejected decisions need actionable revisions. This does NOT grant render or publication approval. |
@@ -60,3 +60,41 @@ renders, collect explicit human scores and revisions, and freeze unseen projects
 Train only when each role has substantive data and appropriate measured compute;
 6GB laptop GPU is not an assumed frontier training machine. Per-role baseline
 vs tuned comparison must include human preferences and hard technical gates.
+
+## Narrative coherence and expressive speech curriculum
+
+- [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories)
+  (dataset card identifies CDLA-Sharing-1.0) and its
+  [research paper](https://arxiv.org/abs/2305.07759) are candidates for a
+  separate small-model coherence experiment, not a substitute for approved
+  professionally edited timelines. Study setup, escalation, payoff and
+  continuity on project-separated original stories. Check the license and
+  distribution obligations before any dataset use.
+- [Harvard Online's storytelling strategy overview](https://pll.harvard.edu/course/storytelling-strategy-narrative-and-ai)
+  informs original narrative evaluation dimensions, not copying course lessons.
+- [ElevenLabs speech](https://elevenlabs.io/docs/overview/capabilities/text-to-speech)
+  and [cloning requirements](https://elevenlabs.io/docs/eleven-creative/voices/voice-cloning)
+  are references for expressive performance and verified voice ownership.
+  [Sarvam Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul)
+  documents Tamil/Indian English and code-mixed inputs (Indic text in native
+  script, English in Latin script) and configurable personas. Audition the
+  language-specific voices independently before choosing a production provider.
+  [Hume audio expression measurement](https://dev.hume.ai/expression-measurement/docs/audio)
+  is a possible optional evaluation provider for perceived naturalness,
+  monotony and expression; its model scores are supplementary evidence,
+  not proof of subjective emotional state or human acceptance.
+- Collect consented, license-cleared high-quality utterances by recording
+  speaker, language, exact transcript, delivery style, pacing and pauses,
+  pronunciation, expressive context, acoustic conditions, and explicit
+  permitted training uses. Keep one person's speaker identity and recording
+  conditions coherent while varying delivery with explicit style labels;
+  record conversational backchannels and turn-taking separately for dialog
+  modeling. Partition speakers/projects appropriately for held-out evaluation.
+  Compare blind human preferences and pronunciation, intelligibility, timing,
+  noise/clipping, expressive fit, latency and cost versus original baselines;
+  never award automatic approval on a TTS or expression-model score alone.
+
+These are public reference capabilities, not connected or fine-tuned
+providers. Use explicit permission and terms review before sending private
+speech/audio or using an external service, and require verified speaker
+consent and suitable dataset rights before cloning or training.
