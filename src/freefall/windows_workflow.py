@@ -39,6 +39,7 @@ MENU = """\nFreefall for Windows (preview)
   20. Detect a subject and suggest crop tracking (local review)
   21. Split at hard cuts and propose tracking per scene (local review)
   22. Isolate a foreground subject as a transparent still (local review)
+  23. Validate a model-proposed creative decision (local review only)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -538,6 +539,27 @@ def subject_mask_menu() -> None:
         print(f"Subject mask stopped: {exc}")
 
 
+
+def specialist_proposal_menu() -> None:
+    from .creative_specialists import ROLES
+    from .specialist_proposal import input_sha256, review
+
+    print("Review a model proposal against the exact local input. No execution, rendering or approval.")
+    try:
+        role = input("Creative role (" + ", ".join(ROLES) + "): ").strip()
+        prompt = Path(input("Exact local role input JSON: ").strip().strip('"'))
+        pinned = input_sha256(prompt)
+        print("Input SHA-256:", pinned)
+        given = input("Expected input SHA-256 captured before model inference (required): ").strip()
+        candidate = Path(input("Local raw model candidate JSON: ").strip().strip('"'))
+        if input("Review this exact pair? Type REVIEW: ").strip() != "REVIEW":
+            print("Cancelled. Nothing was changed.")
+            return
+        print(json.dumps(review(role, prompt, candidate, given), indent=2))
+    except (ValueError, OSError, TypeError, KeyError, RecursionError) as exc:
+        print(f"Proposal review stopped: {exc}")
+
+
 def motion_template_menu() -> None:
     from .motion_templates import CATALOG, CONTENT_TEMPLATES, SCENE_PREFERENCES, prepare_manifest, select_template
 
@@ -762,8 +784,11 @@ def menu(client: Path) -> int:
             if choice == "22":
                 subject_mask_menu()
                 continue
+            if choice == "23":
+                specialist_proposal_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–22 or Q.")
+                print("Choose 1–23 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":

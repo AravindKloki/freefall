@@ -50,3 +50,7 @@ The U63 two-stage planning adapter was evaluated against 18 frozen unseen projec
 ## U77 constrained stronger-model pilot
 
 Pinned Qwen2.5-1.5B Q4_K_M with explicit role schemas passed 6/6 schema shapes and 2/6 narrow core checks on the first project of the existing frozen benchmark. The same six previously failed schema and core checks under both tiny model variants. These are combined model/prompt/grammar changes, not a clean model-only comparison. Do not deploy; stronger models and independent deterministic semantic validation are still needed. See [pilot](../scripts/creative-instruction-pilot/QWEN_BASELINE.md). No weight training or Windows hardware test.
+
+## U78 model proposal review
+
+Existing production specialist contracts now validate untrusted exact JSON proposals against an input hash captured before inference (menu 23/CLI). A real Qwen native cutter answer was refused because its second source range exceeded the clip inventory; its retry overshot the target duration and was also refused. A manually constructed valid control passed contract checks only; no permissions or artifact quality were inferred. See [review gate](specialist-proposal-gate.md).
