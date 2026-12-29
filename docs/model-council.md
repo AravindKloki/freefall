@@ -290,3 +290,36 @@ runtime, with the explicitly selected U86 requirements. One model call in
 94.475s passed the existing contract and independent semantic check.
 U86 deterministic compilation solved the same timing constraints without
 model calls in 0.401s. No training or render permission was inferred.
+
+## U92: read-only local Ollama model inventory
+
+Run `freefall local-model-inventory` before choosing local council members.
+This independent command makes exactly one bounded GET to the fixed
+`http://127.0.0.1:11434/api/tags` endpoint documented by
+[Ollama](https://docs.ollama.com/api/tags); ignores proxy environment
+configuration, refuses redirects and compressed/oversized responses, and
+does not load Freefall account configuration, call inference, download or
+install a model, or send a task. No remote endpoint override is offered.
+
+The output lists conservative candidate member strings, reported digest,
+storage size, parameter and quantization metadata (if safe), with a response
+hash. Known cloud/remote markers, malformed identities, missing digests,
+non-GGUF rows, and zero-size entries are excluded, not treated as installed
+local candidates. Duplicate model identities fail the inventory; untrusted
+metadata outside the bounded allowlist is not displayed. An empty inventory or
+unavailable local service is valid information, not permission to fall back.
+
+This is **metadata reported by the local server**, not proof of the file
+content, actual inference locality, GPU fit, model accuracy or zero-cost
+inference. A local server can proxy requests and metadata can be forged.
+Use only a personally trusted, offline-capable local server/model; verify the
+actual local setup independently before sharing any task. The frontend must
+still explicitly select members and use the existing review-only council.
+No provider authentication or model execution is inferred from this receipt.
+
+The actual CLI was exercised in three real child processes against an
+isolated loopback synthetic HTTP fixture: two candidate models, two known
+cloud aliases excluded, redirect and duplicate-field responses refused.
+See `benchmarks/local-model-inventory-u92/wire-proof.json`. This verified
+transport, not actual model installation on the user's laptop. Optional
+Windows frontend model chooser integration remains separate.

@@ -1,0 +1,84 @@
+{
+  "schema": "freefall.local-model-inventory-wire.u92",
+  "actual_subprocesses": 3,
+  "fixture_only": true,
+  "local_http_requests": [
+    {
+      "method": "GET",
+      "path": "/api/tags",
+      "authorization_sent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/tags",
+      "authorization_sent": false
+    },
+    {
+      "method": "GET",
+      "path": "/api/tags",
+      "authorization_sent": false
+    }
+  ],
+  "receipts": [
+    {
+      "schema": "freefall.local-model-inventory.v1",
+      "status": "available",
+      "endpoint": "http://127.0.0.1:11434/api/tags",
+      "models": [
+        {
+          "member": "ollama:qwen3:4b",
+          "model": "qwen3:4b",
+          "reported_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "reported_size_bytes": 2497280256,
+          "reported_parameter_size": "4.0B",
+          "reported_quantization": "Q4_K_M"
+        },
+        {
+          "member": "ollama:smollm2:135m",
+          "model": "smollm2:135m",
+          "reported_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "reported_size_bytes": 100000000,
+          "reported_parameter_size": "4.0B",
+          "reported_quantization": "Q4_K_M"
+        }
+      ],
+      "excluded_count": 2,
+      "response_sha256": "bd53b50a2d62123ca83960178de3bc8abab4d5d704c50cdf7dbc719c555f13e1",
+      "model_contents_verified": false,
+      "offline_inference_verified": false,
+      "model_requested": false,
+      "download_requested": false,
+      "execution_authorized": false
+    },
+    {
+      "schema": "freefall.local-model-inventory.v1",
+      "status": "unavailable",
+      "endpoint": "http://127.0.0.1:11434/api/tags",
+      "models": [],
+      "excluded_count": 0,
+      "response_sha256": null,
+      "model_contents_verified": false,
+      "offline_inference_verified": false,
+      "model_requested": false,
+      "download_requested": false,
+      "execution_authorized": false
+    },
+    {
+      "schema": "freefall.local-model-inventory.v1",
+      "status": "unavailable",
+      "endpoint": "http://127.0.0.1:11434/api/tags",
+      "models": [],
+      "excluded_count": 0,
+      "response_sha256": null,
+      "model_contents_verified": false,
+      "offline_inference_verified": false,
+      "model_requested": false,
+      "download_requested": false,
+      "execution_authorized": false
+    }
+  ],
+  "elapsed_seconds": 1.13,
+  "actual_ollama_or_model_inference": false,
+  "external_request_observed": false,
+  "paid_or_hosted_account_used": false
+}

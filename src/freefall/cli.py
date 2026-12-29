@@ -1723,6 +1723,9 @@ def build_parser() -> argparse.ArgumentParser:
         )
         sp.add_argument("--capture-backend", default="auto", choices=["auto", "sck", "mss"])
 
+    inventory = sub.add_parser("local-model-inventory", help="list reported installed Ollama models; no inference or download")
+    inventory.set_defaults(func=cmd_local_model_inventory)
+
     council = sub.add_parser("council", help="text-only multi-model proposal and peer review (never executes)")
     council.add_argument("--config", help="TOML config path")
     council.add_argument("--member", action="append", help="vendor:model; repeat for up to four members")
@@ -2393,6 +2396,12 @@ def _council_task(args) -> str:
     if any(ord(ch) < 32 and ch not in "\r\n\t" for ch in task) or "\x7f" in task:
         raise ConfigError("Council task contains unsupported control characters")
     return task
+
+
+def cmd_local_model_inventory(args):
+    from .local_model_inventory import main as inventory_main
+
+    return inventory_main()
 
 
 def cmd_council(args):
