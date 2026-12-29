@@ -37,6 +37,7 @@ MENU = """\nFreefall for Windows (preview)
   18. Prepare an editable motion template (10 original designs)
   19. Suggest a subject-following crop (local tracking review)
   20. Detect a subject and suggest crop tracking (local review)
+  21. Split at hard cuts and propose tracking per scene (local review)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -482,6 +483,28 @@ def subject_detection_menu() -> None:
         print(f"Subject detection stopped: {exc}")
 
 
+def scene_tracking_menu() -> None:
+    from .scene_tracking import propose
+    from .subject_detection import CATEGORIES
+
+    print("Review hard-cut and fresh subject-tracking proposals. Nothing is automatically applied.")
+    try:
+        manifest = Path(input("Local timeline JSON: ").strip().strip('"'))
+        shot = int(input("Zero-based shot index: ").strip())
+        category = input("Subject class (" + ", ".join(sorted(CATEGORIES)) + "): ").strip()
+        model = Path(input("Pinned local YOLOX ONNX path: ").strip().strip('"'))
+        ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
+        ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
+        if input("Analyze this local shot and cuts? Type ANALYZE: ").strip() != "ANALYZE":
+            print("Cancelled. Nothing was created.")
+            return
+        report = propose(manifest, shot, category, model, ffmpeg, ffprobe)
+        print(json.dumps(report, indent=2))
+        print("Review cuts and candidate replacement shots in a new plan before option 11.")
+    except (ValueError, OSError, KeyError, TypeError, RecursionError, RuntimeError) as exc:
+        print(f"Scene tracking stopped: {exc}")
+
+
 def motion_template_menu() -> None:
     from .motion_templates import CATALOG, CONTENT_TEMPLATES, SCENE_PREFERENCES, prepare_manifest, select_template
 
@@ -700,8 +723,11 @@ def menu(client: Path) -> int:
             if choice == "20":
                 subject_detection_menu()
                 continue
+            if choice == "21":
+                scene_tracking_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–20 or Q.")
+                print("Choose 1–21 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":

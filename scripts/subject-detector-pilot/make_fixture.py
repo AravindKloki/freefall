@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 PHOTO_SHA = "38f8fc2878f59c13f3f16da8dc449a1239591ece8c056da56ea3a4a128d412d1"
 
 
-def make(photo: Path, output: Path, ffmpeg: Path):
+def make(photo: Path, output: Path, ffmpeg: Path, *, scene_cuts=False):
     import cv2
     import numpy as np
 
@@ -36,13 +36,26 @@ def make(photo: Path, output: Path, ffmpeg: Path):
     with TemporaryDirectory(prefix=".detect-fixture-", dir=output.parent) as tmp:
         root = Path(tmp) / "clips"
         root.mkdir()
-        for name in ("moving", "two", "empty"):
+        names = ("cut-both", "cut-missing", "rapid-cut") if scene_cuts else ("moving", "two", "empty")
+        for name in names:
             raw_path = root / (name + ".rgb")
             with raw_path.open("wb") as f:
-                for i in range(35):
+                for i in range(55 if scene_cuts else 35):
                     frame = np.full((540, 960, 3), 48, np.uint8)
                     frame[280:, :, :] = 72
                     frame[390:397, :, :] = 180
+                    if scene_cuts:
+                        cut = 5 if name == "rapid-cut" else 25
+                        if i < cut:
+                            x = 60 + 7 * i
+                            frame[200:291, x : x + 200] = car
+                        else:
+                            frame[:, :, :] = (206, 196, 180)
+                            frame[280:, :, :] = (180, 168, 130)
+                            frame[400:407, :, :] = (62, 70, 85)
+                            if name != "cut-missing":
+                                x = 665 - 7 * (i - cut)
+                                frame[220:311, x : x + 200] = car
                     if name in ("moving", "two"):
                         x = 60 + 9 * i if name == "moving" else 80
                         frame[200:291, x : x + 200] = car
@@ -97,8 +110,14 @@ def make(photo: Path, output: Path, ffmpeg: Path):
                 "grade": "neutral",
                 "purpose": "Technical detector test",
             }
+            if scene_cuts:
+                asset["rights_note"] = "CC0 OwlCacone via Wikimedia Commons; translated photo in synthetic scenes"
+                shot.update(start_frame=2, frames=50, purpose="Technical cut scene")
+                neighbor = {**shot, "frames": 15, "framing": "fit", "purpose": "Unchanged neighboring shot"}
+            else:
+                neighbor = shot
             (root / (name + ".json")).write_text(
-                json.dumps({"version": 1, "format": "vertical", "shots": [shot, shot], "narration": None}),
+                json.dumps({"version": 1, "format": "vertical", "shots": [shot, neighbor], "narration": None}),
                 encoding="utf-8",
             )
         root.rename(output)
@@ -109,5 +128,6 @@ if __name__ == "__main__":
     p.add_argument("--photo", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--ffmpeg", type=Path, required=True)
+    p.add_argument("--scene-cuts", action="store_true")
     a = p.parse_args()
-    make(a.photo, a.output, a.ffmpeg)
+    make(a.photo, a.output, a.ffmpeg, scene_cuts=a.scene_cuts)
