@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 
 from . import data_chart as dc
 from . import editorial_timeline as ed
@@ -78,7 +78,10 @@ def _keyframes(raw, frames, extent=1280):
         raise ValueError("Each layer needs 2–24 keyframes")
     keys = []
     for key in raw:
-        _fields(key, "frame x y scale rotation opacity ease", "keyframe")
+        if not isinstance(key, dict):
+            raise ValueError("Invalid keyframe")
+        extras = set(key) & {"stretch_x", "stretch_y"}
+        _fields(key, "frame x y scale rotation opacity ease " + " ".join(sorted(extras)), "keyframe")
         frame = _int(key["frame"], 0, frames - 1, "keyframe index")
         if keys and frame <= keys[-1]["frame"]:
             raise ValueError("Keyframes must increase strictly")
@@ -90,6 +93,8 @@ def _keyframes(raw, frames, extent=1280):
                 x=_num(key["x"], -extent, extent * 2, "x"),
                 y=_num(key["y"], -extent, extent * 2, "y"),
                 scale=_num(key["scale"], 0.05, 2, "scale"),
+                stretch_x=_num(key.get("stretch_x", 1), 0.25, 2, "horizontal stretch"),
+                stretch_y=_num(key.get("stretch_y", 1), 0.25, 2, "vertical stretch"),
                 rotation=_num(key["rotation"], -360, 360, "rotation"),
                 opacity=_num(key["opacity"], 0, 1, "opacity"),
                 ease=key["ease"],
@@ -132,6 +137,7 @@ def read_scene(manifest: Path) -> dict:
         extra = {
             "rect": "width height color radius",
             "ellipse": "width height color",
+            "gradient": "width height color end_color direction",
             "text": "text size color font",
             "counter": "start end prefix suffix size color font",
             "image": "asset width height",
@@ -139,13 +145,27 @@ def read_scene(manifest: Path) -> dict:
         }.get(kind)
         if extra is None:
             raise ValueError("Unsupported motion layer")
-        _fields(layer, "kind keyframes " + extra, "layer")
+        _fields(layer, "kind keyframes " + extra + (" reveal" if "reveal" in layer else ""), "layer")
         item = {**layer, "keyframes": _keyframes(layer["keyframes"], frames, extent)}
-        if kind in {"rect", "ellipse", "image"}:
+        if kind in {"rect", "ellipse", "image", "gradient"}:
             item["width"] = _int(layer["width"], 1, extent, "layer width")
             item["height"] = _int(layer["height"], 1, extent, "layer height")
         if kind not in {"image", "bar-chart"}:
             item["color"] = _color(layer["color"])
+        if kind == "gradient":
+            item["end_color"] = _color(layer["end_color"])
+            if layer["direction"] not in ("horizontal", "vertical", "radial"):
+                raise ValueError("Unsupported gradient direction")
+        if "reveal" in layer:
+            reveal = layer["reveal"]
+            _fields(reveal, "direction start_frame end_frame ease", "reveal mask")
+            if reveal["direction"] not in ("left", "right", "top", "bottom", "center"):
+                raise ValueError("Unsupported reveal direction")
+            first = _int(reveal["start_frame"], 0, frames - 2, "reveal start")
+            last = _int(reveal["end_frame"], first + 1, frames - 1, "reveal end")
+            if reveal["ease"] not in ("linear", "smooth", "ease-in", "ease-out"):
+                raise ValueError("Unsupported reveal easing")
+            item["reveal"] = dict(direction=reveal["direction"], start_frame=first, end_frame=last, ease=reveal["ease"])
         if kind == "bar-chart":
             item = dc.validate(item, frames, extent)
         elif kind == "rect":
@@ -224,7 +244,8 @@ def state_at(keys, frame):
     for a, b in zip(keys, keys[1:]):
         if frame <= b["frame"]:
             t = _eased((frame - a["frame"]) / (b["frame"] - a["frame"]), b["ease"])
-            return {k: a[k] + (b[k] - a[k]) * t for k in ("x", "y", "scale", "rotation", "opacity")}
+            return {k: a.get(k, 1) + (b.get(k, 1) - a.get(k, 1)) * t
+                    for k in ("x", "y", "scale", "rotation", "opacity", "stretch_x", "stretch_y")}
     raise ValueError("Frame outside scene")
 
 
@@ -255,6 +276,12 @@ def _prepare(layer):
                 _text_surface(f"{layer['prefix']}{n:,}{layer['suffix']}", font, layer["color"], layer["text_limit"])
             return font
         return _text_surface(layer["text"], font, layer["color"], layer["text_limit"])
+    if kind == "gradient":
+        ramp = Image.radial_gradient("L") if layer["direction"] == "radial" else Image.linear_gradient("L")
+        if layer["direction"] == "horizontal":
+            ramp = ramp.transpose(Image.Transpose.ROTATE_90)
+        return ImageOps.colorize(ramp, layer["color"], layer["end_color"]).resize(
+            (layer["width"], layer["height"]), Image.Resampling.BILINEAR).convert("RGBA")
     if kind == "image":
         with Image.open(io.BytesIO(_checked_bytes(layer["asset"]))) as im:
             if im.format not in {"PNG", "JPEG"} or im.width * im.height > 16_000_000 or getattr(im, "n_frames", 1) != 1:
@@ -269,6 +296,49 @@ def _prepare(layer):
         draw.rounded_rectangle(box, radius=layer["radius"], fill=(*layer["color"], 255))
     else:
         draw.ellipse(box, fill=(*layer["color"], 255))
+    return surface
+
+
+
+def _reveal_progress(layer, frame):
+    spec = layer.get("reveal")
+    if spec is None:
+        return 1.0
+    t = min(1.0, max(0.0, (frame - spec["start_frame"]) / (spec["end_frame"] - spec["start_frame"])))
+    return _eased(t, spec["ease"])
+
+
+def _mask_surface(surface, direction, progress):
+    # Multiply existing transparency rather than replacing it; never reveal
+    # transparent lettering or rounded-image corners as opaque pixels.
+    if progress >= 1.0:
+        return surface
+    w, h = surface.size
+    mask = Image.new("L", (w, h), 0)
+    draw = ImageDraw.Draw(mask)
+    if direction == "left":
+        right = round(w * progress) - 1
+        if right >= 0:
+            draw.rectangle((0, 0, right, h - 1), fill=255)
+    elif direction == "right":
+        left = w - round(w * progress)
+        if left < w:
+            draw.rectangle((left, 0, w - 1, h - 1), fill=255)
+    elif direction == "top":
+        bottom = round(h * progress) - 1
+        if bottom >= 0:
+            draw.rectangle((0, 0, w - 1, bottom), fill=255)
+    elif direction == "bottom":
+        top = h - round(h * progress)
+        if top < h:
+            draw.rectangle((0, top, w - 1, h - 1), fill=255)
+    else:
+        width = round(w * progress)
+        start = (w - width) // 2
+        if width:
+            draw.rectangle((start, 0, start + width - 1, h - 1), fill=255)
+    surface = surface.copy()
+    surface.putalpha(ImageChops.multiply(surface.getchannel("A"), mask))
     return surface
 
 
@@ -288,7 +358,8 @@ def compose(plan, prepared, frame, cache=None, *, backdrop=None):
         canvas = backdrop.convert("RGBA")
     for index, (layer, surface) in enumerate(zip(plan["layers"], prepared)):
         state = state_at(layer["keyframes"], frame)
-        if state["opacity"] <= 0:
+        reveal = _reveal_progress(layer, frame)
+        if state["opacity"] <= 0 or reveal <= 0:
             continue
         value = None
         if layer["kind"] == "counter":
@@ -296,7 +367,7 @@ def compose(plan, prepared, frame, cache=None, *, backdrop=None):
             value = round(layer["start"] + (layer["end"] - layer["start"]) * t)
         elif layer["kind"] == "bar-chart":
             value = min(layer["reveal_end"], max(layer["reveal_start"], frame))
-        key = (value, state["scale"], state["rotation"], state["opacity"])
+        key = (value, state["scale"], state["stretch_x"], state["stretch_y"], state["rotation"], state["opacity"], reveal)
         saved = cache.get(index) if cache is not None else None
         if saved is not None and saved[0] == key:
             surface = saved[1]
@@ -307,12 +378,15 @@ def compose(plan, prepared, frame, cache=None, *, backdrop=None):
                 surface = _text_surface(
                     f"{layer['prefix']}{value:,}{layer['suffix']}", surface, layer["color"], layer["text_limit"]
                 )
-            w, h = max(1, round(surface.width * state["scale"])), max(1, round(surface.height * state["scale"]))
+            w = max(1, round(surface.width * state["scale"] * state["stretch_x"]))
+            h = max(1, round(surface.height * state["scale"] * state["stretch_y"]))
             # Bound the worst-case rotated RGBA surface before allocation.
             if w * h > 16_000_000 or (state["rotation"] % 360 and (w + h) ** 2 > 32_000_000):
                 raise ValueError("Transformed layer exceeds pixel budget")
             if (w, h) != surface.size:
                 surface = surface.resize((w, h), Image.Resampling.LANCZOS)
+            if reveal < 1:
+                surface = _mask_surface(surface, layer["reveal"]["direction"], reveal)
             if state["rotation"] % 360:
                 surface = surface.rotate(-state["rotation"], resample=Image.Resampling.BICUBIC, expand=True)
             if state["opacity"] < 1:

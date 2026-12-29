@@ -33,6 +33,7 @@ MENU = """\nFreefall for Windows (preview)
   14. Compare normalized structural frame exports (read-only inputs)
   15. Edit exact paragraphs in a new local DOCX copy
   16. Inspect Unreal project descriptor and Content file inventory
+  17. Review and export local creative training examples
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -536,6 +537,36 @@ def game_project_menu() -> None:
         print(f"Unreal inventory stopped: {exc}")
 
 
+def creative_training_menu() -> None:
+    from .creative_training import inspect, export, compile_cutter
+
+    print("Offline human-reviewed examples only. No model training, uploads or rendering.")
+    try:
+        corpus = Path(input("Local creative corpus JSON: ").strip().strip('"'))
+        report = inspect(corpus)
+        print(json.dumps(report, ensure_ascii=True, indent=2))
+        choice = input("E: export dataset, C: compile Cutter timeline, Q: return: ").strip().upper()
+        if choice == "E":
+            output = Path(input("Fresh dataset output directory: ").strip().strip('"'))
+            if input("Export this exact reviewed data locally? Type EXPORT: ").strip() != "EXPORT":
+                print("Cancelled. Nothing was created.")
+                return
+            export(corpus, output, report["corpus_sha256"])
+            print("Dataset exported locally. No model weights trained.")
+        elif choice == "C":
+            ident = input("Cutter record identifier: ").strip()
+            mapping = Path(input("Local reviewed asset map JSON: ").strip().strip('"'))
+            output = Path(input("Fresh timeline JSON beside local assets: ").strip().strip('"'))
+            if input("Compile this decision without rendering? Type COMPILE: ").strip() != "COMPILE":
+                print("Cancelled. Nothing was created.")
+                return
+            result = compile_cutter(corpus, ident, mapping, output, report["corpus_sha256"])
+            print(json.dumps(result, indent=2))
+            print("Open the timeline in option 11 for separate local render review.")
+    except (OSError, ValueError, RecursionError, TypeError, KeyError, RuntimeError) as exc:
+        print(f"Creative training review stopped: {exc}")
+
+
 def menu(client: Path) -> int:
     """Run until the user quits, preserving the native client's safety gates."""
     try:
@@ -584,8 +615,11 @@ def menu(client: Path) -> int:
             if choice == "16":
                 game_project_menu()
                 continue
+            if choice == "17":
+                creative_training_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–16 or Q.")
+                print("Choose 1–17 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":

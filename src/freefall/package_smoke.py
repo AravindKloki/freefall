@@ -28,7 +28,7 @@ def smoke():
         "companion_approval", "companion_worker", "companion_auth", "music_score",
         "blender_lookdev", "blender_glb", "structural_review", "document_copy",
         "game_project", "unity_project", "app_mcp", "motion_graphics", "story_planner",
-        "news_discovery", "narration_mix", "windows_workflow",
+        "news_discovery", "narration_mix", "creative_training", "creative_specialists", "windows_workflow",
     )
     for name in sorted(set(modules)):
         importlib.import_module("freefall." + name)
@@ -79,7 +79,8 @@ def smoke():
                               input=b"q\n", capture_output=True, timeout=30, cwd=root)
         _require(menu.returncode == 0 and b"Preview a task" in menu.stdout
                  and b"Inspect Unreal project" in menu.stdout
-                 and b"Edit exact paragraphs" in menu.stdout, "installed menu did not open and quit")
+                 and b"Edit exact paragraphs" in menu.stdout
+                 and b"Review and export local creative training" in menu.stdout, "installed menu did not open and quit")
 
     return {"status": "passed", "freefall_version": __version__,
             "modules_imported": len(set(modules)), "catalogs_verified": 3,

@@ -221,3 +221,21 @@ This is a held-state/layer composition measurement, not overall encode,
 other scenes, GPU or laptop performance. 36 scoped chart/motion/companion/HD
 regression tests passed; 15 chart layout/security/receipt tests rerun after
 the glyph correction passed, and the final menu rendered and verified again.
+
+### Gradient, directional reveal, squash and stretch (update 56)
+
+Original native scene layers now support a two-color `gradient` with
+`direction` (`horizontal`, `vertical`, or `radial`), using the same bounded
+width, height and keyframes. Every layer can optionally provide a
+`reveal` object with `direction` (`left`, `right`, `top`, `bottom`,
+or `center`), inclusive `start_frame` and `end_frame`, and an existing
+supported easing value. It reveals pixels without changing underlying
+asset alpha. Optional keyframe `stretch_x` and `stretch_y` in [0.25, 2]
+default to 1 and interpolate with the existing timing/ease. Combined
+transformed dimensions remain bounded. Held reveal/stretch states may reuse
+the layer cache; cache equivalence and source-alpha preservation are tested.
+
+These primitives support self-authored visual rhythm, masked typography,
+layered backgrounds and elastic entrance motion. They do not by themselves
+establish professional design quality. Evaluate original renders against
+human-reviewed pacing, legibility, alignment, transitions and composition.
