@@ -185,3 +185,32 @@ def test_object_linked_into_other_scene_rejected(tmp_path, native_fixture):
     with pytest.raises(RuntimeError):
         ld.create_copy(exe, linked, save(tmp_path, recipe()), tmp_path / "refused.blend")
     assert bw._digest(linked) == before and not (tmp_path / "refused.blend").exists()
+
+
+def test_uv_attribute_changes_geometry_fingerprint(tmp_path, native_fixture):
+    """Use Blender's float2 attribute directly, retaining exact UV audit."""
+    exe, source = native_fixture
+    worker = Path(ld.__file__).with_name("blender_lookdev_worker.py")
+    script = tmp_path / "verify_uv.py"
+    script.write_text(
+        "import bpy, runpy\n"
+        f"geometry=runpy.run_path({str(worker)!r})['_geometry']\n"
+        "mesh=bpy.data.objects['Hero'].data\n"
+        "layer=mesh.uv_layers.active\n"
+        "assert len(layer.uv)==len(mesh.loops)>0\n"
+        "assert all(tuple(a.vector)==tuple(b.uv) for a,b in zip(layer.uv,layer.data))\n"
+        "before=geometry(mesh)\n"
+        "value=layer.uv[0].vector.copy()\n"
+        "layer.uv[0].vector.x+=0.125\n"
+        "assert geometry(mesh)!=before\n"
+        "layer.uv[0].vector=value\n"
+        "assert geometry(mesh)==before\n",
+        encoding="utf-8",
+    )
+    before = bw._digest(source)
+    subprocess.run(
+        [str(exe), "--background", "--factory-startup", "--disable-autoexec", "--python-exit-code", "1",
+         str(source), "--python", str(script)],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=90,
+    )
+    assert bw._digest(source) == before

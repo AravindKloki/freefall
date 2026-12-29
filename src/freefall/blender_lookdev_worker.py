@@ -33,7 +33,9 @@ def _geometry(mesh):
     feed(mesh.polygons, "loop_total", 1, "i")
     for uv in mesh.uv_layers:
         h.update(uv.name.encode("utf-8") + b"\0")
-        feed(uv.data, "uv", 2, "f")
+        # Blender 4 uses the dedicated float2 UV attribute collection.
+        # Avoid the deprecated MeshUVLoopLayer.data compatibility view.
+        feed(uv.uv, "vector", 2, "f")
     return h.hexdigest()
 
 
