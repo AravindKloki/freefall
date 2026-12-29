@@ -1,0 +1,176 @@
+{
+  "schema": "freefall.mithi.u88.integration-proof.v1",
+  "readiness": {
+    "edge": {
+      "ready": true,
+      "provider": "mithi-edge",
+      "checkpoint": "Oomni/mithi-v1-edge",
+      "revision": "7daa03162a35644293950c8db367d9690e9552ee",
+      "model_files_present": true,
+      "missing_dependencies": [],
+      "voices": [
+        "satvik",
+        "charvi",
+        "ahana",
+        "vaidehi",
+        "malini",
+        "jahnavi",
+        "anirban",
+        "nakul",
+        "vasant",
+        "siddhant"
+      ],
+      "languages": [
+        "en",
+        "ta"
+      ],
+      "device": "cpu",
+      "full_hash_verified_before_each_inference": true,
+      "inference_verified_in_this_readiness_call": false,
+      "style_control": "built-in voice and text punctuation; direction is review metadata, not an emotion control",
+      "romanized_tamil_automatic": false,
+      "mixed_script_tamil_english_supported_for_review": true
+    },
+    "flash": {
+      "ready": true,
+      "provider": "mithi-flash",
+      "checkpoint": "Oomni/mithi-v2-flash",
+      "revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+      "model_files_present": true,
+      "missing_dependencies": [],
+      "voices": [
+        "satvik",
+        "charvi",
+        "ahana",
+        "vaidehi",
+        "malini",
+        "jahnavi",
+        "anirban",
+        "nakul",
+        "vasant",
+        "siddhant"
+      ],
+      "languages": [
+        "en",
+        "ta"
+      ],
+      "device": "cpu",
+      "full_hash_verified_before_each_inference": true,
+      "inference_verified_in_this_readiness_call": false,
+      "style_control": "built-in voice and text punctuation; direction is review metadata, not an emotion control",
+      "romanized_tamil_automatic": false,
+      "mixed_script_tamil_english_supported_for_review": true,
+      "known_pronunciation_limitations": [
+        "Tamil ள / ɭ is mapped to l by the pinned frontend"
+      ]
+    }
+  },
+  "actual_cli_receipts": {
+    "cli-ta-ahana": {
+      "provider": "mithi-flash",
+      "generation_id": "9eeb4b268364f1a84fca72d9ae607b179b5e251afed4a1f237fb61256bf84796",
+      "profile_id": "ahana",
+      "direction": "warm",
+      "language": "ta",
+      "duration": 3.575,
+      "sample_rate": 24000,
+      "sandbox": false,
+      "style_control": "built-in voice and text punctuation; direction is review metadata, not an emotion control",
+      "sha256": "3cfeae82fd10e700527dc76d2b504f711a05fc5058c41ad0ff7ac15d890383f6",
+      "requires_listening_review": true,
+      "decoded_frames": 85800,
+      "mono_pcm16_verified": true
+    },
+    "cli-en-satvik": {
+      "provider": "mithi-flash",
+      "generation_id": "9f2b7afdd550bcce1e261443964a53c7a6204cdd01312ae7d1b1a8e393e7c686",
+      "profile_id": "satvik",
+      "direction": "neutral",
+      "language": "en",
+      "duration": 3.825,
+      "sample_rate": 24000,
+      "sandbox": false,
+      "style_control": "built-in voice and text punctuation; direction is review metadata, not an emotion control",
+      "sha256": "9efb6671e7563bec66570a67796bfe38241c43d8eb014d989e1fefe0d33b1642",
+      "requires_listening_review": true,
+      "mix_ready": {
+        "file": "take-48k.wav",
+        "sha256": "ee39e9f1b490026c2b9b108047567cd7f34630b721763de9a108f50d0c79295f",
+        "duration": 3.825,
+        "sample_rate": 48000,
+        "samples": 183600
+      },
+      "decoded_frames": 91800,
+      "mono_pcm16_verified": true
+    },
+    "cli-mixed-charvi": {
+      "provider": "mithi-flash",
+      "generation_id": "ec29e30be2379ced5f0bd72196bffb6840d5f8e56e93936c7c51517591593db2",
+      "profile_id": "charvi",
+      "direction": "warm",
+      "language": "ta",
+      "duration": 3.175,
+      "sample_rate": 24000,
+      "sandbox": false,
+      "style_control": "built-in voice and text punctuation; direction is review metadata, not an emotion control",
+      "sha256": "80ad3b27bcbf8e67a5e3e7ae00a7c863736fe58cad935761819934cbbac128fb",
+      "requires_listening_review": true,
+      "decoded_frames": 76200,
+      "mono_pcm16_verified": true
+    },
+    "cli-edge-final": {
+      "provider": "mithi-edge",
+      "generation_id": "6b656eb334f52f9c5cb656784d1bd6ab0d9b2696dbfaa8851d00f5e77b04982d",
+      "profile_id": "charvi",
+      "direction": "warm",
+      "language": "ta",
+      "duration": 3.625,
+      "sample_rate": 24000,
+      "sandbox": false,
+      "style_control": "built-in voice and text punctuation; direction is review metadata, not an emotion control",
+      "sha256": "76a6806952673acaec9fd6ac930e6b0530d35b0df9389f2e71897e0500afe225",
+      "requires_listening_review": true,
+      "decoded_frames": 87000,
+      "mono_pcm16_verified": true
+    },
+    "cli-flash-final": {
+      "provider": "mithi-flash",
+      "generation_id": "a4652cf1484851a204891d31df29e61b84fa5087710211ecd7b785001000423f",
+      "profile_id": "charvi",
+      "direction": "warm",
+      "language": "ta",
+      "duration": 3.55,
+      "sample_rate": 24000,
+      "sandbox": false,
+      "style_control": "built-in voice and text punctuation; direction is review metadata, not an emotion control",
+      "sha256": "6eef16bcf2baf204e8b887cc70ed81a50c87e3e1eab1ec31a9e1911358bd7f63",
+      "requires_listening_review": true,
+      "decoded_frames": 85200,
+      "mono_pcm16_verified": true
+    },
+    "cli-retroflex-final": {
+      "provider": "mithi-edge",
+      "generation_id": "f47fa0c1f6ad26a9e866d8ea80b1c42a9cbd80e7e1101a9288d71ce1aaa79384",
+      "profile_id": "satvik",
+      "direction": "neutral",
+      "language": "ta",
+      "duration": 4.05,
+      "sample_rate": 24000,
+      "sandbox": false,
+      "style_control": "built-in voice and text punctuation; direction is review metadata, not an emotion control; Tamil ள / ɭ lacks a distinct phoneme in both pinned frontends",
+      "sha256": "fac9e46c8c92ca6a6cda4f11beb199e02f7278d66ffdf6da4a3db991cb51f147",
+      "requires_listening_review": true,
+      "decoded_frames": 97200,
+      "mono_pcm16_verified": true
+    }
+  },
+  "romanized_only_tamil_refused_before_output": true,
+  "same_size_runner_tamper_refused_before_output": true,
+  "unit_regression_passed": 34,
+  "unit_regression_opt_in_skipped": 1,
+  "ruff_passed": true,
+  "new_weights_trained": false,
+  "human_listening_review": false,
+  "physical_windows_inference": false,
+  "paid_provider_called": false
+}

@@ -210,3 +210,64 @@ adapter uses public model API, no source or weights copied. The local provider
 contract/blocked model and direction mapping were tested, but real neural
 inference could not run in the current cloud due to gated model access and
 missing optional dependencies.
+
+### Free local Mithi Flash voice audition (U88)
+
+The explicitly selected `mithi-flash` preview is a CPU-only, optional
+[Oomni Mithi v2 Flash](https://huggingface.co/Oomni/mithi-v2-flash/tree/1fc0dd68496a2483508ec764d310146c41ff90be)
+adapter. The upstream model card lists Apache-2.0, ten built-in voices, and
+24 kHz mono speech. The upstream model uses a Kokoro-derived acoustic decoder
+and a separate Mithi prosody writer. It is not an ElevenLabs replica or a
+fine-tuned Freefall acoustic checkpoint. The model and large optional inference
+dependencies are **not** built into Freefall's standard installer.
+
+Download the model separately from that exact revision and keep its original
+LICENSE, README/credits and required model/tokenizer files together. The local
+adapter copies only the exact pinned files into a temporary folder while
+checking each file's SHA-256 or Git blob digest, and imports the pinned runner
+from that verified copy. It never installs packages/downloads models at runtime,
+auto-falls back to a hosted service, or accepts a custom script/voice clone.
+Readiness checks sizes and package availability, not synthesis success.
+
+The tested Linux CPU environment used Python 3.12, PyTorch 2.10.0+cpu,
+Transformers 5.27.1, Safetensors 0.8.0, SentencePiece 0.2.3, SoundFile 0.14.0,
+Misaki 0.9.4, eSpeakNG-loader 0.2.4, phonemizer-fork 3.3.2, spaCy 3.8.21,
+en_core_web_sm 3.8.0 and num2words 0.5.14. Install these optional dependencies
+in a separate trusted local Python environment with Freefall; the CPU wheel
+comes from PyTorch's official index and the spaCy model from its official
+release. Native Windows inference is not yet verified.
+
+Use Tamil script for Tamil words, even in mixed Tamil-English dialogue; English
+words can remain in English. Fully Romanized Tamil was phonemized as English
+by the upstream frontend in the actual comparison, so the adapter requires
+Tamil letters in Tamil cues instead of silently transliterating. Review mixed
+language, retroflex consonants, names, numbers and all pronunciation by ear.
+Select one of the ten named built-in voices. Direction is review metadata only;
+this model does not expose a dedicated emotional-style setting. Expressing
+emotion with text punctuation is not equivalent to explicit acoustic control.
+
+```bash
+python -m freefall.narration_speech --provider mithi-flash --mithi-model-dir ABSOLUTE_MODEL_DIR --device cpu --doctor
+python -m freefall.narration_speech --provider mithi-flash --mithi-model-dir ABSOLUTE_MODEL_DIR --device cpu --text-file cue-ta.txt --language ta --profile-id charvi --direction warm --job-id take1 --output FRESH_TAKE_DIR --confirm GENERATE
+```
+
+Use the existing optional `--mix-ffmpeg` stage to convert a separately reviewed
+take to mono 48 kHz PCM. Generation itself does not add reverb, EQ or dynamics
+processing. Reject silent/clipped output; review all resulting audio before
+use. The benchmark in `benchmarks/mithi-voice-u88/` evaluates actual local
+synthesis with objective recognition/acoustic proxies and original utterances,
+not a trained model, MOS, proof of dryness, or an ElevenLabs quality match.
+
+A second explicit preview, `--provider mithi-edge`, uses the lighter
+[Mithi v1 Edge](https://huggingface.co/Oomni/mithi-v1-edge/tree/7daa03162a35644293950c8db367d9690e9552ee)
+PyTorch checkpoint with its independent pinned manifest and the same local
+dependencies. Supply the corresponding Edge directory via `--mithi-model-dir`.
+The comparison uses the PyTorch model, not its separately published ONNX
+variant. Neither preview automatically prefers or falls back to the other.
+
+Important Tamil limitation: both upstream frontends map the retroflex lateral
+`ɭ` (Tamil ள) to `l`. The model output may consequently change meaning, e.g.
+பள்ளி (school) vs பல்லி (lizard). A voice receipt warns for this letter and for
+mixed-script Tamil-English cues. No automatic substitution is made. These
+warnings are not an exhaustive pronunciation validator and cannot replace
+human transcript review.

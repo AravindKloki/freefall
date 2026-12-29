@@ -1,0 +1,240 @@
+{
+  "schema": "freefall.mithi.u88-comparison.v1",
+  "speech_training_performed": false,
+  "physical_windows_inference_verified": false,
+  "human_listening_review_performed": false,
+  "commercial_api_calls": 0,
+  "original_unique_benchmark_utterances": 7,
+  "matched_voices": [
+    "charvi",
+    "satvik"
+  ],
+  "synthesized_utterances": 36,
+  "minimal_pair_takes": 12,
+  "asr_model": "Systran/faster-whisper-small@536b0662742c02347bc0e980a01041f333bce120",
+  "note": "ASR CER excludes spaces and punctuation (NFC codepoints), not human pronunciation accuracy. Mixed-script comparisons penalize Tamil transliteration of English words. No reverb/RT60 or MOS measurement. Model timings are CPU observations, not hardware benchmarks.",
+  "models": {
+    "edge": {
+      "model": "Oomni/mithi-v1-edge",
+      "revision": "7daa03162a35644293950c8db367d9690e9552ee",
+      "license": "apache-2.0",
+      "total_takes": 14,
+      "matched_takes": 14,
+      "total_matched_synthesis_seconds": 43.382,
+      "median_matched_realtime_factor": 0.6915,
+      "load_seconds": 3.662,
+      "clipped_samples": 0,
+      "rms_min_dbfs": -27.235,
+      "rms_max_dbfs": -25.067,
+      "asr": {
+        "english": {
+          "takes": 4,
+          "word_edits": 0,
+          "reference_words": 40,
+          "wer": 0.0,
+          "character_edits": 0,
+          "reference_characters": 176,
+          "cer": 0.0,
+          "exact_space_punctuation_normalized": 4
+        },
+        "tamil": {
+          "takes": 6,
+          "word_edits": 12,
+          "reference_words": 42,
+          "wer": 0.2857,
+          "character_edits": 7,
+          "reference_characters": 264,
+          "cer": 0.0265,
+          "exact_space_punctuation_normalized": 2
+        },
+        "mixed_script": {
+          "takes": 2,
+          "word_edits": 10,
+          "reference_words": 14,
+          "wer": 0.7143,
+          "character_edits": 52,
+          "reference_characters": 88,
+          "cer": 0.5909,
+          "exact_space_punctuation_normalized": 0
+        },
+        "romanized_tamil": {
+          "takes": 2,
+          "word_edits": 13,
+          "reference_words": 14,
+          "wer": 0.9286,
+          "character_edits": 67,
+          "reference_characters": 88,
+          "cer": 0.7614,
+          "exact_space_punctuation_normalized": 0
+        }
+      },
+      "prosody": [
+        {
+          "case": "punct-ta-period",
+          "duration_s": 1.475,
+          "f0_median_hz": 205.13,
+          "f0_p90_hz": 263.74,
+          "clipped_samples": 0
+        },
+        {
+          "case": "punct-ta-question",
+          "duration_s": 1.5,
+          "f0_median_hz": 231.89,
+          "f0_p90_hz": 266.67,
+          "clipped_samples": 0
+        },
+        {
+          "case": "punct-ta-exclamation",
+          "duration_s": 1.525,
+          "f0_median_hz": 220.2,
+          "f0_p90_hz": 263.74,
+          "clipped_samples": 0
+        },
+        {
+          "case": "punct-en-period",
+          "duration_s": 1.0,
+          "f0_median_hz": 228.57,
+          "f0_p90_hz": 293.49,
+          "clipped_samples": 0
+        },
+        {
+          "case": "punct-en-question",
+          "duration_s": 1.05,
+          "f0_median_hz": 252.63,
+          "f0_p90_hz": 376.19,
+          "clipped_samples": 0
+        },
+        {
+          "case": "punct-en-exclamation",
+          "duration_s": 1.025,
+          "f0_median_hz": 240.0,
+          "f0_p90_hz": 300.0,
+          "clipped_samples": 0
+        }
+      ],
+      "built_in_voices": [
+        "satvik",
+        "charvi",
+        "ahana",
+        "vaidehi",
+        "malini",
+        "jahnavi",
+        "anirban",
+        "nakul",
+        "vasant",
+        "siddhant"
+      ]
+    },
+    "flash": {
+      "model": "Oomni/mithi-v2-flash",
+      "revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+      "license": "apache-2.0",
+      "total_takes": 22,
+      "matched_takes": 14,
+      "total_matched_synthesis_seconds": 74.951,
+      "median_matched_realtime_factor": 1.452,
+      "load_seconds": 3.991,
+      "clipped_samples": 0,
+      "rms_min_dbfs": -26.808,
+      "rms_max_dbfs": -24.921,
+      "asr": {
+        "english": {
+          "takes": 4,
+          "word_edits": 0,
+          "reference_words": 40,
+          "wer": 0.0,
+          "character_edits": 0,
+          "reference_characters": 176,
+          "cer": 0.0,
+          "exact_space_punctuation_normalized": 4
+        },
+        "tamil": {
+          "takes": 6,
+          "word_edits": 12,
+          "reference_words": 42,
+          "wer": 0.2857,
+          "character_edits": 7,
+          "reference_characters": 264,
+          "cer": 0.0265,
+          "exact_space_punctuation_normalized": 1
+        },
+        "mixed_script": {
+          "takes": 2,
+          "word_edits": 10,
+          "reference_words": 14,
+          "wer": 0.7143,
+          "character_edits": 56,
+          "reference_characters": 88,
+          "cer": 0.6364,
+          "exact_space_punctuation_normalized": 0
+        },
+        "romanized_tamil": {
+          "takes": 2,
+          "word_edits": 14,
+          "reference_words": 14,
+          "wer": 1.0,
+          "character_edits": 71,
+          "reference_characters": 88,
+          "cer": 0.8068,
+          "exact_space_punctuation_normalized": 0
+        }
+      },
+      "prosody": [
+        {
+          "case": "punct-ta-period",
+          "duration_s": 1.425,
+          "f0_median_hz": 219.18,
+          "f0_p90_hz": 252.37,
+          "clipped_samples": 0
+        },
+        {
+          "case": "punct-ta-question",
+          "duration_s": 1.475,
+          "f0_median_hz": 228.57,
+          "f0_p90_hz": 267.29,
+          "clipped_samples": 0
+        },
+        {
+          "case": "punct-ta-exclamation",
+          "duration_s": 1.525,
+          "f0_median_hz": 230.77,
+          "f0_p90_hz": 256.42,
+          "clipped_samples": 0
+        },
+        {
+          "case": "punct-en-period",
+          "duration_s": 1.0,
+          "f0_median_hz": 205.13,
+          "f0_p90_hz": 294.18,
+          "clipped_samples": 0
+        },
+        {
+          "case": "punct-en-question",
+          "duration_s": 1.025,
+          "f0_median_hz": 266.67,
+          "f0_p90_hz": 314.35,
+          "clipped_samples": 0
+        },
+        {
+          "case": "punct-en-exclamation",
+          "duration_s": 1.025,
+          "f0_median_hz": 240.0,
+          "f0_p90_hz": 321.94,
+          "clipped_samples": 0
+        }
+      ],
+      "built_in_voices": [
+        "satvik",
+        "charvi",
+        "ahana",
+        "vaidehi",
+        "malini",
+        "jahnavi",
+        "anirban",
+        "nakul",
+        "vasant",
+        "siddhant"
+      ]
+    }
+  }
+}

@@ -413,10 +413,15 @@ def main():
     import argparse
 
     p = argparse.ArgumentParser(description="Explicit local or VoiceLabs REST narration generation")
-    p.add_argument("--provider", choices=["voicelabs-rest", "espeak-ng", "indic-parler"], default="voicelabs-rest")
+    p.add_argument(
+        "--provider",
+        choices=["voicelabs-rest", "espeak-ng", "indic-parler", "mithi-flash", "mithi-edge"],
+        default="voicelabs-rest",
+    )
     p.add_argument("--espeak-path", type=Path)
     p.add_argument("--espeak-data-dir", type=Path)
     p.add_argument("--espeak-library-dir", type=Path)
+    p.add_argument("--mithi-model-dir", type=Path)
     p.add_argument("--indic-model-dir", type=Path)
     p.add_argument("--indic-tokenizer-dir", type=Path)
     p.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
@@ -430,6 +435,8 @@ def main():
     p.add_argument("--mix-ffmpeg", type=Path, help="Trusted local FFmpeg for a separate mono 48k PCM16 take")
     p.add_argument("--confirm", choices=["GENERATE"])
     args = p.parse_args()
+    if args.provider not in ("mithi-flash", "mithi-edge") and args.mithi_model_dir:
+        p.error("Mithi model path requires --provider mithi-flash or mithi-edge")
     if args.provider != "indic-parler" and (args.indic_model_dir or args.indic_tokenizer_dir):
         p.error("Neural model paths require --provider indic-parler")
     if args.provider != "espeak-ng" and (args.espeak_path or args.espeak_data_dir or args.espeak_library_dir):
@@ -440,6 +447,12 @@ def main():
         if args.indic_model_dir is None or args.indic_tokenizer_dir is None:
             p.error("Select the authorized local neural model and description tokenizer")
         provider = IndicParlerLocal(args.indic_model_dir, args.indic_tokenizer_dir, device=args.device)
+    elif args.provider in ("mithi-flash", "mithi-edge"):
+        from .mithi_speech import MithiLocal
+
+        if args.mithi_model_dir is None:
+            p.error("Select an authorized exact local Mithi model directory")
+        provider = MithiLocal(args.mithi_model_dir, device=args.device, provider=args.provider)
     elif args.provider == "espeak-ng":
         from .local_speech import ESpeakLocal
 

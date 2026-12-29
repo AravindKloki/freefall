@@ -1,0 +1,9 @@
+[
+ {"id":"en-neutral","lang":"en","text":"The final preview is ready. Check the timing before you export.","reference":"The final preview is ready. Check the timing before you export.","direction":"neutral"},
+ {"id":"ta-neutral","lang":"ta","text":"வணக்கம்! இந்த வீடியோவை வெளியிடும் முன் சரிபார்க்கலாம்.","reference":"வணக்கம் இந்த வீடியோவை வெளியிடும் முன் சரிபார்க்கலாம்","direction":"conversational"},
+ {"id":"en-expressive","lang":"en","text":"Wait! Did you see that? What a wonderful finish!","reference":"Wait did you see that what a wonderful finish","direction":"excited"},
+ {"id":"ta-expressive","lang":"ta","text":"அடடா! அது எப்படி நடந்தது? என்ன ஒரு அழகான முடிவு!","reference":"அடடா அது எப்படி நடந்தது என்ன ஒரு அழகான முடிவு","direction":"excited"},
+ {"id":"mixed-script","lang":"ta","text":"இந்த video edit முடிந்ததும் preview check பண்ணலாம்.","reference":"இந்த video edit முடிந்ததும் preview check பண்ணலாம்","direction":"conversational"},
+ {"id":"romanized","lang":"ta","text":"Indha video edit mudinjadhum preview check pannalaam.","reference":"இந்த video edit முடிந்ததும் preview check பண்ணலாம்","direction":"conversational"},
+ {"id":"ta-retroflex","lang":"ta","text":"பள்ளியில் பல பழங்கள் உள்ளன. வாழைப்பழம் மிகவும் இனிப்பு.","reference":"பள்ளியில் பல பழங்கள் உள்ளன வாழைப்பழம் மிகவும் இனிப்பு","direction":"neutral"}
+]

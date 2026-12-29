@@ -1,0 +1,205 @@
+{
+  "edge": {
+    "id": "Oomni/mithi-v1-edge",
+    "revision": "7daa03162a35644293950c8db367d9690e9552ee",
+    "license": "apache-2.0",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 11357,
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "official_git_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+        "official_lfs_sha256": null
+      },
+      {
+        "path": "README.md",
+        "size": 5946,
+        "sha256": "f6d23d86015987118503d47f27ab8b0265e36cc4b67302da0ffe9eab7e73acd8",
+        "official_git_blob": "9d8e1591e50a446a9d44b746af6b6b0ce80e3cbc",
+        "official_lfs_sha256": null
+      },
+      {
+        "path": "config.json",
+        "size": 3787,
+        "sha256": "7454ea366ab9e58a5d671a64f063df28657206199c493fc8c90c5d662ab90dcf",
+        "official_git_blob": "beb10cd00544bb9aa4ebee41a6c4bf91b2541c97",
+        "official_lfs_sha256": null
+      },
+      {
+        "path": "decoder.safetensors",
+        "size": 19736732,
+        "sha256": "69b5f20939c3f55b1f239ca029bcd5c316befbf4b60b7b4bf6d1c1b0992f2470",
+        "official_git_blob": "694a97d602d54dd940a69b0208f661c34e479390",
+        "official_lfs_sha256": "69b5f20939c3f55b1f239ca029bcd5c316befbf4b60b7b4bf6d1c1b0992f2470"
+      },
+      {
+        "path": "indic_encoder/config.json",
+        "size": 763,
+        "sha256": "4b750e58ef4f52e4fe7c218243af6ba0e3ebf65bb0bb2f76c316fd113a69db3e",
+        "official_git_blob": "0fe8fea31dd37b575dc1d86ce697ea37ee4da449",
+        "official_lfs_sha256": null
+      },
+      {
+        "path": "indic_encoder/model.safetensors",
+        "size": 12011104,
+        "sha256": "19665613cdaeac7611eb391b56f8183c3737ad640dbb477f08d396cc5b05e96d",
+        "official_git_blob": "c8a27b11fe42ca5a93d04a68f1da08c63640f147",
+        "official_lfs_sha256": "19665613cdaeac7611eb391b56f8183c3737ad640dbb477f08d396cc5b05e96d"
+      },
+      {
+        "path": "indic_encoder/old2new.npy",
+        "size": 1600128,
+        "sha256": "5aafbba764e27ff63fad04dbb5a297cc00fb01cb63b29a0efcd4a532a8d3aa54",
+        "official_git_blob": "3bcd605f3cc03958922d934951d576847c49816a",
+        "official_lfs_sha256": "5aafbba764e27ff63fad04dbb5a297cc00fb01cb63b29a0efcd4a532a8d3aa54"
+      },
+      {
+        "path": "indic_encoder/spiece.model",
+        "size": 5646064,
+        "sha256": "3a1173c2b6e144a02c001e289a05b5dbefddf247c50d4dcf42633158b2968fcb",
+        "official_git_blob": "0603a6d52b2c5917b40e78f93a4aa662648f9313",
+        "official_lfs_sha256": "3a1173c2b6e144a02c001e289a05b5dbefddf247c50d4dcf42633158b2968fcb"
+      },
+      {
+        "path": "run.py",
+        "size": 358174,
+        "sha256": "5147c3e72e0340c65dff0e148a8019c21dc4b94c5dd475ea42b4518534ed606d",
+        "official_git_blob": "07c9eb11b47e4b3641c629cc1c4c68c9b0af5cf8",
+        "official_lfs_sha256": null
+      },
+      {
+        "path": "voices.safetensors",
+        "size": 5840,
+        "sha256": "f4412a2acff7e3791369220d1914f084647e44f2e56b6b5fe9682ee75d8311cb",
+        "official_git_blob": "2f45ef5de19aa1ae496ec74f970944d1525423c5",
+        "official_lfs_sha256": "f4412a2acff7e3791369220d1914f084647e44f2e56b6b5fe9682ee75d8311cb"
+      },
+      {
+        "path": "writer.safetensors",
+        "size": 7020676,
+        "sha256": "5e477026bb35bca514d6f977eb6fc5c2f8b0561537d77d25f37dbcebfaa6755f",
+        "official_git_blob": "67150a69e27bd212d24971868a178d5707b3a5e3",
+        "official_lfs_sha256": "5e477026bb35bca514d6f977eb6fc5c2f8b0561537d77d25f37dbcebfaa6755f"
+      }
+    ]
+  },
+  "flash": {
+    "id": "Oomni/mithi-v2-flash",
+    "revision": "1fc0dd68496a2483508ec764d310146c41ff90be",
+    "license": "apache-2.0",
+    "files": [
+      {
+        "path": "LICENSE",
+        "size": 11357,
+        "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "official_git_blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+        "official_lfs_sha256": null
+      },
+      {
+        "path": "README.md",
+        "size": 6308,
+        "sha256": "61755b174acf7312ae7d4f9f3605733b6cdef9968e53163f2ed9eb98cfee36d0",
+        "official_git_blob": "b6db35db2cae6def4e3735d0f6d71924f768d1af",
+        "official_lfs_sha256": null
+      },
+      {
+        "path": "config.json",
+        "size": 3812,
+        "sha256": "d8fb1c38620ae5c334149fe62f82e39525ac3fbb7155d63fe6ff34a55f775f95",
+        "official_git_blob": "1a5bbe2833fc451ab4cc9f2938860641c32aca06",
+        "official_lfs_sha256": null
+      },
+      {
+        "path": "decoder.safetensors",
+        "size": 117901964,
+        "sha256": "ac23543e42b771a985dd835faff45549e798cdce6893675681f9f0a872478cf8",
+        "official_git_blob": "23d3066a4b9d95f11c5e4114a8554fd72dc85ad0",
+        "official_lfs_sha256": "ac23543e42b771a985dd835faff45549e798cdce6893675681f9f0a872478cf8"
+      },
+      {
+        "path": "indic_encoder/config.json",
+        "size": 763,
+        "sha256": "4b750e58ef4f52e4fe7c218243af6ba0e3ebf65bb0bb2f76c316fd113a69db3e",
+        "official_git_blob": "0fe8fea31dd37b575dc1d86ce697ea37ee4da449",
+        "official_lfs_sha256": null
+      },
+      {
+        "path": "indic_encoder/model.safetensors",
+        "size": 42628896,
+        "sha256": "839472b327c09e1d68d235c654e20e1ebe9d0101f41b9bc22f31fe9032f6ff9c",
+        "official_git_blob": "2ccdd51520adb562c1a4bf3f2969a2bcb7386017",
+        "official_lfs_sha256": "839472b327c09e1d68d235c654e20e1ebe9d0101f41b9bc22f31fe9032f6ff9c"
+      },
+      {
+        "path": "indic_encoder/old2new.npy",
+        "size": 1600128,
+        "sha256": "5aafbba764e27ff63fad04dbb5a297cc00fb01cb63b29a0efcd4a532a8d3aa54",
+        "official_git_blob": "3bcd605f3cc03958922d934951d576847c49816a",
+        "official_lfs_sha256": "5aafbba764e27ff63fad04dbb5a297cc00fb01cb63b29a0efcd4a532a8d3aa54"
+      },
+      {
+        "path": "indic_encoder/spiece.model",
+        "size": 5646064,
+        "sha256": "3a1173c2b6e144a02c001e289a05b5dbefddf247c50d4dcf42633158b2968fcb",
+        "official_git_blob": "0603a6d52b2c5917b40e78f93a4aa662648f9313",
+        "official_lfs_sha256": "3a1173c2b6e144a02c001e289a05b5dbefddf247c50d4dcf42633158b2968fcb"
+      },
+      {
+        "path": "run.py",
+        "size": 356050,
+        "sha256": "e36d7d5381d6e5b82f99cfadf05ee1848027dbcf503c6d2ca3443769f5e429ec",
+        "official_git_blob": "0fc0a113de96d16c9ba8ebb819029c150b970e60",
+        "official_lfs_sha256": null
+      },
+      {
+        "path": "voices.safetensors",
+        "size": 2611992,
+        "sha256": "8d0fac38a44762260e2177c188328659fc06c549bd3ff1064ea978d050c6c37f",
+        "official_git_blob": "ef2e3836701aab17bd8b18f79942b292c5e19c2e",
+        "official_lfs_sha256": "8d0fac38a44762260e2177c188328659fc06c549bd3ff1064ea978d050c6c37f"
+      },
+      {
+        "path": "writer.safetensors",
+        "size": 37711456,
+        "sha256": "b64ad7c92e8bfe66797f519ad508532a6a314edb51e2c1cc08003d84ea486562",
+        "official_git_blob": "6ce94382d4fed0576c63b97919b9e0ae13a8dda1",
+        "official_lfs_sha256": "b64ad7c92e8bfe66797f519ad508532a6a314edb51e2c1cc08003d84ea486562"
+      }
+    ]
+  },
+  "asr": {
+    "id": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "license": "mit",
+    "files": [
+      {
+        "path": "config.json",
+        "size": 2370,
+        "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+        "official_git_blob": "e5047537059bd8f182d9ca64c470201585015187",
+        "official_lfs_sha256": null
+      },
+      {
+        "path": "model.bin",
+        "size": 483546902,
+        "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+        "official_git_blob": "504a7fe023f19460564a623887a9f77ea53ac708",
+        "official_lfs_sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671"
+      },
+      {
+        "path": "tokenizer.json",
+        "size": 2203239,
+        "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+        "official_git_blob": "7818adb6de9fa3064d3ff81226fdd675be1f6344",
+        "official_lfs_sha256": null
+      },
+      {
+        "path": "vocabulary.txt",
+        "size": 459861,
+        "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+        "official_git_blob": "c9074644d9d1205686f16d411564729461324b75",
+        "official_lfs_sha256": null
+      }
+    ]
+  }
+}
