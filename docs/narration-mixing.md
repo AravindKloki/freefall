@@ -271,3 +271,46 @@ Important Tamil limitation: both upstream frontends map the retroflex lateral
 mixed-script Tamil-English cues. No automatic substitution is made. These
 warnings are not an exhaustive pronunciation validator and cannot replace
 human transcript review.
+
+### Explicit six-emotion Tamil preview (U89)
+
+Another optional, CPU-only provider is `rasa-tamil`. It uses the public
+[AI4Bharat Rasa v2 Tamil FastPitch release](https://github.com/AI4Bharat/Rasa/releases/tag/v2)
+and [Indic-TTS Tamil HiFi-GAN v1](https://github.com/AI4Bharat/Indic-TTS/releases/tag/v1-checkpoints-release)
+with **exactly matching original audio configuration**. It is one built-in
+Tamil female voice, not a voice clone, neutral model or multilingual engine.
+The selected emotion is one of `angry, disgust, fear, happy, sad, surprise`;
+the normal narration direction is still review metadata. There is no automatic
+mapping between the two and no neutral emotion checkpoint.
+
+Prepare the separately downloaded, exact public archives using
+`benchmarks/rasa-voice-u89/prepare_bundle.py`. It loads only the pinned
+checkpoints with `weights_only=True`, rejects unsafe globals, extracts only
+the actual model/generator tensors to Safetensors and validates every output
+hash. The adapter itself uses only the eight prepared files and rejects any
+modified source archive before extracting just pinned Python source/VERSION.
+It refuses raw PyTorch checkpoint loading in inference. The isolated worker
+does not download models, inherit provider credentials or use a hosted API.
+It has a Python network audit guard, not an OS isolation claim. Optional old
+Coqui dependencies need a dedicated trusted local Python environment; the
+actual Linux CPU test used Torch/Torchaudio 2.10.0+cpu, Python 3.12,
+Safetensors 0.8.0, Coqpit 0.0.17, Librosa 0.11.0, PyWorld 0.3.5
+(compiled with gcc/g++), NumPy 1.26.4 and Setuptools 80.9.0 (PyWorld still
+uses pkg_resources). See the benchmark README for the exact tested setup.
+
+```bash
+python -m freefall.narration_speech --provider rasa-tamil --rasa-model-dir ABSOLUTE_PREPARED_DIR --doctor
+python -m freefall.narration_speech --provider rasa-tamil --rasa-model-dir ABSOLUTE_PREPARED_DIR --rasa-emotion happy --profile-id expressive_female --language ta --direction excited --text-file cue-ta.txt --job-id rasa1 --output FRESH_TAKE_DIR --confirm GENERATE
+```
+
+Use short Tamil-script cues, and individually review the chosen emotion and
+pronunciation. The model has a true grapheme for Tamil ள (unlike Mithi's
+frontend), but actual transcription errors remain, and many English words are
+not supported by this checkpoint's vocabulary. The runtime refuses mixed or
+Romanized Tamil, unknown tokens, and text the tokenizer would discard or
+modify. Output is native mono 22.05 kHz PCM16, no automated EQ or reverb. The
+separate existing `--mix-ffmpeg` creates the reviewable 48 kHz mix-ready copy.
+Rasa's six explicit emotion embeddings yielded distinct mel outputs and
+acoustic pitch/pacing in actual matched-phrase tests, but listening acceptance
+and native Windows installation remain pending; it is not an ElevenLabs
+quality claim or a newly trained acoustic model.

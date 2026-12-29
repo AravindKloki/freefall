@@ -1,0 +1,105 @@
+{
+  "schema": "freefall.rasa.u89-proof.v1",
+  "bundle_verified": {
+    "source-v2.tar.gz": {
+      "size": 608648,
+      "sha256": "21144445edcf063086564eed5530534122328d37fa1f7949da378c7bc38fa1a0"
+    },
+    "fastpitch-config.json": {
+      "size": 9889,
+      "sha256": "ab88945f58820ddea91ba4c8fdaf80480828560661c59838e62f02acf5b9bc2b"
+    },
+    "hifigan-config.json": {
+      "size": 4599,
+      "sha256": "afd040930417c93ae05456d8da5780a99d5bdd4e407dd761a3cf2b6adae7c0a0"
+    },
+    "fastpitch.safetensors": {
+      "size": 223877184,
+      "sha256": "ead8c1696795295eec9e6d2384d308abb6555f5ebfe0ae1d66cfb2429bc2fef5"
+    },
+    "hifigan-generator.safetensors": {
+      "size": 55767240,
+      "sha256": "b37326dfccee835e760a83456ce4c68f32b419e722a39b3d2f83c601a54e6e47"
+    },
+    "speakers.json": {
+      "size": 28,
+      "sha256": "8fb4070078470724b9baa5e1af2331b490e7ff702a26ebf482b87e61f70e2fe9"
+    },
+    "languages.json": {
+      "size": 13,
+      "sha256": "faf4ce645ee249147f6a6f42386fcb4dbcebacc0c168e1a5b0ba358781e6c911"
+    },
+    "emotions.json": {
+      "size": 88,
+      "sha256": "3a284abfd5f62abea51c2314818b6953069bba5d32a8fdbac1157f649abb791e"
+    }
+  },
+  "original_rasa_archive_sha256": "b96508c525a09847d557ad6c4395b0cca5a27e5660098b04cb9c578e40190c06",
+  "original_indic_archive_sha256": "9c443f2304df959db3e8ae308a6380cefb24084901551a9e77188a992cf578e5",
+  "safe_weights_only_conversion": true,
+  "explicit_emotion_map": {
+    "angry": 0,
+    "disgust": 1,
+    "fear": 2,
+    "happy": 3,
+    "sad": 4,
+    "surprise": 5
+  },
+  "actual_synthesis_takes": 16,
+  "all_tokenizer_normalized_text_exact": true,
+  "all_mel_sha256_distinct": true,
+  "clipped_samples": 0,
+  "load_and_verify_seconds": 7.853,
+  "total_generation_seconds": 27.266,
+  "median_realtime_factor": 0.4984,
+  "asr_character_edits": 74,
+  "asr_reference_characters": 698,
+  "asr_word_edits": 38,
+  "asr_reference_words": 106,
+  "actual_cli_receipts": {
+    "cli-happy": {
+      "provider": "rasa-tamil",
+      "generation_id": "6e5377c5fbb1efe05dffa6219f01712402892aab5b176e60a08fb741b3077138",
+      "profile_id": "expressive_female",
+      "direction": "excited",
+      "language": "ta",
+      "duration": 2.786395,
+      "sample_rate": 22050,
+      "sandbox": false,
+      "style_control": "explicit built-in Rasa emotion: happy (ID 3); listening review required",
+      "sha256": "80f8df48dd4a2638020ca13f2febedb127ebf2154e6ac5919de1707ff75cf0ae",
+      "requires_listening_review": true,
+      "mix_ready": {
+        "file": "take-48k.wav",
+        "sha256": "a90bd8ace323399109b10f91f8e84572fdd59dda37218bd4dcd544b072f00ad8",
+        "duration": 2.786396,
+        "sample_rate": 48000,
+        "samples": 133747
+      },
+      "frames": 61440
+    },
+    "cli-sad": {
+      "provider": "rasa-tamil",
+      "generation_id": "50d89c5318e3eeaaa6154b103a4d4766952fc8be76dc1a48df57a95803d1a7a0",
+      "profile_id": "expressive_female",
+      "direction": "neutral",
+      "language": "ta",
+      "duration": 2.983764,
+      "sample_rate": 22050,
+      "sandbox": false,
+      "style_control": "explicit built-in Rasa emotion: sad (ID 4); listening review required",
+      "sha256": "b316a6cec1a9c47471085e1d0c93b5a464a2b34bcf77a6fefef54522dcc24f4d",
+      "requires_listening_review": true,
+      "frames": 65792
+    }
+  },
+  "actual_cli_missing_emotion_refused_before_output": true,
+  "actual_cli_same_size_source_tamper_refused_before_output": true,
+  "tests_passed": 45,
+  "preexisting_optional_skipped": 1,
+  "ruff_passed": true,
+  "acoustic_weights_trained": false,
+  "human_emotion_acceptance": false,
+  "windows_inference_verified": false,
+  "paid_api_calls": 0
+}

@@ -1,0 +1,7 @@
+{
+  "source": "AI4Bharat/Indic-TTS v1-checkpoints-release",
+  "generator_tensors": 234,
+  "generator_parameters": 13936130,
+  "generator_safetensors_sha256": "b37326dfccee835e760a83456ce4c68f32b419e722a39b3d2f83c601a54e6e47",
+  "checkpoint_sha256": "47ef386138737ae5fcfb4208495eadfdd78448531d22c09c8867b5d25b258d13"
+}

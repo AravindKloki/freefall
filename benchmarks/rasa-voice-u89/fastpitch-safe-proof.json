@@ -1,0 +1,12 @@
+{
+  "source": "AI4Bharat/Rasa v2",
+  "unsafe_globals": [],
+  "state_tensors": 183,
+  "state_parameters": 55963874,
+  "emotion_embedding_shape": [
+    6,
+    512
+  ],
+  "safetensors_sha256": "ead8c1696795295eec9e6d2384d308abb6555f5ebfe0ae1d66cfb2429bc2fef5",
+  "checkpoint_sha256": "e2a8258630acfd0fb482af5f5f8b9137a4f2ea8c91a31f760e900382f78f4f78"
+}
