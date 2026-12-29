@@ -42,3 +42,7 @@ are consolidated into one suitable implementation.
 See [the repository-to-capability adoption queue](skill-adoption-queue.md) for the dated full voice-topic inventory plus existing skills and broader topic screening work.
 
 See [direct application-server roadmap](mcp-integration-roadmap.md) for the bounded local MCP inventory, actual Music Studio integration, and workflow gates.
+
+## U76 experimental planning model gate
+
+The U63 two-stage planning adapter was evaluated against 18 frozen unseen project exercises. Answer-token loss improved 3.326 to 2.077, but both base and adapter satisfied 0/18 reference schemas and core constraints. Do not deploy the adapter as an action planner; use a stronger validated model baseline and actual artifact-reviewed training data. See [comparison](../scripts/creative-instruction-pilot/EVALUATION.md). Acoustic training remains separate.
