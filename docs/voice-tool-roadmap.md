@@ -105,3 +105,35 @@ The official ZONOS2 CPU archive v0.5.2 was digest-verified, but we deliberately 
 | Excited English Jett preset | full_mr | 5.000 s | 70.79 s | yes |
 
 Six complete actual 44.1 kHz mono PCM16 takes (21.73 s total). No PCM clipping, publisher's standard soft limiter and 3 dB headroom, no added music/reverb/EQ. The room-clean control is model conditioning, not evidence that room echo is objectively absent. Generation throughput varied widely (0.6 to 14.4 frames/s under shared cloud workloads); cold model repack and full decoding increase full-take elapsed time. These results are unsuitable for live CPU conversation as-is: do not confuse backbone token speed with playback latency. Actual user RTX4050 native GPU/driver compatibility, total memory, streaming and latency remain untested. No independent ASR or human naturalness rating yet for these takes; listener comparison and explicit approval required. The two audition WAVs contain concatenated original PCM separated by 0.6 s silence only. No production provider selected, model weights bundled, acoustic training, ElevenLabs-equivalence claim, main branch change or MGC change.
+
+## U71: explicit acoustic adaptation preparation (29 Dec 2026)
+
+The user identified treble weakness and liked the first EQ comparison. Six
+actual U70 PCM takes were measured; four matched-loudness original/EQ pairs
+were rendered, with the conversational Tamil greeting's 4.5–16 kHz to
+0.4–4.5 kHz energy ratio improving from -30.65 to -26.38 dB. A refined
+mastering pass separately tuned the four voices, including a bounded
+high-band dynamic attenuation (0–3 dB) instead of indiscriminate treble
+boost. Four V1/V2 pairs retained duration and matched loudness to within
+0.03 LU, below clipping; no claim that EQ changes pronunciation, removes
+actual room reverb, or changes neural weights. Human review pending for V2.
+
+The official [ZONOS3-Mini trainer](https://github.com/Zyphra/ZONOS3_finetuning/tree/95a7cf10ccf99411d9fee6f1524b41c5d1815243)
+is Apache-2.0 and uses true LoRA/full model training; its source hard-requires
+CUDA/ROCm for training and CUDA for preprocessing. Publisher H100 LoRA
+measurement 2.7 GiB is not verified RTX 4050 compatibility. The cloud CPU
+and service-centre Windows device cannot satisfy the GPU gate now.
+
+A new [review-only corpus preparation pilot](../scripts/zonos-training-pilot/README.md)
+processed two exact pinned public SLR65 shards with 1,431 source rows.
+192 native read-Tamil recordings (18.41 minutes) passed the mechanical
+prefilter and independent existing Freefall preflight; 144/24/24 candidate
+train/validation/test records from 27/7/9 disjoint source speakers. Exact
+transcript deduplication, source and audio SHA-256, no overwrite, no
+fabricated listener approval. All remain review-only: zero approved, zero
+optimizer updates, zero trained checkpoint. Source license CC BY-SA 4.0,
+raw speech and model weights outside Git. Genuine expressive/Tanglish data
+and speaker consent/listening approval remain necessary. Rasa/IndicVoices
+and a conversational sample corpus require authorized access; no bypass.
+Five focused preparation tests and three existing speech-preflight tests passed; this is not acoustic fine-tuning
+completion.
