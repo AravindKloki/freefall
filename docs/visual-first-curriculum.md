@@ -82,3 +82,19 @@ started, so they cannot be claimed as its training examples.
   weight fine-tuning/held-out evaluation, visual-first art/footage/matte
   compositor, live Blender/Windows app tests and Windows/MGC integration.
   User requested training before more creative-video demos.
+
+### Additional actual MCP catalog checks
+
+OpenArt's connected read-only catalog lists Seedance 2.5
+(`byte-plus-seedance-2-5`) with `element2video` image/video/audio
+references. Atlabs' motion-control catalog lists Kling 3 Standard/Pro
+with source-image and bounded motion-video inputs; that is character
+motion control, not necessarily camera trajectory control. Both are
+credentialed external generation services; no submissions or credits spent.
+These catalogs establish interfaces and prerequisites, not standalone
+Freefall host authorization or rendered output. A reviewed explicit
+provider adapter is needed before direct operational integration.
+Reviewable owner-original camera blocking exercises now live in
+`previs-exercises/` (8 projects, 24 camera transform plans, schema validation
+only). They are intentionally not used in the frozen current instruction
+pilot or treated as approved professional training examples.

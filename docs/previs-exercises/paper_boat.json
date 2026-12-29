@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "title": "Fictional paper boat story",
+  "fps": 60,
+  "frames": 720,
+  "aspect": "9:16",
+  "subjects": [
+    {
+      "id": "boat",
+      "description": "Original simple paper boat",
+      "color": "white"
+    },
+    {
+      "id": "puddle",
+      "description": "Shallow stylized water surface",
+      "color": "blue"
+    }
+  ],
+  "style_reference": "Soft rainy reflections, tiny warm story, cinematic negative space",
+  "shots": [
+    {
+      "camera_id": "paper_boat_cam1",
+      "start_frame": 0,
+      "end_frame": 240,
+      "lens_mm": 55,
+      "move": "dolly",
+      "subject_ids": [
+        "boat",
+        "puddle"
+      ],
+      "action": "Open near a paper boat entering the shallow water.",
+      "keyframes": [
+        {
+          "frame": 0,
+          "position": [
+            -2,
+            -3,
+            1.4
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "frame": 239,
+          "position": [
+            -1,
+            -1.8,
+            1
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "camera_id": "paper_boat_cam2",
+      "start_frame": 240,
+      "end_frame": 480,
+      "lens_mm": 45,
+      "move": "tracking",
+      "subject_ids": [
+        "boat"
+      ],
+      "action": "Follow the tiny boat drifting across the surface.",
+      "keyframes": [
+        {
+          "frame": 240,
+          "position": [
+            -1,
+            -2,
+            1
+          ],
+          "target": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "frame": 479,
+          "position": [
+            2,
+            -2,
+            1
+          ],
+          "target": [
+            3,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "camera_id": "paper_boat_cam3",
+      "start_frame": 480,
+      "end_frame": 720,
+      "lens_mm": 32,
+      "move": "crane",
+      "subject_ids": [
+        "boat",
+        "puddle"
+      ],
+      "action": "Reveal the whole puddle as the boat reaches a quiet edge.",
+      "keyframes": [
+        {
+          "frame": 480,
+          "position": [
+            3,
+            -3,
+            2
+          ],
+          "target": [
+            3,
+            0,
+            0
+          ]
+        },
+        {
+          "frame": 719,
+          "position": [
+            3,
+            -6,
+            5
+          ],
+          "target": [
+            2,
+            0,
+            0
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "title": "Original notebook detail",
+  "fps": 60,
+  "frames": 720,
+  "aspect": "9:16",
+  "subjects": [
+    {
+      "id": "book",
+      "description": "Original handmade notebook proxy",
+      "color": "orange"
+    },
+    {
+      "id": "cover",
+      "description": "Original cover design",
+      "color": "gray"
+    }
+  ],
+  "style_reference": "Editorial tactile paper and side light; macro-to-wide story",
+  "shots": [
+    {
+      "camera_id": "notebook_cam1",
+      "start_frame": 0,
+      "end_frame": 240,
+      "lens_mm": 65,
+      "move": "orbit",
+      "subject_ids": [
+        "book"
+      ],
+      "action": "Macro turn around the visible binding detail.",
+      "keyframes": [
+        {
+          "frame": 0,
+          "position": [
+            2,
+            -3,
+            2
+          ],
+          "target": [
+            0,
+            0,
+            0.4
+          ]
+        },
+        {
+          "frame": 239,
+          "position": [
+            1,
+            -3,
+            2
+          ],
+          "target": [
+            0,
+            0,
+            0.4
+          ]
+        }
+      ]
+    },
+    {
+      "camera_id": "notebook_cam2",
+      "start_frame": 240,
+      "end_frame": 480,
+      "lens_mm": 50,
+      "move": "truck",
+      "subject_ids": [
+        "book",
+        "cover"
+      ],
+      "action": "Follow the opening cover without obstructing it with captions.",
+      "keyframes": [
+        {
+          "frame": 240,
+          "position": [
+            -2,
+            -4,
+            3
+          ],
+          "target": [
+            0,
+            0,
+            0.5
+          ]
+        },
+        {
+          "frame": 479,
+          "position": [
+            2,
+            -4,
+            3
+          ],
+          "target": [
+            0,
+            0,
+            0.5
+          ]
+        }
+      ]
+    },
+    {
+      "camera_id": "notebook_cam3",
+      "start_frame": 480,
+      "end_frame": 720,
+      "lens_mm": 32,
+      "move": "crane",
+      "subject_ids": [
+        "book"
+      ],
+      "action": "Reveal the open notebook in generous negative space.",
+      "keyframes": [
+        {
+          "frame": 480,
+          "position": [
+            0,
+            -4,
+            3
+          ],
+          "target": [
+            0,
+            0,
+            0.5
+          ]
+        },
+        {
+          "frame": 719,
+          "position": [
+            0,
+            -6,
+            5
+          ],
+          "target": [
+            0,
+            0,
+            0.4
+          ]
+        }
+      ]
+    }
+  ]
+}
