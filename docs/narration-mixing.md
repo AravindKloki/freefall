@@ -314,3 +314,11 @@ Rasa's six explicit emotion embeddings yielded distinct mel outputs and
 acoustic pitch/pacing in actual matched-phrase tests, but listening acceptance
 and native Windows installation remain pending; it is not an ElevenLabs
 quality claim or a newly trained acoustic model.
+
+U90 trained two research-only duration-projection variants on a public
+consented neutral Tamil speech corpus, with no changes to speaker/emotion
+embeddings or the pinned production voice. Both failed the consistent heldout
+timing acceptance gate despite improvement on validation and fresh utterances.
+The original U89 model remains the only supported Rasa bundle. See
+benchmarks/tamil-duration-u90/README.md for actual training and evaluation
+evidence; do not substitute these unaccepted weights.

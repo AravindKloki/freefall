@@ -1,0 +1,277 @@
+{
+  "schema": "freefall.u90.duration-head-research.v1",
+  "source": "OpenSLR SLR65 Tamil volunteer TTS corpus",
+  "license": "CC BY-SA 4.0",
+  "paper": "https://aclanthology.org/2020.lrec-1.800.pdf",
+  "source_mirror_revision": "ebc2d745a2a2331b2c1458cce00dd0482eb82bbf",
+  "parquet_sha256": "4e5ab82511a20a12eee65486ab322e3b4807263ce5d342fe83499a9b6a098446",
+  "publisher_signed_release_and_native_qc": true,
+  "new_human_listening_review": false,
+  "all_selected_transcripts_matched_original_index": true,
+  "split_speaker_counts": {
+    "train": 14,
+    "validation": 5,
+    "test": 5
+  },
+  "split_counts": {
+    "train": 56,
+    "validation": 20,
+    "test": 20
+  },
+  "rejection_reasons": {
+    "vocabulary or punctuation unsupported": 20,
+    "duration or rms": 34,
+    "missing metadata": 3,
+    "duplicate transcript": 46,
+    "clipped": 1
+  },
+  "no_transcript_or_speaker_split_overlap": true,
+  "base_model_sha256": "ead8c1696795295eec9e6d2384d308abb6555f5ebfe0ae1d66cfb2429bc2fef5",
+  "trainable_parameters": 257,
+  "frozen_voice_and_emotion_embeddings": true,
+  "conditioning": "happy ID 3, neutral volunteer timing targets only; not a matched emotion corpus",
+  "target": "recorded speech duration after fixed energy edge trim; no phoneme-level alignment supervision",
+  "epochs": 30,
+  "best_validation_epoch": 28,
+  "seed": 20261230,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.037773014711482186,
+      "validation_mae_seconds": 0.762532873917371
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.031939812802842686,
+      "validation_mae_seconds": 0.6992585007101297
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.027799222086157118,
+      "validation_mae_seconds": 0.6479659829288721
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.024389603973499367,
+      "validation_mae_seconds": 0.6183877457864583
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.022409139600183283,
+      "validation_mae_seconds": 0.6088276617228985
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.020817273695554053,
+      "validation_mae_seconds": 0.5937346905469895
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.020335625324930464,
+      "validation_mae_seconds": 0.582705219835043
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.019823226811630384,
+      "validation_mae_seconds": 0.5833628115244209
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.019748698653919355,
+      "validation_mae_seconds": 0.5856848059222102
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.019557217535163676,
+      "validation_mae_seconds": 0.585104307346046
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.019652524696929113,
+      "validation_mae_seconds": 0.5822018126025796
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.019571310308362757,
+      "validation_mae_seconds": 0.5839433098211885
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.01953969443483012,
+      "validation_mae_seconds": 0.5833628119900822
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.01951272559485265,
+      "validation_mae_seconds": 0.5827823126688599
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.019540953582951,
+      "validation_mae_seconds": 0.5839433105662465
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.019507978510643755,
+      "validation_mae_seconds": 0.5839433113113046
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.01949143941913332,
+      "validation_mae_seconds": 0.5822018185630441
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.01948947991643633,
+      "validation_mae_seconds": 0.5833628157153725
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.019481527486017773,
+      "validation_mae_seconds": 0.5833628104999662
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.019477150003824915,
+      "validation_mae_seconds": 0.5822018155828118
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.019488015212118626,
+      "validation_mae_seconds": 0.5827823130413889
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.019457590101020678,
+      "validation_mae_seconds": 0.5816213132813572
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.019429011403449943,
+      "validation_mae_seconds": 0.5822018126025796
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.01942210817443473,
+      "validation_mae_seconds": 0.5822018152102828
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.019408800772258213,
+      "validation_mae_seconds": 0.5816213166341185
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.019429443137986318,
+      "validation_mae_seconds": 0.5816213166341185
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.019392069163067,
+      "validation_mae_seconds": 0.5804603202268481
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.019387545862368176,
+      "validation_mae_seconds": 0.580460318736732
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.01938324035810573,
+      "validation_mae_seconds": 0.5810408161953091
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.019383086689880917,
+      "validation_mae_seconds": 0.5810408178716898
+    }
+  ],
+  "before": {
+    "train": {
+      "count": 56,
+      "mae_seconds": 0.5521402638239253,
+      "rmse_seconds": 0.718692706061064,
+      "bias_seconds": -0.5221081992245412,
+      "mean_relative_error": 0.1448727216003105
+    },
+    "validation": {
+      "count": 20,
+      "mae_seconds": 0.8189229018054902,
+      "rmse_seconds": 1.099237646772029,
+      "bias_seconds": -0.8099297045730054,
+      "mean_relative_error": 0.16874604240033758
+    },
+    "test": {
+      "count": 20,
+      "mae_seconds": 0.47106576249934734,
+      "rmse_seconds": 0.7501675823452094,
+      "bias_seconds": -0.38775963955558834,
+      "mean_relative_error": 0.11054155859016482
+    }
+  },
+  "after": {
+    "train": {
+      "count": 56,
+      "mae_seconds": 0.37130936004229753,
+      "rmse_seconds": 0.467858196143705,
+      "bias_seconds": -0.051074835490518514,
+      "mean_relative_error": 0.10285131731075686
+    },
+    "validation": {
+      "count": 20,
+      "mae_seconds": 0.580460318736732,
+      "rmse_seconds": 0.7809627396608216,
+      "bias_seconds": -0.2712267624214292,
+      "mean_relative_error": 0.12867711387799563
+    },
+    "test": {
+      "count": 20,
+      "mae_seconds": 0.5617687083780766,
+      "rmse_seconds": 0.705424776446854,
+      "bias_seconds": 0.12191836610436439,
+      "mean_relative_error": 0.14847890551522092
+    }
+  },
+  "projection_weight_change_l2": 0.14049524068832397,
+  "projection_bias_change": 0.007861614227294922,
+  "adapter_sha256": "a7fcf02468364733d6a0bc08ae6cfa7794e2b7ce8e2d2507f3f3d724da80d87b",
+  "candidate_audition": [
+    {
+      "emotion": "happy",
+      "frames": 70144,
+      "mel_frames": 264,
+      "mel_sha256": "796fce03dcb3c876ef7b75002777120624cabdfaba0afc5ea827e05e5ebcde18",
+      "peak": 0.23334930837154388,
+      "emotion_id": 3,
+      "tokenizer_exact_normalized_text": true,
+      "duration_s": 3.1811337868480725,
+      "wav_sha256": "1a4269a4b8314a04369e5317c1d6b17bf472a5446705d5a6a6646bbcad132085"
+    },
+    {
+      "emotion": "sad",
+      "frames": 74496,
+      "mel_frames": 281,
+      "mel_sha256": "7b82fc66bce2d546c7326dc59f37ab5d3f92df04760e8eb7f89a4936043090fd",
+      "peak": 0.14490875601768494,
+      "emotion_id": 4,
+      "tokenizer_exact_normalized_text": true,
+      "duration_s": 3.378503401360544,
+      "wav_sha256": "f96db5a9a4f9bda864de594a9ee71f48f42b258e2120bf4b3662c8edaaa4dd68"
+    },
+    {
+      "emotion": "surprise",
+      "frames": 69888,
+      "mel_frames": 263,
+      "mel_sha256": "ae50f6bd3c7168871702033eff59f838fe9ec9cdf011e16ddb66d11890d5a0f0",
+      "peak": 0.19808100163936615,
+      "emotion_id": 5,
+      "tokenizer_exact_normalized_text": true,
+      "duration_s": 3.1695238095238096,
+      "wav_sha256": "5cc0a4bd257e6209ada83168f18e34dec7f66290b4f5e2edee1242176f55da69"
+    }
+  ],
+  "production_replacement": false,
+  "full_acoustic_or_emotion_finetune": false,
+  "actual_timing_head_weights_trained": true,
+  "elapsed_seconds": 22.883
+}

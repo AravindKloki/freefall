@@ -1,0 +1,43 @@
+{
+  "rows": [
+    {
+      "case": "emotion-phrase",
+      "emotion": "happy",
+      "text": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்.",
+      "duration_s": 3.1346938775510202,
+      "wav_sha256": "d0c280124e1a16724d028fb5ea0954a316d50b094a92e3f4ebbc07c400badec7",
+      "frames": 69120,
+      "mel_frames": 260,
+      "mel_sha256": "4efe17189021fe05c8c978b499becbff58b14433eb5a870a49f1c7789d930fca",
+      "peak": 0.23077654838562012,
+      "emotion_id": 3,
+      "tokenizer_exact_normalized_text": true
+    },
+    {
+      "case": "emotion-phrase",
+      "emotion": "sad",
+      "text": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்.",
+      "duration_s": 3.355283446712018,
+      "wav_sha256": "6a6dca879a0f2fa6efd0a14bedf58bcaa9ab46b1967e5123cf5f902a27d92c43",
+      "frames": 73984,
+      "mel_frames": 279,
+      "mel_sha256": "8c60a493d9005dbec9a2c7970f83bfc75ae8584b1685efb879caaf4d21419705",
+      "peak": 0.14552831649780273,
+      "emotion_id": 4,
+      "tokenizer_exact_normalized_text": true
+    },
+    {
+      "case": "emotion-phrase",
+      "emotion": "surprise",
+      "text": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்.",
+      "duration_s": 3.1346938775510202,
+      "wav_sha256": "d9c0778cc210e3e24f76858767b564a914bb7a0802d9bfa50a7bb79f765423eb",
+      "frames": 69120,
+      "mel_frames": 260,
+      "mel_sha256": "141e8b8e7581b33accb4f18d75702ddc9071fab58c1389a93d26b6e742eaebdc",
+      "peak": 0.20006048679351807,
+      "emotion_id": 5,
+      "tokenizer_exact_normalized_text": true
+    }
+  ]
+}

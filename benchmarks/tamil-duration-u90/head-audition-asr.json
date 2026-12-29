@@ -1,0 +1,51 @@
+{
+  "asr_model": "Systran/faster-whisper-small@536b0662742c02347bc0e980a01041f333bce120",
+  "note": "Whisper recognition proxy; Tamil spelling segmentation and recognition errors; no human pronunciation, emotion or MOS rating.",
+  "rows": [
+    {
+      "case": "emotion-phrase",
+      "emotion": "happy",
+      "reference": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்.",
+      "hypothesis": "நாம் என்னுக்கு ஒரு நல்ல செய்தியைக் கேள்விப்பட்டும்.",
+      "normalized_ref": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்",
+      "normalized_hyp": "நாம் என்னுக்கு ஒரு நல்ல செய்தியைக் கேள்விப்பட்டும்",
+      "word_edits": 2,
+      "reference_words": 6,
+      "character_edits": 7,
+      "reference_characters": 41,
+      "exact": false,
+      "asr_seconds": 3.2456,
+      "audio_sha256": "1a4269a4b8314a04369e5317c1d6b17bf472a5446705d5a6a6646bbcad132085"
+    },
+    {
+      "case": "emotion-phrase",
+      "emotion": "sad",
+      "reference": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்.",
+      "hypothesis": "நாம் இன்று ஒரு நல்ல செய்தியை கேள்விப்பட்டோம்.",
+      "normalized_ref": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்",
+      "normalized_hyp": "நாம் இன்று ஒரு நல்ல செய்தியை கேள்விப்பட்டோம்",
+      "word_edits": 1,
+      "reference_words": 6,
+      "character_edits": 2,
+      "reference_characters": 41,
+      "exact": false,
+      "asr_seconds": 3.1766,
+      "audio_sha256": "f96db5a9a4f9bda864de594a9ee71f48f42b258e2120bf4b3662c8edaaa4dd68"
+    },
+    {
+      "case": "emotion-phrase",
+      "emotion": "surprise",
+      "reference": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்.",
+      "hypothesis": "நாம் இஞ்சு ஒரு நல்ல சேரியைக் கேள்விப்பட்டும்.",
+      "normalized_ref": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்",
+      "normalized_hyp": "நாம் இஞ்சு ஒரு நல்ல சேரியைக் கேள்விப்பட்டும்",
+      "word_edits": 3,
+      "reference_words": 6,
+      "character_edits": 7,
+      "reference_characters": 41,
+      "exact": false,
+      "asr_seconds": 2.9065,
+      "audio_sha256": "5cc0a4bd257e6209ada83168f18e34dec7f66290b4f5e2edee1242176f55da69"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "freefall.slr65.research-duration-qa.v1",
+  "source": "OpenSLR SLR65 Tamil volunteer TTS corpus",
+  "paper": "https://aclanthology.org/2020.lrec-1.800.pdf",
+  "publisher_license": "CC BY-SA 4.0",
+  "mirror": "ylacombe/google-tamil",
+  "mirror_revision": "ebc2d745a2a2331b2c1458cce00dd0482eb82bbf",
+  "parquet_sha256": "4e5ab82511a20a12eee65486ab322e3b4807263ce5d342fe83499a9b6a098446",
+  "publisher_signed_release_and_native_qc": true,
+  "new_human_listening_review": false,
+  "all_selected_transcripts_matched_original_index": true,
+  "eligible_speaker_count": 24,
+  "counts": {
+    "test": 20,
+    "validation": 20,
+    "train": 56
+  },
+  "rejection_reasons": {
+    "vocabulary or punctuation unsupported": 20,
+    "duration or rms": 34,
+    "missing metadata": 3,
+    "duplicate transcript": 46,
+    "clipped": 1
+  },
+  "speaker_split_counts": {
+    "test": 5,
+    "validation": 5,
+    "train": 14
+  },
+  "official_index_sha256": "533be052af53b1c52028a15dd4e41896d274de21bd84bb59e8bf6bbfe535be22",
+  "official_license_sha256": "bae5ccc863235f984a52c07d011e48a86c0c12f923be2dedd8624c7abdc22c6c",
+  "fresh_holdout": {
+    "schema": "u90-fresh-heldout.v1",
+    "parquet_sha256": "dd10ed8475c33b4512d9b28a56a918e2a58285d98f8f0381345ccd58bd8eb4e7",
+    "count": 20,
+    "distinct_speakers": 5,
+    "same_speaker_group_as_original_test": true,
+    "all_new_transcripts": true
+  }
+}

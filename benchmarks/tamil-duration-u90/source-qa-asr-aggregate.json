@@ -1,0 +1,81 @@
+{
+  "count": 12,
+  "character_edits": 150,
+  "reference_characters": 692,
+  "exact": 0,
+  "rows": [
+    {
+      "split": "train",
+      "character_edits": 17,
+      "reference_characters": 66,
+      "exact": false
+    },
+    {
+      "split": "train",
+      "character_edits": 6,
+      "reference_characters": 66,
+      "exact": false
+    },
+    {
+      "split": "train",
+      "character_edits": 19,
+      "reference_characters": 23,
+      "exact": false
+    },
+    {
+      "split": "train",
+      "character_edits": 4,
+      "reference_characters": 59,
+      "exact": false
+    },
+    {
+      "split": "validation",
+      "character_edits": 23,
+      "reference_characters": 66,
+      "exact": false
+    },
+    {
+      "split": "validation",
+      "character_edits": 16,
+      "reference_characters": 63,
+      "exact": false
+    },
+    {
+      "split": "validation",
+      "character_edits": 11,
+      "reference_characters": 83,
+      "exact": false
+    },
+    {
+      "split": "validation",
+      "character_edits": 3,
+      "reference_characters": 56,
+      "exact": false
+    },
+    {
+      "split": "test",
+      "character_edits": 9,
+      "reference_characters": 31,
+      "exact": false
+    },
+    {
+      "split": "test",
+      "character_edits": 9,
+      "reference_characters": 61,
+      "exact": false
+    },
+    {
+      "split": "test",
+      "character_edits": 5,
+      "reference_characters": 44,
+      "exact": false
+    },
+    {
+      "split": "test",
+      "character_edits": 28,
+      "reference_characters": 74,
+      "exact": false
+    }
+  ],
+  "note": "Stratified objective ASR proxy; no fresh listening assessment. Does not alter corpus selection or model selection."
+}

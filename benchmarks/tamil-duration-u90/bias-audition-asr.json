@@ -1,0 +1,51 @@
+{
+  "asr_model": "Systran/faster-whisper-small@536b0662742c02347bc0e980a01041f333bce120",
+  "note": "Whisper recognition proxy; Tamil spelling segmentation and recognition errors; no human pronunciation, emotion or MOS rating.",
+  "rows": [
+    {
+      "case": "emotion-phrase",
+      "emotion": "happy",
+      "reference": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்.",
+      "hypothesis": "நாம் இன்ஜுக்கு ஒரு நல்ல செய்தி கேள்விப்பட்டும்.",
+      "normalized_ref": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்",
+      "normalized_hyp": "நாம் இன்ஜுக்கு ஒரு நல்ல செய்தி கேள்விப்பட்டும்",
+      "word_edits": 3,
+      "reference_words": 6,
+      "character_edits": 10,
+      "reference_characters": 41,
+      "exact": false,
+      "asr_seconds": 3.2772,
+      "audio_sha256": "d0c280124e1a16724d028fb5ea0954a316d50b094a92e3f4ebbc07c400badec7"
+    },
+    {
+      "case": "emotion-phrase",
+      "emotion": "sad",
+      "reference": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்.",
+      "hypothesis": "நாம் இன்று ஒரு நல்ல செய்தி கேள்விப்பட்டோம்.",
+      "normalized_ref": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்",
+      "normalized_hyp": "நாம் இன்று ஒரு நல்ல செய்தி கேள்விப்பட்டோம்",
+      "word_edits": 1,
+      "reference_words": 6,
+      "character_edits": 4,
+      "reference_characters": 41,
+      "exact": false,
+      "asr_seconds": 3.1182,
+      "audio_sha256": "6a6dca879a0f2fa6efd0a14bedf58bcaa9ab46b1967e5123cf5f902a27d92c43"
+    },
+    {
+      "case": "emotion-phrase",
+      "emotion": "surprise",
+      "reference": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்.",
+      "hypothesis": "நாம் இன்ஜு ஒரு நல்ல சேதியை கேள்விப்பட்டும்",
+      "normalized_ref": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்",
+      "normalized_hyp": "நாம் இன்ஜு ஒரு நல்ல சேதியை கேள்விப்பட்டும்",
+      "word_edits": 3,
+      "reference_words": 6,
+      "character_edits": 7,
+      "reference_characters": 41,
+      "exact": false,
+      "asr_seconds": 3.1126,
+      "audio_sha256": "d9c0778cc210e3e24f76858767b564a914bb7a0802d9bfa50a7bb79f765423eb"
+    }
+  ]
+}

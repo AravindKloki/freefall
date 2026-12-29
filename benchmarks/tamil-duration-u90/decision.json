@@ -1,0 +1,34 @@
+{
+  "schema": "freefall.u90.timing-decision.v1",
+  "actual_257_parameter_head_trained": true,
+  "actual_1_parameter_bias_trained": true,
+  "same_base_pretrained_weights": true,
+  "projection_head": {
+    "relative_mae_improvements": {
+      "test": -0.1925483777799173,
+      "new_test": 0.09469418915347805
+    },
+    "recognition_character_edits_before": 20,
+    "recognition_character_edits_after": 16,
+    "timing_pass": false,
+    "recognition_proxy_pass": true,
+    "eligible_for_further_human_review": false,
+    "production_approved": false
+  },
+  "bias_head": {
+    "relative_mae_improvements": {
+      "test": -0.13586213536150948,
+      "new_test": 0.10521772322870482
+    },
+    "recognition_character_edits_before": 20,
+    "recognition_character_edits_after": 21,
+    "timing_pass": false,
+    "recognition_proxy_pass": false,
+    "eligible_for_further_human_review": false,
+    "production_approved": false
+  },
+  "production_replacement": false,
+  "human_speech_quality_review_performed": false,
+  "voice_identity_or_emotion_embedding_trained": false,
+  "note": "The second experiment uses new utterances by the same five heldout volunteers after observing the initial test. It is not a new independent speaker population."
+}
