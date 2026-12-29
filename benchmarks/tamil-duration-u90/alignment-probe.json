@@ -1,0 +1,70 @@
+{
+  "count": 8,
+  "rows": [
+    {
+      "token_count": 73,
+      "mel_frames": 395,
+      "min_token_frames": 1,
+      "max_token_frames": 39,
+      "mean_assigned_attention": 0.23577184975147247,
+      "all_tokens_aligned": true
+    },
+    {
+      "token_count": 90,
+      "mel_frames": 379,
+      "min_token_frames": 1,
+      "max_token_frames": 65,
+      "mean_assigned_attention": 0.27516257762908936,
+      "all_tokens_aligned": true
+    },
+    {
+      "token_count": 56,
+      "mel_frames": 299,
+      "min_token_frames": 1,
+      "max_token_frames": 31,
+      "mean_assigned_attention": 0.32790082693099976,
+      "all_tokens_aligned": true
+    },
+    {
+      "token_count": 51,
+      "mel_frames": 243,
+      "min_token_frames": 1,
+      "max_token_frames": 17,
+      "mean_assigned_attention": 0.34891477227211,
+      "all_tokens_aligned": true
+    },
+    {
+      "token_count": 75,
+      "mel_frames": 402,
+      "min_token_frames": 1,
+      "max_token_frames": 37,
+      "mean_assigned_attention": 0.2627434730529785,
+      "all_tokens_aligned": true
+    },
+    {
+      "token_count": 56,
+      "mel_frames": 295,
+      "min_token_frames": 1,
+      "max_token_frames": 22,
+      "mean_assigned_attention": 0.37924081087112427,
+      "all_tokens_aligned": true
+    },
+    {
+      "token_count": 61,
+      "mel_frames": 285,
+      "min_token_frames": 1,
+      "max_token_frames": 20,
+      "mean_assigned_attention": 0.3018600642681122,
+      "all_tokens_aligned": true
+    },
+    {
+      "token_count": 105,
+      "mel_frames": 548,
+      "min_token_frames": 1,
+      "max_token_frames": 58,
+      "mean_assigned_attention": 0.20411927998065948,
+      "all_tokens_aligned": true
+    }
+  ],
+  "note": "Frozen pretrained aligner pseudo labels only; not phoneme ground truth, not human forced alignment, training subset only"
+}

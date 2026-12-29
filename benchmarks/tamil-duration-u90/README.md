@@ -115,3 +115,19 @@ larger speaker-disjoint cohorts and separate untouched test speakers rather
 than continue tuning on the same five test volunteers. Human listening
 review and expressive consented corpus are still needed for emotion and
 pronunciation training/approval.
+
+### Alignment feasibility follow-up (U91 preflight)
+
+A frozen pretrained FastPitch alignment network was exercised on eight
+training-split neutral volunteer clips, with the same tokenizer and actual
+recorded mel features (48 kHz→22.05 kHz analysis resample, original audio
+configuration). The original NumPy monotonic-path fallback required the
+local compatibility substitution np.bool→np.bool_ in the copied source.
+All eight monotonic paths covered every grapheme and summed exactly to the
+observed mel frame lengths. Mean soft probability along the selected path
+ranged 0.204–0.379; maximum single-grapheme assigned length ranged 17–65
+mel frames. This is a feasibility signal only, not verified per-token timing
+ground truth. Some attention is weak or long, so confidence and extreme
+duration filtering are required ahead of any pseudo-label training. No extra
+weights were trained in this preflight. See alignment-probe.json and
+alignment_probe.py. Only training-split rows were inspected.
