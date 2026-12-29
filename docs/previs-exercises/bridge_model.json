@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "title": "Qualitative bridge model",
+  "fps": 60,
+  "frames": 720,
+  "aspect": "16:9",
+  "subjects": [
+    {
+      "id": "model",
+      "description": "Original bridge proxy, no measured load",
+      "color": "blue"
+    },
+    {
+      "id": "weight",
+      "description": "Illustrative movable load block",
+      "color": "yellow"
+    }
+  ],
+  "style_reference": "Clean engineering studio, legible moving model and minimal overlay",
+  "shots": [
+    {
+      "camera_id": "bridge_model_cam1",
+      "start_frame": 0,
+      "end_frame": 240,
+      "lens_mm": 35,
+      "move": "dolly",
+      "subject_ids": [
+        "model"
+      ],
+      "action": "Establish full bridge and supports.",
+      "keyframes": [
+        {
+          "frame": 0,
+          "position": [
+            5,
+            -9,
+            6
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "frame": 239,
+          "position": [
+            4,
+            -7,
+            5
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "camera_id": "bridge_model_cam2",
+      "start_frame": 240,
+      "end_frame": 480,
+      "lens_mm": 65,
+      "move": "truck",
+      "subject_ids": [
+        "model",
+        "weight"
+      ],
+      "action": "Close on center movement while illustrative load is shown.",
+      "keyframes": [
+        {
+          "frame": 240,
+          "position": [
+            -2,
+            -6,
+            2
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "frame": 479,
+          "position": [
+            1,
+            -5,
+            2
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "camera_id": "bridge_model_cam3",
+      "start_frame": 480,
+      "end_frame": 720,
+      "lens_mm": 45,
+      "move": "orbit",
+      "subject_ids": [
+        "model"
+      ],
+      "action": "Pull around to side view as load is removed.",
+      "keyframes": [
+        {
+          "frame": 480,
+          "position": [
+            4,
+            -6,
+            4
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "frame": 719,
+          "position": [
+            7,
+            -4,
+            5
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

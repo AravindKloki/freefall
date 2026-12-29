@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "title": "Fictional skate movement",
+  "fps": 60,
+  "frames": 720,
+  "aspect": "9:16",
+  "subjects": [
+    {
+      "id": "skater",
+      "description": "Original animated proxy skater",
+      "color": "teal"
+    },
+    {
+      "id": "track",
+      "description": "Illustrative lane strip",
+      "color": "white"
+    }
+  ],
+  "style_reference": "Cool sport tones, contrast at the action, no scoreboard until payoff",
+  "shots": [
+    {
+      "camera_id": "skate_curve_cam1",
+      "start_frame": 0,
+      "end_frame": 240,
+      "lens_mm": 35,
+      "move": "tracking",
+      "subject_ids": [
+        "skater",
+        "track"
+      ],
+      "action": "Establish the skater approaching a bend.",
+      "keyframes": [
+        {
+          "frame": 0,
+          "position": [
+            5,
+            -7,
+            2
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "frame": 239,
+          "position": [
+            2,
+            -7,
+            2
+          ],
+          "target": [
+            2,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "camera_id": "skate_curve_cam2",
+      "start_frame": 240,
+      "end_frame": 480,
+      "lens_mm": 50,
+      "move": "truck",
+      "subject_ids": [
+        "skater"
+      ],
+      "action": "Low side view emphasizes wheel movement into the curve.",
+      "keyframes": [
+        {
+          "frame": 240,
+          "position": [
+            3,
+            -4,
+            1
+          ],
+          "target": [
+            3,
+            0,
+            0.65
+          ]
+        },
+        {
+          "frame": 479,
+          "position": [
+            6,
+            -4,
+            1
+          ],
+          "target": [
+            6,
+            0,
+            0.65
+          ]
+        }
+      ]
+    },
+    {
+      "camera_id": "skate_curve_cam3",
+      "start_frame": 480,
+      "end_frame": 720,
+      "lens_mm": 24,
+      "move": "crane",
+      "subject_ids": [
+        "skater",
+        "track"
+      ],
+      "action": "Show complete curve and exit on a naturally motivated change of shot.",
+      "keyframes": [
+        {
+          "frame": 480,
+          "position": [
+            8,
+            -5,
+            3
+          ],
+          "target": [
+            6,
+            0,
+            1
+          ]
+        },
+        {
+          "frame": 719,
+          "position": [
+            8,
+            -7,
+            6
+          ],
+          "target": [
+            7,
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

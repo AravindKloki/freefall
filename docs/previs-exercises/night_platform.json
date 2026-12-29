@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "title": "Fictional train platform mood",
+  "fps": 60,
+  "frames": 720,
+  "aspect": "16:9",
+  "subjects": [
+    {
+      "id": "traveler",
+      "description": "Original unnamed human blocking capsule",
+      "color": "blue"
+    },
+    {
+      "id": "train",
+      "description": "Fictional train proxy",
+      "color": "gray"
+    },
+    {
+      "id": "lamp",
+      "description": "Warm station light proxy",
+      "color": "yellow"
+    }
+  ],
+  "style_reference": "Cinematic contrast, stable subject identity, realistic motion left to final animators",
+  "shots": [
+    {
+      "camera_id": "night_platform_cam1",
+      "start_frame": 0,
+      "end_frame": 240,
+      "lens_mm": 35,
+      "move": "tracking",
+      "subject_ids": [
+        "traveler",
+        "lamp"
+      ],
+      "action": "Follow the traveler through a pool of light.",
+      "keyframes": [
+        {
+          "frame": 0,
+          "position": [
+            -5,
+            -5,
+            2
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "frame": 239,
+          "position": [
+            -1,
+            -5,
+            2
+          ],
+          "target": [
+            4,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "camera_id": "night_platform_cam2",
+      "start_frame": 240,
+      "end_frame": 480,
+      "lens_mm": 50,
+      "move": "dolly",
+      "subject_ids": [
+        "traveler"
+      ],
+      "action": "Approach an expressive pause near the platform edge.",
+      "keyframes": [
+        {
+          "frame": 240,
+          "position": [
+            1,
+            -5,
+            2
+          ],
+          "target": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "frame": 479,
+          "position": [
+            3,
+            -4,
+            2
+          ],
+          "target": [
+            4,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "camera_id": "night_platform_cam3",
+      "start_frame": 480,
+      "end_frame": 720,
+      "lens_mm": 28,
+      "move": "crane",
+      "subject_ids": [
+        "traveler",
+        "train",
+        "lamp"
+      ],
+      "action": "Reveal the fictional station and approaching train without inventing live information.",
+      "keyframes": [
+        {
+          "frame": 480,
+          "position": [
+            5,
+            -5,
+            3
+          ],
+          "target": [
+            4,
+            0,
+            1
+          ]
+        },
+        {
+          "frame": 719,
+          "position": [
+            5,
+            -10,
+            7
+          ],
+          "target": [
+            4,
+            1,
+            1
+          ]
+        }
+      ]
+    }
+  ]
+}

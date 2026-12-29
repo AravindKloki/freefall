@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "title": "Optics concept illustration",
+  "fps": 60,
+  "frames": 720,
+  "aspect": "16:9",
+  "subjects": [
+    {
+      "id": "lens",
+      "description": "Original simple lens proxy",
+      "color": "teal"
+    },
+    {
+      "id": "beam",
+      "description": "Abstract illustrative light path",
+      "color": "yellow"
+    }
+  ],
+  "style_reference": "Dark educational studio, bright visible ray diagram; simplified concept",
+  "shots": [
+    {
+      "camera_id": "lens_cam1",
+      "start_frame": 0,
+      "end_frame": 240,
+      "lens_mm": 40,
+      "move": "truck",
+      "subject_ids": [
+        "lens",
+        "beam"
+      ],
+      "action": "Show incoming illustrative path and lens silhouette.",
+      "keyframes": [
+        {
+          "frame": 0,
+          "position": [
+            -4,
+            -6,
+            3
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "frame": 239,
+          "position": [
+            -2,
+            -6,
+            3
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "camera_id": "lens_cam2",
+      "start_frame": 240,
+      "end_frame": 480,
+      "lens_mm": 70,
+      "move": "dolly",
+      "subject_ids": [
+        "lens"
+      ],
+      "action": "Focus closely on the lens region; no claim of measured optics.",
+      "keyframes": [
+        {
+          "frame": 240,
+          "position": [
+            0,
+            -5,
+            2
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "frame": 479,
+          "position": [
+            0,
+            -3,
+            2
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "camera_id": "lens_cam3",
+      "start_frame": 480,
+      "end_frame": 720,
+      "lens_mm": 35,
+      "move": "crane",
+      "subject_ids": [
+        "lens",
+        "beam"
+      ],
+      "action": "Raise and reveal the complete explanatory light path.",
+      "keyframes": [
+        {
+          "frame": 480,
+          "position": [
+            1,
+            -4,
+            2
+          ],
+          "target": [
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "frame": 719,
+          "position": [
+            1,
+            -8,
+            6
+          ],
+          "target": [
+            0,
+            0,
+            0.5
+          ]
+        }
+      ]
+    }
+  ]
+}

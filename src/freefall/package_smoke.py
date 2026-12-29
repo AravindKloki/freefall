@@ -27,7 +27,7 @@ def smoke():
     modules = (
         "companion_approval", "companion_worker", "companion_auth", "music_score",
         "blender_lookdev", "blender_glb", "structural_review", "document_copy",
-        "game_project", "unity_project", "app_mcp", "motion_graphics", "story_planner",
+        "game_project", "unity_project", "app_mcp", "motion_graphics", "motion_templates", "cinematic_previs", "story_planner",
         "news_discovery", "narration_mix", "creative_training", "creative_specialists", "windows_workflow",
     )
     for name in sorted(set(modules)):

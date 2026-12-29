@@ -34,6 +34,7 @@ MENU = """\nFreefall for Windows (preview)
   15. Edit exact paragraphs in a new local DOCX copy
   16. Inspect Unreal project descriptor and Content file inventory
   17. Review and export local creative training examples
+  18. Prepare an editable motion template (10 original designs)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -437,6 +438,34 @@ def editorial_timeline_menu() -> None:
         print(f"Timeline stopped: {exc}")
 
 
+def motion_template_menu() -> None:
+    from .motion_templates import CATALOG, CONTENT_TEMPLATES, SCENE_PREFERENCES, prepare_manifest, select_template
+
+    print("Original native motion templates; no downloaded artwork or automatic render.")
+    for key, (title, description) in CATALOG.items():
+        print(f"  {key}: {title} — {description}")
+    try:
+        name = input("Template ID (or auto): ").strip()
+        if name == "auto":
+            topic = input("Content type (" + ", ".join(CONTENT_TEMPLATES) + "): ").strip()
+            role = input("Scene role (" + ", ".join(SCENE_PREFERENCES) + "): ").strip()
+            previous = input("Previous template ID (optional): ").strip() or None
+            selection = select_template(topic, role, previous=previous)
+            name = selection["template"]
+            print(f"Suggested {name}: {selection['description']}")
+        brief = Path(input("Local template brief JSON: ").strip().strip('"'))
+        profile = input("Format (vertical / vertical-hd, default vertical-hd): ").strip() or "vertical-hd"
+        font_map = input("Optional local font-map JSON (blank for default): ").strip().strip('"')
+        output = Path(input("New editable scene JSON: ").strip().strip('"'))
+        if input("Prepare the local template? Type CREATE: ").strip() != "CREATE":
+            print("Cancelled. Nothing was created.")
+            return
+        report = prepare_manifest(name, brief, output, format=profile, font_map=Path(font_map) if font_map else None)
+        print(f"Prepared {report['template']} with {report['layers']} layers. Review and use option 12 to render.")
+    except (ValueError, OSError, KeyError, TypeError, RecursionError) as exc:
+        print(f"Template preparation stopped: {exc}")
+
+
 def motion_graphics_menu() -> None:
     from .motion_graphics import read_scene, render
 
@@ -618,8 +647,11 @@ def menu(client: Path) -> int:
             if choice == "17":
                 creative_training_menu()
                 continue
+            if choice == "18":
+                motion_template_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–17 or Q.")
+                print("Choose 1–18 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":
