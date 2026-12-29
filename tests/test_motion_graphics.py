@@ -216,3 +216,25 @@ def test_invalid_reveal_refused(tmp_path, invalid):
     data["layers"][0]["reveal"] = invalid
     with pytest.raises(ValueError):
         mg.read_scene(save(tmp_path, data))
+
+
+def test_gear_schematic_rotation_and_limits(tmp_path):
+    from freefall import motion_graphics as mg
+    import json
+
+    keys = [dict(frame=i, x=360, y=640, scale=1, rotation=r, opacity=1, ease="linear")
+            for i, r in [(0, 0), (29, 90)]]
+    layer = dict(kind="gear", pitch_radius=90, teeth=12, color="#20D4B7", hub_color="#114554",
+                 bore_ratio=.22, keyframes=keys)
+    data = dict(version=1, format="vertical", frames=30, layers=[layer], background="#0B1022")
+    p = tmp_path / "gear.json"
+    p.write_text(json.dumps(data))
+    plan = mg.read_scene(p)
+    surface = mg._prepare(plan["layers"][0])
+    assert surface.getpixel((surface.width // 2, surface.height // 2))[3] == 0
+    assert mg.compose(plan, [surface], 0).tobytes() != mg.compose(plan, [surface], 29).tobytes()
+    for field, invalid in [("teeth", 400), ("pitch_radius", 10000), ("bore_ratio", 1.0)]:
+        bad = dict(layer, **{field: invalid})
+        p.write_text(json.dumps(dict(data, layers=[bad])))
+        with pytest.raises(ValueError):
+            mg.read_scene(p)

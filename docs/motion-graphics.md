@@ -239,3 +239,17 @@ These primitives support self-authored visual rhythm, masked typography,
 layered backgrounds and elastic entrance motion. They do not by themselves
 establish professional design quality. Evaluate original renders against
 human-reviewed pacing, legibility, alignment, transitions and composition.
+
+### Native gear diagram layer (update 59)
+
+For technical explainers the `gear` layer creates an original diagrammatic
+spur gear with 8–72 teeth, bounded `pitch_radius` in pixels, `color`,
+`hub_color`, and a transparent `bore_ratio` (0.12–0.5). Existing motion
+keyframes control rotation, scale, opacity, placement and directional reveal.
+A fixed asymmetrical witness mark makes rotation direction and speed visible.
+Specify matching module (2 × pitch radius / tooth count), pitch centers and
+opposite angular displacements through the scene brief; e.g. a 12:36 tooth
+pair illustrates a 3:1 reduction. These are schematic graphics, not involute
+machining profiles, gear-strength calculations, or engineering design files.
+The Animator contract allows the bounded asset-free gear primitive. Renderer
+and invalid-geometry tests exercise the real layer.

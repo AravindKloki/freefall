@@ -138,6 +138,7 @@ def read_scene(manifest: Path) -> dict:
             "rect": "width height color radius",
             "ellipse": "width height color",
             "gradient": "width height color end_color direction",
+            "gear": "pitch_radius teeth color hub_color bore_ratio",
             "text": "text size color font",
             "counter": "start end prefix suffix size color font",
             "image": "asset width height",
@@ -152,6 +153,11 @@ def read_scene(manifest: Path) -> dict:
             item["height"] = _int(layer["height"], 1, extent, "layer height")
         if kind not in {"image", "bar-chart"}:
             item["color"] = _color(layer["color"])
+        if kind == "gear":
+            item["pitch_radius"] = _int(layer["pitch_radius"], 24, min(480, extent // 2 - 50), "gear pitch radius")
+            item["teeth"] = _int(layer["teeth"], 8, 72, "gear teeth")
+            item["hub_color"] = _color(layer["hub_color"])
+            item["bore_ratio"] = _num(layer["bore_ratio"], 0.12, 0.5, "gear bore ratio")
         if kind == "gradient":
             item["end_color"] = _color(layer["end_color"])
             if layer["direction"] not in ("horizontal", "vertical", "radial"):
@@ -282,6 +288,38 @@ def _prepare(layer):
             ramp = ramp.transpose(Image.Transpose.ROTATE_90)
         return ImageOps.colorize(ramp, layer["color"], layer["end_color"]).resize(
             (layer["width"], layer["height"]), Image.Resampling.BILINEAR).convert("RGBA")
+    if kind == "gear":
+        # Diagrammatic spur gear, not a manufactured involute tooth profile.
+        pitch, teeth = layer["pitch_radius"], layer["teeth"]
+        module = 2 * pitch / teeth
+        outside, root = pitch + module, pitch - 1.25 * module
+        extent = math.ceil(outside) + 3
+        size = extent * 4 + 1
+        if size * size > 16_000_000:
+            raise ValueError("Gear surface exceeds pixel budget")
+        surface = Image.new("RGBA", (size, size))
+        draw = ImageDraw.Draw(surface)
+        center = (size - 1) / 2
+        points = []
+        for tooth in range(teeth):
+            for fraction, radius in ((-.5, root), (-.24, root), (-.15, outside),
+                                     (.15, outside), (.24, root), (.5, root)):
+                angle = 2 * math.pi * (tooth + fraction) / teeth
+                points.append((center + radius * 2 * math.cos(angle), center + radius * 2 * math.sin(angle)))
+        draw.polygon(points, fill=(*layer["color"], 255))
+        def disk(radius, color):
+            r = 2 * radius
+            draw.ellipse((center - r, center - r, center + r, center + r), fill=color)
+        disk(pitch * .72, (*layer["hub_color"], 255))
+        disk(pitch * .60, (*layer["color"], 255))
+        disk(pitch * .50, (*layer["hub_color"], 255))
+        disk(pitch * layer["bore_ratio"], (0, 0, 0, 0))
+        # An asymmetric witness mark visibly indicates angular speed.
+        r = pitch * .62 * 2
+        mark = max(3, pitch * .055 * 2)
+        draw.ellipse((center + r - mark, center - mark, center + r + mark, center + mark),
+                     fill=(255, 255, 255, 255))
+        return surface.resize((extent * 2 + 1, extent * 2 + 1), Image.Resampling.LANCZOS)
     if kind == "image":
         with Image.open(io.BytesIO(_checked_bytes(layer["asset"]))) as im:
             if im.format not in {"PNG", "JPEG"} or im.width * im.height > 16_000_000 or getattr(im, "n_frames", 1) != 1:
