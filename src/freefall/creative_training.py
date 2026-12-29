@@ -1,8 +1,8 @@
 """Local human-reviewed creative examples and safe Cutter decision supervision.
 
 Nothing in a corpus can execute, render, upload, or authorize a model call.
-Only validated Cutter decisions are exported for model training in v1. Other
-specialists can collect artifact-bound human feedback, not fake training rows.
+Validated specialist decisions can export for future model training.
+Feedback-only records never become fake training rows.
 """
 from __future__ import annotations
 
@@ -213,6 +213,8 @@ def read_corpus(path: Path):
 
 
 def analyze(corpus):
+    from .creative_specialists import ROLES, validate
+
     _fields(corpus, "schema records", "corpus")
     if type(corpus["schema"]) is not int or corpus["schema"] != 1:
         raise ValueError("Unsupported corpus schema")
@@ -222,6 +224,7 @@ def analyze(corpus):
     splits, ids, input_splits, asset_splits, examples = {}, set(), {}, {}, set()
     groups = {s: {"sft": [], "preference": []} for s in SPLITS}
     eligible, rejected, scores, feedback_only, projects = {}, [], [], 0, {s: set() for s in SPLITS}
+    role_projects = {role: {s: set() for s in SPLITS} for role in ROLES}
     def bind(mapping, key, split):
         if key in mapping and mapping[key] != split:
             raise ValueError("Detected project, input or media leakage between splits")
@@ -255,35 +258,39 @@ def analyze(corpus):
         scores.append({"id": ident, "specialist": role, "decision": decision, "score": score})
         # A rejection may record only feedback about a rendered artifact. It is
         # never turned into invented labels, synthetic preference data or SFT.
-        if role != "cutter" or rec["input"] is None or rec["candidate"] is None:
+        if role not in ROLES or rec["input"] is None or rec["candidate"] is None:
             feedback_only += 1
             continue
-        clips = validate_cutter(rec["input"], rec["candidate"])
-        for clip in clips.values():
-            bind(asset_splits, clip["sha256"], split)
+        issues, hashes = validate(role, rec["input"], rec["candidate"])
+        for source_sha in hashes:
+            bind(asset_splits, source_sha, split)
+        scores[-1]["contract_issues"] = issues
+        if issues and decision == "approved":
+            raise ValueError("Approved specialist candidate has substantive contract issues: " + ", ".join(issues))
         if rec["training_rights"] == "review-only":
             feedback_only += 1
             continue
-        group = (split, project.casefold(), digest(rec["input"]))
+        group = (split, project.casefold(), role, digest(rec["input"]))
         if decision == "approved" and good:
             row = {"id": ident, "project_id": project, "specialist": role, "input": rec["input"],
                    "output": rec["candidate"], "artifact_sha256": rec["artifact_sha256"],
                    "training_rights": rec["training_rights"], "rights_note": rec["rights_note"]}
             groups[split]["sft"].append(row)
             projects[split].add(project.casefold())
+            role_projects[role][split].add(project.casefold())
             eligible.setdefault(group, []).append((score, row))
         elif decision == "rejected":
             rejected.append((group, rec))
         else:
             feedback_only += 1
-    for (split, _, _), rec in rejected:
-        group = (split, rec["project_id"].casefold(), digest(rec["input"]))
+    for (split, _, role, _), rec in rejected:
+        group = (split, rec["project_id"].casefold(), role, digest(rec["input"]))
         chosen = sorted(eligible.get(group, []), key=lambda x: (-x[0], x[1]["id"]))
         if chosen:
             winner = chosen[0][1]
             groups[split]["preference"].append({"input": rec["input"], "chosen": winner["output"],
                                               "rejected": rec["candidate"], "chosen_id": winner["id"],
-                                              "rejected_id": rec["id"], "project_id": rec["project_id"],
+                                              "rejected_id": rec["id"], "project_id": rec["project_id"], "specialist": role,
                                               "chosen_artifact_sha256": winner["artifact_sha256"],
                                               "rejected_artifact_sha256": rec["artifact_sha256"],
                                               "rejected_feedback": rec["review"]["feedback"],
@@ -291,14 +298,21 @@ def analyze(corpus):
                                               "rejected_rights_note": rec["rights_note"]})
     counts = {s: {kind: len(rows) for kind, rows in group.items()} | {"approved_projects": len(projects[s])}
               for s, group in groups.items()}
-    ready = all(counts[s]["sft"] >= minimum and counts[s]["approved_projects"] >= 2
-                for s, minimum in zip(SPLITS, (80, 10, 10)))
+    by_role = {role: {split: {kind: sum(row["specialist"] == role for row in rows)
+                                      for kind, rows in groups[split].items()} |
+                                 {"approved_projects": len(role_projects[role][split])}
+                      for split in SPLITS} for role in ROLES}
+    role_ready = {role: all(by_role[role][s]["sft"] >= minimum and by_role[role][s]["approved_projects"] >= 2
+                           for s, minimum in zip(SPLITS, (80, 10, 10))) for role in ROLES}
     report = {"schema": 1, "records": len(records), "splits": counts, "review_results": scores,
-              "feedback_only": feedback_only, "rejected_cutter_candidates": len(rejected),
-              "pilot_dataset_ready": ready, "pilot_thresholds": {"train": 80, "validation": 10, "test": 10,
-                                                                 "approved_projects_per_split": 2},
+              "feedback_only": feedback_only,
+              "rejected_cutter_candidates": sum(rec["specialist"] == "cutter" for _, rec in rejected),
+              "rejected_specialist_candidates": len(rejected), "by_specialist": by_role,
+              "pilot_dataset_ready": role_ready["cutter"], "pilot_dataset_ready_by_specialist": role_ready,
+              "all_specialists_pilot_ready": all(role_ready.values()),
+              "pilot_thresholds": {"train": 80, "validation": 10, "test": 10, "approved_projects_per_split": 2},
               "trained": False, "model_evaluated": False, "rights_verified": False, "uploads": False,
-              "note": "Only reviewed Cutter decisions export; other roles collect feedback. Thresholds are pilot goals, not a guarantee of quality."}
+              "note": "Reviewed typed decisions export by specialist. Cutter pilot flag is retained for compatibility; thresholds are not model quality guarantees."}
     return report, groups
 
 
@@ -319,6 +333,12 @@ def export(corpus_path, output, expected_sha):
         for split, group in groups.items():
             for kind, rows in group.items():
                 (output / f"{split}-{kind}.jsonl").write_bytes(b"".join(canonical(row) + b"\n" for row in rows))
+        for role in report["by_specialist"]:
+            d = output / role
+            d.mkdir()
+            for split, group in groups.items():
+                for kind, rows in group.items():
+                    (d / f"{split}-{kind}.jsonl").write_bytes(b"".join(canonical(row) + b"\n" for row in rows if row["specialist"] == role))
         report = {**report, "corpus_sha256": raw_sha}
         (output / "review.json").write_bytes(canonical(report) + b"\n")
     except BaseException:

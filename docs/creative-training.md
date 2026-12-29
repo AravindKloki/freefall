@@ -9,9 +9,10 @@ The user asked for six collaborating roles: Director (story), Cutter (edit
 decisions), Animator (motion composition), Voice Actor (performance), Composer
 (original score), Reviewer (evaluation). The build should learn each role from
 human-reviewed examples, then compare end-to-end results on unseen projects.
-This checkpoint implements local review and export infrastructure and the first
-validated, non-executable Cutter action contract. It does not train model
-weights or claim a real model or human-quality result has been produced.
+U54 implements local review/export infrastructure and the first validated,
+non-executable Cutter action contract. U55 expands these into all six typed
+specialist decision contracts (see [specialist contracts](creative-specialist-contracts.md)).
+Neither checkpoint trains model weights or claims a human-quality result.
 
 ## 1. Collect a review-bound dataset, not a list of repositories
 
@@ -43,13 +44,13 @@ model assessment or copyright certification.
   cross splits, including project IDs with different capitalization. Near-
   duplicates and related projects still require human review; exact hashing
   does not detect semantic duplicates.
-- SFT exports only approved, eligible, typed Cutter decisions. Preference pairs
+- SFT exports only approved, eligible, typed specialist decisions. Preference pairs
   use an approved candidate and a genuinely rejected alternative for the same
   project and exact input, not unrelated clips. A negative-only record is not
   a fabricated preference pair. `review-only` material is excluded.
-- Other roles can record feedback with no automatic SFT export until each role
-  has a validated output schema. Do not train a role on unrelated JSON or use
-  synthetic test labels as real training data.
+- Full-video assessments and incomplete decisions stay feedback-only. Each
+  specialist has its own validated schema and separate split files. Do not
+  train a role on unrelated JSON or use synthetic test labels as real training data.
 - Initial pilot threshold: 80 approved training examples, 10 validation, 10 test,
   at least 2 distinct approved projects per split. Aim for 100–300 clean Cutter
   examples first. This is a data sufficiency target, not a quality guarantee.
@@ -156,7 +157,8 @@ same as a data-training license.
 U54 is training infrastructure, not trained weights. A real model must be
 configured under the operator's authorization. First collect original raw
 footage + final timeline pairs with accepted and rejected revisions; hold out
-projects. Next train the decision model and report real training/evaluation
-logs on a suitable GPU with appropriate licensed data, then extend the same
-contracts to Animator, Director, Voice Actor, Composer, Reviewer. Native
+projects. Next train the six decision models and report real training/evaluation logs
+on a suitable GPU with appropriate licensed data. For acoustic model weights,
+use an independently authorized speech or original music corpus with a separate
+provider-specific training contract. Native
 Windows acceptance and actual MGC pairing remain separate.
