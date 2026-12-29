@@ -151,6 +151,7 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
             "motion_timeline_profiles": ["vertical", "landscape", "vertical-hd", "landscape-hd"],
             "motion_scene_versions": [1, 2],
             "motion_backdrop_playback": ["frame-for-frame"],
+            "editorial_framings": ["fit", "center-crop", "guided-crop"],
             "media_asset_approval": "manifest-and-domain-separated-asset-set-sha256",
             "render_requires_local_approval": True,
             "local_approval_store": "expiring-single-use",
