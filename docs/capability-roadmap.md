@@ -113,3 +113,12 @@ allowed an actual render: exactly 60 frames, 30 fps, all red then all blue,
 no audio, unchanged originals. 62 scoped tests passed. [Workflow](cutter-handoff.md)
 [Technical evidence](../benchmarks/cutter-handoff-u82/README.md). Native Windows,
 MGC integration, creative quality and user-specific approvals remain pending.
+
+## U83 frontend-safe council interface
+
+Added explicit capability discovery, bounded exact UTF-8 stdin task transport,
+strict local-only provider selection and the local-only receipt marker. The
+actual Python CLI loopback fixture accepted a multilingual task through stdin,
+not arguments, and emitted an inert hashed receipt; denied hosted routes and
+oversized/malformed data before calling a provider. 64 scoped tests passed.
+See [frontend contract](model-council.md#u83-frontend-safe-standard-input-and-capability-discovery).

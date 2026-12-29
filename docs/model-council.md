@@ -145,3 +145,36 @@ plan omitted an explicit source-hash verification requirement, so it failed full
 semantic acceptance. The CLI's success code means it produced a structurally
 valid recommendation, not that it solved the task. 142 combined regression
 checks passed, including the menu and provider wire contracts.
+
+## U83 frontend-safe standard input and capability discovery
+
+For a local desktop frontend, `freefall council --capabilities` returns
+`freefall.council.capabilities.v1` without reading configuration, starting a
+model or touching the desktop. Detect this exact interface, not the package
+version (older builds can have the same version number).
+
+`--stdin` accepts one UTF-8 task piped until EOF, at most 6,000 characters and
+24,000 UTF-8 bytes. It rejects non-UTF8, empty, oversized and control-character
+inputs without loading configuration or making any provider request. It is
+mutually exclusive with `--text` and `--capabilities`. Unlike command-line
+text, the task does not appear in the worker's argument list; the process
+still handles task content in memory, so keep secrets and personal data out
+of tasks as appropriate.
+
+`--local-only` refuses every hosted member or API/hosted permission flag,
+including ChatGPT plan and free router routes. Existing loopback endpoint
+validation still applies. A selected loopback inference server must actually
+be local, not a user-configured proxy to cloud inference. The CLI receipt
+includes `local_only` as an explicit boolean. Example on a local console:
+
+```shell
+printf '%s' 'Plan a safe edit of a local copy.' | freefall council --stdin --local-only --member ollama:qwen3:4b
+```
+
+A frontend should run the trusted installed backend with a fixed executable
+and argument vector, bound input/output and timeout, parse the exact receipt
+schema/hash, and display recommendations as inert text. No execution or
+approval can be conferred by this interface. The 64 scoped regression tests
+passed, including an actual subprocess using the CLI over stdin with a local
+SSE transport fixture and multilingual task text, no hosted usage. This is
+interface/transport verification, not a new model quality benchmark.

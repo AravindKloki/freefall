@@ -1735,7 +1735,17 @@ def build_parser() -> argparse.ArgumentParser:
         default=[],
         help="allow API usage for this exact hosted member; charges may apply",
     )
-    council.add_argument("--text", required=True, help="task to deliberate; do not include secrets")
+    task_input = council.add_mutually_exclusive_group(required=True)
+    task_input.add_argument("--text", help="task to deliberate; do not include secrets")
+    task_input.add_argument(
+        "--stdin", action="store_true", help="read one bounded UTF-8 task from standard input until EOF"
+    )
+    task_input.add_argument(
+        "--capabilities", action="store_true", help="return machine-readable capabilities without calling a model"
+    )
+    council.add_argument(
+        "--local-only", action="store_true", help="refuse all hosted members and hosted/API permission flags"
+    )
     council.add_argument("--timeout", type=float, default=90, help="seconds per model call (1-180)")
     council.add_argument(
         "--plain-local",
@@ -2342,16 +2352,48 @@ def cmd_speech_model(args):
     return 0
 
 
+def _council_task(args) -> str:
+    from .model_council import MAX_TASK, MAX_TASK_BYTES
+
+    if args.stdin:
+        if sys.stdin.isatty():
+            raise ConfigError("--stdin requires piped UTF-8 task text ending at EOF")
+        raw = sys.stdin.buffer.read(MAX_TASK_BYTES + 1)
+        if len(raw) > MAX_TASK_BYTES:
+            raise ConfigError("Council stdin exceeded its byte limit")
+        try:
+            task = raw.decode("utf-8", errors="strict")
+        except UnicodeDecodeError:
+            raise ConfigError("Council stdin must be valid UTF-8") from None
+    else:
+        task = args.text
+    if not task or not task.strip() or len(task) > MAX_TASK:
+        raise ConfigError(f"Council task must contain 1–{MAX_TASK} characters")
+    if any(ord(ch) < 32 and ch not in "\r\n\t" for ch in task) or "\x7f" in task:
+        raise ConfigError("Council task contains unsupported control characters")
+    return task
+
+
 def cmd_council(args):
-    from .model_council import convene
+    from .model_council import DEFAULT_LOCAL_MEMBER, capabilities, convene, describe_member
+
+    if args.capabilities:
+        print(json.dumps(capabilities(), ensure_ascii=True, indent=2))
+        return 0
+    members = args.member or [DEFAULT_LOCAL_MEMBER]
+    if args.local_only and (
+        args.allow_hosted or args.allow_api or any(describe_member(s).route != "local" for s in members)
+    ):
+        raise ConfigError("--local-only refuses hosted members and API permissions")
+    task = _council_task(args)
     from .providers._http import aclose_all
     from .providers.chatgpt import close_all
 
     async def run():
         try:
             return await convene(
-                args.text,
-                args.member or ["ollama:qwen3:4b"],
+                task,
+                members,
                 load_config(args.config),
                 hosted=args.allow_hosted,
                 metered=args.allow_api,
@@ -2363,6 +2405,7 @@ def cmd_council(args):
             await close_all()
 
     receipt = asyncio.run(run())
+    receipt["local_only"] = args.local_only
     print(json.dumps(receipt, ensure_ascii=True, indent=2))
     return 0 if receipt["recommended_plan"] is not None else 2
 

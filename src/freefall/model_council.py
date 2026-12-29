@@ -24,6 +24,8 @@ from .redact import redact, redact_value
 
 MAX_MEMBERS = 4
 MAX_TASK = 6000
+MAX_TASK_BYTES = MAX_TASK * 4
+DEFAULT_LOCAL_MEMBER = "ollama:qwen3:4b"
 MAX_REPLY = 1900  # fits the existing ChatGPT/Codex single tool-line limit
 MAX_TOKENS = 500
 MAX_CALLS = MAX_MEMBERS * 2 + 1
@@ -45,6 +47,21 @@ class Member:
 def _canonical(spec: str) -> str:
     vendor, model = split_spec(spec)
     return f"{ALIASES.get(vendor, vendor)}:{model}"
+
+
+def capabilities() -> dict:
+    """Inert capability discovery for a frontend, without config or provider calls."""
+    return {
+        "schema": "freefall.council.capabilities.v1",
+        "receipt_schema": "freefall.council.v1",
+        "stdin_utf8": True,
+        "local_only_supported": True,
+        "default_local_member": DEFAULT_LOCAL_MEMBER,
+        "max_task_chars": MAX_TASK,
+        "max_task_bytes": MAX_TASK_BYTES,
+        "max_members": MAX_MEMBERS,
+        "execution_authorized": False,
+    }
 
 
 def describe_member(spec: str) -> Member:
