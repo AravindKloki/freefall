@@ -1,0 +1,658 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-28",
+  "topic_counts": {
+    "music-editor": {
+      "observed_total": 43,
+      "retrieved": 43
+    },
+    "youtube-mcp": {
+      "observed_total": 21,
+      "retrieved": 21
+    }
+  },
+  "unique_repositories": 64,
+  "note": "Complete retrieved topic inventory, not individual source audits or installed/working MCPs. See mcp-integration-roadmap.md for individually reviewed sources and gates.",
+  "repositories": [
+    {
+      "repo": "AaronDavidNewman/Smoosic",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "NOASSERTION",
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "paopre/Spontini",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "GPL-3.0",
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "humdrum-tools/verovio-humdrum-viewer",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "mborik/SAA1099Tracker",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "NOASSERTION",
+      "archived": false,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "newlandsvalley/elm-abc-player",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "BSD-3-Clause",
+      "archived": true,
+      "language": "Elm",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "bintracker/bintracker-prototype",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": true,
+      "language": "C++",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "theodorechu/music-editor",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "NOASSERTION",
+      "archived": true,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "IlyaSkorik/scoreflow",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "MartinHarvey/Treble",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "Bandmators/bmates",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "AndrewMtz23/Moka-Music",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "ahmdrz/music-channel",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "Go",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "kohoutech/Kohoutech.Score",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "C#",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "humdrum-tools/vhv-documentation",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "CSS",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "qingyv555-byte/flowing-piano-release",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "GPL-3.0",
+      "archived": false,
+      "language": "Python",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "Schnark/music-editor",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "BSD-2-Clause",
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "zgqsine/shupu",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "Apache-2.0",
+      "archived": false,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "hannahliu123/jianpu-app",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "polyphona/polyphona",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "x-R0b0T-x/Audio-ToolZ",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "Tryanstm/dsh-chatcanvas",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "jjyyxx/ThuliumMusicPlayer-JS",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": true,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "jinosabu1999/Sonora",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "HTML",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "fccfbi-ui/p-y",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "NOASSERTION",
+      "archived": false,
+      "language": "Java",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "slurmulon/bach-editor",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "Vue",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "hiramsonnormil/AudioFlow-",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "M1000coder/Soniq-studio",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "SSSimons/Meat_loops",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "Apache-2.0",
+      "archived": false,
+      "language": "Python",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "ankurs47/skate-program-editor",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "smart-developer1791/react-new-year-bell-choir-studio",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "linst69/xianye-studio",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "pena1973/song-studio",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "Roxy-DD/WhistleLoom",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "AGPL-3.0",
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "roman885-85/nota-music-notation-editor",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "porte-artworks/porte",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "HTML",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "alin-tudor-06/Music-Notation-Editor",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "NOASSERTION",
+      "archived": false,
+      "language": "Java",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "eliotbyte/sega-paint",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "sblbl/music-editor",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "gscoremusic/gscore",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "NOASSERTION",
+      "archived": false,
+      "language": "Go",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "abcscore/abcscore.github.io",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "GPL-3.0",
+      "archived": false,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "kohoutech/Maestro",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "C#",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "SkinnyJeansDev/WaveNightCore",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "Apache-2.0",
+      "archived": false,
+      "language": "C",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "ycm50/music-editor-rcp-kit",
+      "topics": [
+        "music-editor"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "Upload-Post/upload-post-mcp",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "ZeroPointRepo/youtube-mcp",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": null,
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "eukosh/youtube-kit",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "lee-s-dev/youtube-research-mcp",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "tubeagentkit/youtube-mcp",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "HasData/youtube-mcp",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "t4god/youtube-creator-mcp",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "thanhdo1110/CTDO-YTB-MCP",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "glonorce/youtube_mcp",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "ZeroPointRepo/transcriptapi-plugin",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": null,
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "aitofy-dev/youtube",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "NOASSERTION",
+      "archived": false,
+      "language": "TypeScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "artemchuikin/youtube-mcp",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": null,
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "2shin0/mcp-agent-materials",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": null,
+      "archived": false,
+      "language": "Jupyter Notebook",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "postoncehq/youtube-mcp",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": null,
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "DevinChen2014/youtube-mcp",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": null,
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "tolgahanuzun/ycdl",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "Python",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "Amine-Mhiri/creatorscompanion-plugin",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": null,
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "ampost-io/ampost-mcp",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": null,
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "postoncehq/sortviral-skills",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": "JavaScript",
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "1of10/mcp",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": null,
+      "review_state": "metadata_only"
+    },
+    {
+      "repo": "SocialTapDev/socialtap-mcp",
+      "topics": [
+        "youtube-mcp"
+      ],
+      "observed_license": "MIT",
+      "archived": false,
+      "language": null,
+      "review_state": "metadata_only"
+    }
+  ]
+}

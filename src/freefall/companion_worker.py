@@ -154,6 +154,8 @@ def dispatch(request: dict, args: argparse.Namespace) -> dict:
             "media_asset_approval": "manifest-and-domain-separated-asset-set-sha256",
             "render_requires_local_approval": True,
             "local_approval_store": "expiring-single-use",
+            "request_authentication": "ed25519-paired" if getattr(args, "auth_dir", None) else "trusted-local-only",
+            "signed_envelope_version": 1,
             "network_listener": False,
             "screen_capture": False,
             "publishes_content": False,
@@ -301,6 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--ffmpeg", type=Path)
     parser.add_argument("--ffprobe", type=Path)
     parser.add_argument("--approval-dir", type=Path)
+    parser.add_argument("--auth-dir", type=Path, help="Require paired signed requests; no unsigned fallback")
     parser.add_argument("--approved-job")
     parser.add_argument("--approved-manifest-sha256")
     parser.add_argument("--approved-source-sha256")
@@ -308,7 +311,21 @@ def main(argv: list[str] | None = None) -> int:
     request_id = None
     result: dict
     try:
-        request = read_request(sys.stdin.buffer)
+        if args.auth_dir is not None:
+            from .companion_auth import AuthError, read_authenticated
+            if args.workspace is None or any(
+                (args.approved_job, args.approved_manifest_sha256, args.approved_source_sha256)
+            ):
+                raise Rejected("Paired worker needs a local workspace and no manual approval flags")
+            try:
+                request = read_authenticated(sys.stdin.buffer, args.workspace, args.auth_dir,
+                                             args.approval_dir, read_request)
+            except AuthError as exc:
+                raise Rejected(str(exc)) from exc
+            if request["action"].startswith("render_") and args.approval_dir is None:
+                raise Rejected("Paired renders require the separate local approval store")
+        else:
+            request = read_request(sys.stdin.buffer)
         request_id = request["request_id"]
         result = {"status": "done", "result": dispatch(request, args)}
         code = 0

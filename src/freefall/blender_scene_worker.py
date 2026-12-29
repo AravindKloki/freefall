@@ -84,6 +84,26 @@ def main() -> None:
             result = render_frames(args[2], *(int(x) for x in args[3:8]), args[8])
         else:
             raise ValueError("Invalid fixed animation operation")
+    elif operation in {"lookdev-copy", "lookdev-inspect"}:
+        sys.path.insert(0, str(Path(__file__).parent))
+        from blender_lookdev_worker import apply, snapshot
+
+        if operation == "lookdev-copy" and len(args) == 4:
+            result = apply(json.loads(args[2]), args[3])
+        elif operation == "lookdev-inspect" and len(args) == 3:
+            result = snapshot(json.loads(args[2]), final=True)
+        else:
+            raise ValueError("Invalid fixed look-development operation")
+    elif operation in {"static-glb-export", "static-glb-import"}:
+        sys.path.insert(0, str(Path(__file__).parent))
+        from blender_glb_worker import export_selected, import_glb
+
+        if operation == "static-glb-export" and len(args) == 4:
+            result = export_selected(json.loads(args[2]), args[3])
+        elif operation == "static-glb-import" and len(args) == 3:
+            result = import_glb(args[2])
+        else:
+            raise ValueError("Invalid static GLB operation")
     elif operation == "inspect" and len(args) == 2:
         objects = list(scene.objects)
         result = {

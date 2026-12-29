@@ -29,6 +29,10 @@ MENU = """\nFreefall for Windows (preview)
   10. Review a private YouTube upload (offline only)
   11. Edit a multi-shot cinematic timeline
   12. Render a keyframed motion-graphics scene (local only)
+  13. Render an original local music score (WAV, stems, MIDI)
+  14. Compare normalized structural frame exports (read-only inputs)
+  15. Edit exact paragraphs in a new local DOCX copy
+  16. Inspect Unreal project descriptor and Content file inventory
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -187,13 +191,13 @@ def blender_menu() -> None:
     print("Use only a trusted Blender project. Automatic Python execution is disabled.")
     choice = (
         input(
-            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   9. Ardent GT   10. Prepare Ardent GT   11. Audit mesh quality   12. Keyframe object/camera in a new copy   13. Render a native camera clip   Q. Back [1]: "
+            "1. Inspect scene   2. Translate an object in a new copy   3. Sports car   4. 1990s coupe   5. Prepare Sora coupe   6. Benchmark GLB   7. Validate vehicle packaging   8. Draw package hard points   9. Ardent GT   10. Prepare Ardent GT   11. Audit mesh quality   12. Keyframe object/camera in a new copy   13. Render a native camera clip   14. Material, lights and camera in a verified copy   15. Export selected static meshes to verified GLB   Q. Back [1]: "
         )
         .strip()
         .lower()
         or "1"
     )
-    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"}:
+    if choice not in {"1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"}:
         return
     try:
         if choice == "8":
@@ -233,7 +237,32 @@ def blender_menu() -> None:
             print(json.dumps(operation(exe, output), indent=2))
             return
         source = Path(input("Full path of the original .blend: ").strip().strip('"'))
-        if choice == "12":
+        if choice == "15":
+            from .blender_glb import export, read_plan
+
+            recipe = Path(input("Local static GLB export JSON: ").strip().strip('"'))
+            plan, digest = read_plan(recipe)
+            original = blender_workflow._digest(blender_workflow._existing_blend(source))
+            print(f"Export {len(plan['objects'])} named meshes at {plan['metres_per_unit']} metres per Blender unit.")
+            output = Path(input("New GLB output path: ").strip().strip('"'))
+            if input("Export the reviewed selection and verify reimport? Type EXPORT: ").strip() != "EXPORT":
+                print("Cancelled. Nothing was exported.")
+                return
+            result = export(exe, source, recipe, output, expected_plan_sha256=digest, expected_source_sha256=original)
+        elif choice == "14":
+            from .blender_lookdev import create_copy, read_plan
+
+            recipe = Path(input("Local look-development JSON: ").strip().strip('"'))
+            plan, digest = read_plan(recipe)
+            original = blender_workflow._digest(blender_workflow._existing_blend(source))
+            print(f"Recipe: {len(plan['materials'])} whole-mesh material replacements, {len(plan['lights'])} new area lights.")
+            print(f"New camera: {plan['camera'] is not None}; new world: {plan['world'] is not None}. Existing original stays unchanged.")
+            output = Path(input("New look-development .blend path: ").strip().strip('"'))
+            if input("Apply the reviewed recipe to a separate copy? Type CREATE: ").strip() != "CREATE":
+                print("Cancelled. Nothing was edited.")
+                return
+            result = create_copy(exe, source, recipe, output, expected_plan_sha256=digest, expected_source_sha256=original)
+        elif choice == "12":
             from .blender_animation import create_copy, read_plan
 
             plan_path = Path(input("Local transform keyframes JSON: ").strip().strip('"'))
@@ -429,6 +458,84 @@ def motion_graphics_menu() -> None:
         print(f"Motion graphics stopped: {exc}")
 
 
+
+def music_score_menu() -> None:
+    from .music_score import read_score, render
+
+    print("Local score only: original or exact user-supplied notes; no music downloads or reference reconstruction.")
+    try:
+        manifest = Path(input("Local score JSON: ").strip().strip('"'))
+        plan = read_score(manifest)
+        print(f"Validated {plan['note_count']} notes, {len(plan['tracks'])} tracks, {plan['frames'] / plan['fps']:.2f} seconds.")
+        print(f"Material declaration: {plan['origin']}. Review source rights and the final sound.")
+        output = Path(input("New output directory: ").strip().strip('"'))
+        if input("Render the local score? Type RENDER: ").strip() != "RENDER":
+            print("Cancelled. Nothing was created.")
+            return
+        report = render(manifest, output, expected_sha256=plan["manifest_sha256"])
+        print(f"Verified {report['samples']} samples. Review music.wav, stems, score.mid and review.json. Nothing uploaded.")
+    except (ValueError, OSError, KeyError, TypeError, RecursionError) as exc:
+        print(f"Music score stopped: {exc}")
+
+
+
+def structural_review_menu() -> None:
+    import csv
+    from .structural_review import write_report
+
+    print("Compare local, normalized frame-object exports. Not an analysis or safety check.")
+    try:
+        before = Path(input("Before export directory: ").strip().strip('"'))
+        after = Path(input("After export directory: ").strip().strip('"'))
+        output = Path(input("New JSON report path: ").strip().strip('"'))
+        if input("Read these exports and create the new report? Type REVIEW: ").strip() != "REVIEW":
+            print("Cancelled. Nothing was created.")
+            return
+        report = write_report(before, after, output)
+        for key in ("joint_changes", "frame_changes"):
+            changes = report[key]
+            print(f"{key}: {changes['added_count']} added, {changes['removed_count']} removed, "
+                  f"{changes['changed_count']} changed.")
+        print("Review the local JSON. Export identity and completeness are user-declared.")
+    except (ValueError, OSError, csv.Error, RecursionError) as exc:
+        print(f"Structural export review stopped: {exc}")
+
+
+def document_copy_menu() -> None:
+    import zipfile
+    from xml.etree import ElementTree
+    from xml.parsers import expat
+    from .document_copy import preview, create_copy
+
+    print("Trusted local DOCX only. Exact single-run body paragraphs; no original edits.")
+    try:
+        source = Path(input("Source DOCX: ").strip().strip('"'))
+        recipe = Path(input("Replacement recipe JSON: ").strip().strip('"'))
+        report = preview(source, recipe)
+        print(json.dumps(report, indent=2, ensure_ascii=True))
+        output = Path(input("New output DOCX: ").strip().strip('"'))
+        if input("Create the reviewed copy? Type EDIT: ").strip() != "EDIT":
+            print("Cancelled. Nothing was created.")
+            return
+        result = create_copy(source, recipe, output, source_sha256=report["source_sha256"],
+                             recipe_sha256=report["recipe_sha256"])
+        print(f"Verified new copy SHA-256: {result['output_sha256']}. Review page layout in Word.")
+    except (ValueError, OSError, RuntimeError, RecursionError, zipfile.BadZipFile,
+            expat.ExpatError, ElementTree.ParseError) as exc:
+        print(f"Document copy stopped: {exc}")
+
+
+def game_project_menu() -> None:
+    from .game_project import inspect_unreal
+
+    print("Offline descriptor and file-size inventory only; no editor or asset contents.")
+    try:
+        descriptor = Path(input("Local .uproject path: ").strip().strip('"'))
+        print(json.dumps(inspect_unreal(descriptor), ensure_ascii=True, indent=2))
+    except (OSError, ValueError, RecursionError) as exc:
+        print(f"Unreal inventory stopped: {exc}")
+
+
 def menu(client: Path) -> int:
     """Run until the user quits, preserving the native client's safety gates."""
     try:
@@ -465,8 +572,20 @@ def menu(client: Path) -> int:
             if choice == "12":
                 motion_graphics_menu()
                 continue
+            if choice == "13":
+                music_score_menu()
+                continue
+            if choice == "14":
+                structural_review_menu()
+                continue
+            if choice == "15":
+                document_copy_menu()
+                continue
+            if choice == "16":
+                game_project_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–12 or Q.")
+                print("Choose 1–16 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":

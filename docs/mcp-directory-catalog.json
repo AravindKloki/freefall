@@ -1,0 +1,615 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-28",
+  "source": "https://github.com/MustafaYamin/100-free-mcp-servers",
+  "commit": "ff14825265b2e8ff93ec94c82729c519ba431106",
+  "readme_blob": "49e34f9c0e98ec669bee65603155f8d9bee1c63c",
+  "license": "MIT",
+  "note": "100 numbered display names only; not proof package exists or is free/operational. Each server's actual source, licence, credentials, cost, dependencies, safe scopes and app-specific tests must be reviewed. Installation strings intentionally omitted.",
+  "entries": [
+    {
+      "entry": 1,
+      "name": "Git",
+      "category": "🔧 Development Tools",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 2,
+      "name": "GitHub",
+      "category": "🔧 Development Tools",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 3,
+      "name": "GitLab",
+      "category": "🔧 Development Tools",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 4,
+      "name": "NPM",
+      "category": "🔧 Development Tools",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 5,
+      "name": "Docker",
+      "category": "🔧 Development Tools",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 6,
+      "name": "Kubernetes",
+      "category": "🔧 Development Tools",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 7,
+      "name": "Terraform",
+      "category": "🔧 Development Tools",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 8,
+      "name": "VSCode",
+      "category": "🔧 Development Tools",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 9,
+      "name": "JetBrains",
+      "category": "🔧 Development Tools",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 10,
+      "name": "Postman",
+      "category": "🔧 Development Tools",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 11,
+      "name": "PostgreSQL",
+      "category": "🗄️ Databases",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 12,
+      "name": "MySQL",
+      "category": "🗄️ Databases",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 13,
+      "name": "MongoDB",
+      "category": "🗄️ Databases",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 14,
+      "name": "Redis",
+      "category": "🗄️ Databases",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 15,
+      "name": "SQLite",
+      "category": "🗄️ Databases",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 16,
+      "name": "Elasticsearch",
+      "category": "🗄️ Databases",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 17,
+      "name": "Neo4j",
+      "category": "🗄️ Databases",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 18,
+      "name": "Snowflake",
+      "category": "🗄️ Databases",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 19,
+      "name": "BigQuery",
+      "category": "🗄️ Databases",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 20,
+      "name": "Supabase",
+      "category": "🗄️ Databases",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 21,
+      "name": "Brave Search",
+      "category": "🌐 Web & Search",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 22,
+      "name": "Google Search",
+      "category": "🌐 Web & Search",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 23,
+      "name": "Bing Search",
+      "category": "🌐 Web & Search",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 24,
+      "name": "DuckDuckGo",
+      "category": "🌐 Web & Search",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 25,
+      "name": "Wikipedia",
+      "category": "🌐 Web & Search",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 26,
+      "name": "Wayback Machine",
+      "category": "🌐 Web & Search",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 27,
+      "name": "Archive.org",
+      "category": "🌐 Web & Search",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 28,
+      "name": "RSS Feed",
+      "category": "🌐 Web & Search",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 29,
+      "name": "Hacker News",
+      "category": "🌐 Web & Search",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 30,
+      "name": "Reddit",
+      "category": "🌐 Web & Search",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 31,
+      "name": "Filesystem",
+      "category": "📁 File System",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 32,
+      "name": "Google Drive",
+      "category": "📁 File System",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 33,
+      "name": "Dropbox",
+      "category": "📁 File System",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 34,
+      "name": "OneDrive",
+      "category": "📁 File System",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 35,
+      "name": "Box",
+      "category": "📁 File System",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 36,
+      "name": "S3",
+      "category": "📁 File System",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 37,
+      "name": "FTP/SFTP",
+      "category": "📁 File System",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 38,
+      "name": "IPFS",
+      "category": "📁 File System",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 39,
+      "name": "WebDAV",
+      "category": "📁 File System",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 40,
+      "name": "Notion",
+      "category": "📁 File System",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 41,
+      "name": "Puppeteer",
+      "category": "🤖 Automation",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 42,
+      "name": "Playwright",
+      "category": "🤖 Automation",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 43,
+      "name": "Selenium",
+      "category": "🤖 Automation",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 44,
+      "name": "Zapier",
+      "category": "🤖 Automation",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 45,
+      "name": "Make (Integromat)",
+      "category": "🤖 Automation",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 46,
+      "name": "n8n",
+      "category": "🤖 Automation",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 47,
+      "name": "Cron",
+      "category": "🤖 Automation",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 48,
+      "name": "Webhooks",
+      "category": "🤖 Automation",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 49,
+      "name": "Email",
+      "category": "🤖 Automation",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 50,
+      "name": "SMS",
+      "category": "🤖 Automation",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 51,
+      "name": "Slack",
+      "category": "💬 Communication",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 52,
+      "name": "Discord",
+      "category": "💬 Communication",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 53,
+      "name": "Telegram",
+      "category": "💬 Communication",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 54,
+      "name": "WhatsApp",
+      "category": "💬 Communication",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 55,
+      "name": "Teams",
+      "category": "💬 Communication",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 56,
+      "name": "Zoom",
+      "category": "💬 Communication",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 57,
+      "name": "Google Meet",
+      "category": "💬 Communication",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 58,
+      "name": "Calendly",
+      "category": "💬 Communication",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 59,
+      "name": "Twilio",
+      "category": "💬 Communication",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 60,
+      "name": "SendGrid",
+      "category": "💬 Communication",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 61,
+      "name": "AWS",
+      "category": "☁️ Cloud Services",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 62,
+      "name": "GCP",
+      "category": "☁️ Cloud Services",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 63,
+      "name": "Azure",
+      "category": "☁️ Cloud Services",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 64,
+      "name": "Cloudflare",
+      "category": "☁️ Cloud Services",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 65,
+      "name": "Vercel",
+      "category": "☁️ Cloud Services",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 66,
+      "name": "Netlify",
+      "category": "☁️ Cloud Services",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 67,
+      "name": "Heroku",
+      "category": "☁️ Cloud Services",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 68,
+      "name": "DigitalOcean",
+      "category": "☁️ Cloud Services",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 69,
+      "name": "Linode",
+      "category": "☁️ Cloud Services",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 70,
+      "name": "Firebase",
+      "category": "☁️ Cloud Services",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 71,
+      "name": "Google Analytics",
+      "category": "📊 Data & Analytics",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 72,
+      "name": "Mixpanel",
+      "category": "📊 Data & Analytics",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 73,
+      "name": "Amplitude",
+      "category": "📊 Data & Analytics",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 74,
+      "name": "Segment",
+      "category": "📊 Data & Analytics",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 75,
+      "name": "Metabase",
+      "category": "📊 Data & Analytics",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 76,
+      "name": "Tableau",
+      "category": "📊 Data & Analytics",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 77,
+      "name": "Looker",
+      "category": "📊 Data & Analytics",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 78,
+      "name": "Grafana",
+      "category": "📊 Data & Analytics",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 79,
+      "name": "Prometheus",
+      "category": "📊 Data & Analytics",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 80,
+      "name": "Datadog",
+      "category": "📊 Data & Analytics",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 81,
+      "name": "Figma",
+      "category": "🎨 Media & Design",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 82,
+      "name": "Canva",
+      "category": "🎨 Media & Design",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 83,
+      "name": "Unsplash",
+      "category": "🎨 Media & Design",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 84,
+      "name": "Pexels",
+      "category": "🎨 Media & Design",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 85,
+      "name": "Giphy",
+      "category": "🎨 Media & Design",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 86,
+      "name": "YouTube",
+      "category": "🎨 Media & Design",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 87,
+      "name": "Vimeo",
+      "category": "🎨 Media & Design",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 88,
+      "name": "Spotify",
+      "category": "🎨 Media & Design",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 89,
+      "name": "SoundCloud",
+      "category": "🎨 Media & Design",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 90,
+      "name": "DALL·E",
+      "category": "🎨 Media & Design",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 91,
+      "name": "1Password",
+      "category": "🔐 Security",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 92,
+      "name": "Bitwarden",
+      "category": "🔐 Security",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 93,
+      "name": "Vault",
+      "category": "🔐 Security",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 94,
+      "name": "Auth0",
+      "category": "🔐 Security",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 95,
+      "name": "Okta",
+      "category": "🔐 Security",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 96,
+      "name": "Sentry",
+      "category": "🔐 Security",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 97,
+      "name": "SonarQube",
+      "category": "🔐 Security",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 98,
+      "name": "Snyk",
+      "category": "🔐 Security",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 99,
+      "name": "Dependabot",
+      "category": "🔐 Security",
+      "state": "directory_listing_only"
+    },
+    {
+      "entry": 100,
+      "name": "VirusTotal",
+      "category": "🔐 Security",
+      "state": "directory_listing_only"
+    }
+  ],
+  "other_directory_sources": [
+    "https://mcp.so/collections/free-mcp-servers",
+    "https://mcpservers.org/"
+  ]
+}

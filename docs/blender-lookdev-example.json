@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "materials": [
+    {
+      "object": "Body | main shell",
+      "name": "FF Ocean 1",
+      "color": [
+        0.025,
+        0.19,
+        0.19
+      ],
+      "metallic": 0.68,
+      "roughness": 0.25
+    },
+    {
+      "object": "Hood",
+      "name": "FF Ocean 2",
+      "color": [
+        0.025,
+        0.19,
+        0.19
+      ],
+      "metallic": 0.68,
+      "roughness": 0.25
+    },
+    {
+      "object": "Trunk",
+      "name": "FF Ocean 3",
+      "color": [
+        0.025,
+        0.19,
+        0.19
+      ],
+      "metallic": 0.68,
+      "roughness": 0.25
+    },
+    {
+      "object": "Door_L",
+      "name": "FF Ocean 4",
+      "color": [
+        0.025,
+        0.19,
+        0.19
+      ],
+      "metallic": 0.68,
+      "roughness": 0.25
+    },
+    {
+      "object": "Door_R",
+      "name": "FF Ocean 5",
+      "color": [
+        0.025,
+        0.19,
+        0.19
+      ],
+      "metallic": 0.68,
+      "roughness": 0.25
+    }
+  ],
+  "lights": [
+    {
+      "name": "FF Cool rim",
+      "location": [
+        4,
+        3,
+        3.5
+      ],
+      "target": [
+        0,
+        0,
+        0.7
+      ],
+      "color": [
+        0.48,
+        0.78,
+        1
+      ],
+      "power": 280,
+      "size": 3.5
+    },
+    {
+      "name": "FF Warm fill",
+      "location": [
+        -4,
+        -3,
+        3
+      ],
+      "target": [
+        0,
+        0,
+        0.7
+      ],
+      "color": [
+        1,
+        0.78,
+        0.58
+      ],
+      "power": 180,
+      "size": 4
+    }
+  ],
+  "camera": {
+    "name": "FF Ocean hero",
+    "location": [
+      -7.0,
+      -5.7,
+      2.7
+    ],
+    "target": [
+      0,
+      0,
+      0.64
+    ],
+    "lens_mm": 52
+  },
+  "world": {
+    "name": "FF Studio World",
+    "color": [
+      0.11,
+      0.14,
+      0.19
+    ],
+    "strength": 0.18
+  }
+}

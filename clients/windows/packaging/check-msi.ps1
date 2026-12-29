@@ -162,6 +162,8 @@ if ($Worker.version -ne 1 -or $Worker.status -ne "done" -or $Worker.request_id -
     $Worker.result.network_listener -ne $false -or $Worker.result.publishes_content -ne $false -or
     $Worker.result.render_requires_local_approval -ne $true -or $Worker.result.screen_capture -ne $false -or
     $Worker.result.local_approval_store -ne "expiring-single-use" -or
+    $Worker.result.request_authentication -ne "trusted-local-only" -or
+    $Worker.result.signed_envelope_version -ne 1 -or
     $Worker.result.actions -notcontains "review_motion" -or $Worker.result.actions -notcontains "render_motion" -or
     $Worker.result.actions -notcontains "review_timeline" -or $Worker.result.actions -notcontains "render_timeline" -or
     $Worker.result.motion_timeline_profiles -notcontains "vertical-hd" -or
@@ -169,6 +171,12 @@ if ($Worker.version -ne 1 -or $Worker.status -ne "done" -or $Worker.request_id -
     $Worker.result.actions -notcontains "review_narrative") {
   throw "invalid companion worker handshake"
 }
+
+# The independently launched bundled Python must also support the new paired
+# request path (Ed25519 + SQLite + private local ACLs). No real phone key,
+# network, native client, screen, or model is involved.
+& $Python -I -B -m freefall.package_smoke
+if ($LASTEXITCODE -ne 0) { throw "bundled package smoke check failed" }
 
 # Smoke-test the actual installed workflow entry point without sending a frame
 # or starting a task: the quit selection returns immediately.

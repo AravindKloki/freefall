@@ -95,3 +95,52 @@ README, COPYING and src/classes/timeline.py reviewed. Its project-to-timeline
 synchronization is a reference for future editable timelines, not imported
 code or an installed UI. The existing local manifest remains the authoritative
 Freefall scene, and the Qt/native app integration still needs device testing.
+
+### Local multilingual narration
+
+eSpeak NG `4870adfa25b1a32b4361592f1be8a40337c58d6c` GPL-3.0:
+manual, language table and licence reviewed. Implemented optional separate
+local process, actual Tamil/English cue tests and export to exact mixer
+timebase. No bundled code, paid service or neural-quality claim.
+
+HuggingFace/parler-tts `d108732cd57788ec86bc857d99a6cabd66663d68` Apache-2.0
+and ai4bharat/indic-parler-tts model
+`660bc53c64ae83150613264111708a0465211237` Apache-2.0 card/model metadata:
+README, licence, generation source and two-tokenizer model instructions
+reviewed. Optional original pinned local adapter implemented, contract tested;
+actual inference blocked until the user obtains gated model access and
+dependencies. No training, cloning, account changes or model distribution.
+See [narration mixing](narration-mixing.md).
+
+### Music and YouTube direct MCP work
+
+New user-supplied music-editor and YouTube-MCP topic inventories and the
+broad workflow audit are in [MCP adoption queue](mcp-adoption-queue.json) and
+[MCP integration roadmap](mcp-integration-roadmap.md). Direct local Music
+Studio 0.17.0 stdio chord analysis and bounded conversion of original ABC
+notation into non-executed Strudel text were tested against the actual
+unmodified package. The MCP inventory mechanism and official YouTube public
+metadata/evidence interfaces are implemented; live YouTube requires a key.
+The larger catalogue and real native device integrations remain pending.
+
+### Keyless discovery and additional MCP directories
+
+Real public-feed candidate discovery implemented and tested; see
+[news discovery](news-discovery.md). Feedparser source/docs/licence and
+YouTube Automation Agent evidence/review workflow reviewed at pinned
+commits. Original code only; no source or external media copied.
+
+User additionally supplied the [100 free MCP servers](https://github.com/MustafaYamin/100-free-mcp-servers/tree/ff14825265b2e8ff93ec94c82729c519ba431106)
+collection (MIT README/LICENSE), [MCP.so free listings](https://mcp.so/collections/free-mcp-servers)
+and [Awesome MCP Servers](https://mcpservers.org/). All 100 numbered
+directory display names from the pinned GitHub README are recorded in
+[mcp-directory-catalog.json](mcp-directory-catalog.json), not their install
+commands. The two live web directories were opened and screened at category
+level. Use them for candidate discovery, not as verified providers or proof
+that every listed package exists, is free or can run on Windows. Hosted
+no-login endpoints can still expose sent data; free source code can require a
+paid API, credentials or a separate licensed app. Prioritize official
+GitHub/Playwright/Blender native documentation, safe RSS/news discovery,
+scoped filesystem/document tools, and local audio candidates over scraping,
+arbitrary code or third-party account changes. Actual source-by-source
+licence, schema, permission and result validation is still required.

@@ -123,3 +123,100 @@ exactly `profile`, `script` and `narrative`, as documented in
 [narrative continuity](narrative-review.md). It returns only hashes,
 structural counts, issue codes and review flags. No generation, source
 fetch, rendering, upload, retention prediction or local approval is performed.
+
+## Opt-in authenticated receiver (signed envelope v1)
+
+This is an **offline-ready**, not a live MGC connection. An independently
+trusted phone/adapter may sign typed v1 requests with its Ed25519 private key.
+Freefall only enrolls the corresponding 32-byte public key, checked by the
+local operator against its SHA-256 fingerprint obtained through a trusted
+out-of-band channel. Private key creation, storage, transport, and mobile UI
+are outside this implementation. Do not send any private key to the PC.
+
+A local operator creates a **fresh empty** private pairing directory separate
+from (not inside or above) both job workspace and approval directory. Use
+trusted local parent directories; on Windows only the current user, SYSTEM,
+and Administrators may access it. On POSIX use mode 0700. The enrollment
+command never replaces an existing pairing, and only enrolls after explicit
+local confirmation:
+
+```powershell
+& $python -I -B -m freefall.companion_auth --workspace $jobsRoot --auth-dir $pairDir --peer-public-key-hex $verifiedPublicKeyHex --fingerprint-sha256 $verifiedFingerprint --confirm PAIR
+```
+
+The output provides a random 32-byte receiver audience (64 lowercase hex
+characters) and public-key fingerprint. Return these via the existing
+trusted private channel. The pinned audience and key are bound to the local
+workspace; not credentials the request may override.
+
+Configure the existing local adapter with a **fixed** argument vector:
+```powershell
+& $python -I -B -m freefall.companion_worker --workspace $jobsRoot --auth-dir $pairDir --approval-dir $localApprovals --ffmpeg $ffmpeg --ffprobe $ffprobe
+```
+No remote action can supply or remove these arguments. When `--auth-dir` is
+configured, unsigned requests are rejected; there is no downgrade fallback.
+The older unsigned v1 CLI remains for trusted **local** callers only (e.g.
+installer handshake); never expose that entrypoint to a remote caller.
+
+The signed envelope is UTF-8 JSON of at most 24 KiB, exactly these fields:
+```json
+{
+  "auth_version": 1,
+  "audience": "<64 lowercase hex characters from enrollment>",
+  "issued_at": 1798497000,
+  "nonce": "<64 lowercase random hex characters, fresh each time>",
+  "request_b64": "<canonical padded RFC 4648 base64 of exact inner v1 JSON bytes>",
+  "signature": "<128 lowercase hex characters>"
+}
+```
+Replace the example timestamp with current UTC Unix seconds. Sign the
+following byte sequence with standard Ed25519 (RFC 8032), not pre-hashed:
+```text
+ASCII("freefall-companion-request-v1") || 0x00 ||
+hex_decode(audience) || uint64_big_endian(issued_at) ||
+hex_decode(nonce) || base64_decode(request_b64)
+```
+No JSON reserialization is needed for signing. The inner JSON retains its
+existing 16 KiB limit, typed action and request ID. Every request, including
+capabilities, must be signed. At verification and just before replay
+consumption, a request must be non-future and less than 120 seconds old.
+Synchronize clocks before use. The SQLite ledger consumes nonce and
+case-insensitive request ID atomically before dispatch; repeated and
+concurrent duplicates fail even across process restarts. Failed actions
+consume their authenticated request too. Unique signed requests do NOT
+replace local per-content approval: every paired render also requires
+the separate expiring single-use approval receipt. Manual approval flags are
+forbidden in paired mode. Windows privacy/ACL inspections of authorization
+paths fail closed rather than weakening to warning-only.
+
+The ledger holds at most 10,000 requests and is never silently reset or
+pruned; when full, stop use and enroll into a new empty directory with a new
+audience. Do not restore or clone an old replay database, rotate its key in
+place, or allow the remote adapter to write pairing files. Stop the adapter
+before revoking a pairing; remove access to the fixed invocation locally.
+A missing, mismatched, or unavailable ledger rejects requests.
+
+The signature authenticates the request **only**. It does not encrypt job
+content, sign the response, establish TLS, protect against a malicious local
+operator with filesystem/process access, manage the phone key, establish
+a network listener, or rate-limit an external service. The existing
+transport must still provide authentication, encryption, private isolation,
+request and queue limits and cancellation. Native mobile-to-PC pairing,
+Windows ACL/installation on the actual device, and MGC compatibility
+remain acceptance gates. No changes to the MGC app.
+
+### Installed-package smoke check
+
+The Windows MSI staging and post-install checks also run:
+```powershell
+& $python -I -B -m freefall.package_smoke
+```
+It imports the current workflow modules and packaged JSON data, generates an
+ephemeral synthetic signing key and private temporary store, launches the
+actual installed worker with a signed capabilities request, verifies replay
+and unsigned rejection, and opens/quits the Windows menu using a dummy
+client file. It does not start a native client, use a model, access a real
+phone/account, connect to a network, or create credentials outside the
+temporary store. This catches missing bundled SQLite/Ed25519/authorization
+dependencies before MSI handoff. The check is not proof of a live MGC
+connection or a validated Windows installation until it runs there.

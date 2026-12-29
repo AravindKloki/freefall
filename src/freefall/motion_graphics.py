@@ -19,6 +19,7 @@ from tempfile import TemporaryDirectory
 
 from PIL import Image, ImageDraw, ImageFont
 
+from . import data_chart as dc
 from . import editorial_timeline as ed
 from . import youtube_workflow as yt
 from . import video_backdrop as vb
@@ -134,6 +135,7 @@ def read_scene(manifest: Path) -> dict:
             "text": "text size color font",
             "counter": "start end prefix suffix size color font",
             "image": "asset width height",
+            "bar-chart": "width height title unit source rows reveal_start reveal_end",
         }.get(kind)
         if extra is None:
             raise ValueError("Unsupported motion layer")
@@ -142,9 +144,11 @@ def read_scene(manifest: Path) -> dict:
         if kind in {"rect", "ellipse", "image"}:
             item["width"] = _int(layer["width"], 1, extent, "layer width")
             item["height"] = _int(layer["height"], 1, extent, "layer height")
-        if kind != "image":
+        if kind not in {"image", "bar-chart"}:
             item["color"] = _color(layer["color"])
-        if kind == "rect":
+        if kind == "bar-chart":
+            item = dc.validate(item, frames, extent)
+        elif kind == "rect":
             item["radius"] = _int(layer["radius"], 0, min(item["width"], item["height"]) // 2, "corner radius")
         elif kind == "image":
             item["asset"] = _load_asset(layer["asset"], manifest.parent, {".png", ".jpg", ".jpeg"})
@@ -237,6 +241,8 @@ def _text_surface(text, font, color, limit=(1280, 720)):
 
 def _prepare(layer):
     kind = layer["kind"]
+    if kind == "bar-chart":
+        return dc.prepare(layer)
     if kind in {"text", "counter"}:
         font = (
             ImageFont.truetype(io.BytesIO(_checked_bytes(layer["font"])), layer["size"])
@@ -288,12 +294,16 @@ def compose(plan, prepared, frame, cache=None, *, backdrop=None):
         if layer["kind"] == "counter":
             t = _eased(frame / (plan["frames"] - 1), "smooth")
             value = round(layer["start"] + (layer["end"] - layer["start"]) * t)
+        elif layer["kind"] == "bar-chart":
+            value = min(layer["reveal_end"], max(layer["reveal_start"], frame))
         key = (value, state["scale"], state["rotation"], state["opacity"])
         saved = cache.get(index) if cache is not None else None
         if saved is not None and saved[0] == key:
             surface = saved[1]
         else:
-            if value is not None:
+            if layer["kind"] == "bar-chart":
+                surface = dc.surface_at(layer, surface, value)
+            elif value is not None:
                 surface = _text_surface(
                     f"{layer['prefix']}{value:,}{layer['suffix']}", surface, layer["color"], layer["text_limit"]
                 )

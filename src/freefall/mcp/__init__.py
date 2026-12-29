@@ -5,6 +5,8 @@ import hmac
 import json
 import os
 import sys
+import time
+from collections import deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
@@ -209,6 +211,102 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         from ..narrative_review import review_narrative_script
 
         return review_narrative_script(profile, script, narrative)
+
+    @m.tool()
+    async def freefall_review_music_score(score_json: str) -> dict:
+        """Validate inline declarative original or exact user-supplied note data.
+        No protected-work reconstruction, file access, music rendering, downloads,
+        rights certification or publication. Return a hash and timing summary."""
+        from ..music_score import review_score
+
+        return review_score(score_json)
+
+    @m.tool()
+    async def freefall_music_studio_harmony(notes: list[str]) -> dict:
+        """Call the explicitly enabled, pinned local Music Studio MCP server
+        for isolated chord analysis. No music playback, sharing or downloads."""
+        from ..app_mcp import MusicStudio
+
+        return await MusicStudio.configured().harmony(notes, approved=True)
+
+    @m.tool()
+    async def freefall_music_studio_convert(abc: str, origin: str) -> dict:
+        """Convert original or exact user-provided ABC notes via the reviewed
+        local Music Studio tool. Returned Strudel text is data, never executed.
+        No protected work reconstruction, playback, external share or upload."""
+        from ..app_mcp import MusicStudio
+
+        return await MusicStudio.configured().convert(abc, origin, approved=True)
+
+    public_searches = deque()
+
+    @m.tool()
+    async def freefall_discover_youtube_metadata(
+        query: str,
+        region: str = "IN",
+        language: str = "en",
+        days: int = 7,
+        limit: int = 10,
+        category: str | None = None,
+        order: str = "date",
+    ) -> dict:
+        """Public YouTube metadata discovery through the official API, only
+        when the operator explicitly enables it and configures a restricted key.
+        Do not send private information in a search. No download, captions,
+        account access, factual proof, or publication. Up to six searches/hour
+        per hour and 30/day per running MCP instance; no paging or retries."""
+        from ..youtube_discovery import YouTubeDiscovery
+
+        if os.environ.get("FREEFALL_YOUTUBE_DISCOVERY_ENABLED") != "1":
+            raise ValueError("Enable public YouTube discovery locally before using it")
+        key = os.environ.get("YOUTUBE_API_KEY")
+        if not key:
+            raise ValueError("Configure a restricted YouTube Data API key locally")
+        now = time.monotonic()
+        while public_searches and public_searches[0] <= now - 86400:
+            public_searches.popleft()
+        if len(public_searches) >= 30 or sum(x > now - 3600 for x in public_searches) >= 6:
+            raise ValueError("Public YouTube search budget reached; no automatic retry")
+        public_searches.append(now)
+        return await YouTubeDiscovery(key).discover(
+            query,
+            region=region,
+            language=language,
+            days=days,
+            limit=limit,
+            category=category,
+            order=order,
+            approved=True,
+        )
+
+    public_news_scans = deque()
+
+    @m.tool()
+    async def freefall_discover_public_news(profile: str = "all", days: int = 7, limit: int = 12) -> dict:
+        """Fetch only a fixed reviewed set of public RSS/Atom headlines.
+        Local opt-in required. No credentials, arbitrary URLs, article text,
+        media, measured popularity, facts certification or publication.
+        Up to four discovery scans per hour per running MCP instance."""
+        from ..news_discovery import discover_news
+
+        if os.environ.get("FREEFALL_PUBLIC_NEWS_ENABLED") != "1":
+            raise ValueError("Enable public news discovery locally before using it")
+        now = time.monotonic()
+        while public_news_scans and public_news_scans[0] <= now - 3600:
+            public_news_scans.popleft()
+        if len(public_news_scans) >= 4:
+            raise ValueError("Public news discovery budget reached")
+        public_news_scans.append(now)
+        report = await discover_news(profile=profile, days=days, limit=limit, approved=True)
+        return {k: v for k, v in report.items() if k != "candidates"} | {"candidate_count": len(report["candidates"])}
+
+    @m.tool()
+    async def freefall_search_local_video_evidence(transcripts: list[dict], query: str, limit: int = 5) -> dict:
+        """Locate timed evidence in supplied, authorized transcripts (Tamil or
+        other Unicode text). No scraping, download, external embedding or fact proof."""
+        from ..video_evidence import search_video_evidence
+
+        return search_video_evidence(transcripts, query, limit=limit)
 
     @m.tool()
     async def freefall_review_youtube_reply(comment: str, draft: str, language: str) -> dict:

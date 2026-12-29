@@ -164,3 +164,60 @@ RGB frames were close but not byte-identical (PSNR 38.19 dB; mean absolute
 channel difference 2.32/255), as the resize sampling/edge rounding differs.
 This is not a full film render or Windows GPU benchmark. The source media
 and sampled pixels are not distributed with this project.
+
+## Native animated data comparison
+
+A `bar-chart` layer can be used inside either scene version (including a
+reviewed local moving backdrop). It takes exactly these additional fields:
+
+- `width`, `height`: panel dimensions, minimum 580×360, maximum two million
+  panel pixels. Provide enough height for each row and its value.
+- `title`, `unit`, `source`: short printable ASCII labels, including a visible
+  source attribution. This first chart template uses the default font; use
+  separate existing text layers and reviewed fonts for other scripts.
+- `rows`: two to six unique labels with exact nonnegative integer values up to
+  999,999,999; at least one positive value. Ordering is the declared ordering.
+  Every bar uses the same scale from zero to the largest value. No fabricated
+  intermediate numeric values, aggregation, automatic ranking or truncated axes.
+- `reveal_start`, `reveal_end`: absolute frame indices for staggered eased
+  reveal. The panel itself uses ordinary layer keyframes. Numeric labels appear
+  at completion of each reveal, and the ending frame holds the exact comparisons.
+- Oversized text, colliding labels, insufficient row height, duplicate labels,
+  non-finite/negative data and unknown fields are rejected before rendering.
+
+Use [motion-chart-example.json](motion-chart-example.json) in Windows menu 12
+(or the existing local companion motion workflow) for an original 3-second
+vertical-HD illustration. It includes a headline, source-labelled comparison,
+staggered bars and closing line; the numbers are explicitly synthetic, **not**
+actual benchmark or live news data. A reviewed source and matching units are
+the operator's responsibility. Source labels are not automated fact verification.
+
+Inspiration: [Vizzu](https://github.com/vizzuhq/vizzu-lib/tree/d81a7e9abf32830093c7b37101dc89898c700f7c)
+(Apache-2.0, pinned README's data-series and chart-animation interface reviewed).
+This is an original bounded Pillow implementation, not the Vizzu JS/WASM
+engine, no CDN/browser, third-party source or runtime installation. Static
+panel/label surfaces are prepared once; the existing one-surface-per-layer
+cache also reuses the held first/final chart states.
+
+### Cloud verification, 28 December 2026 (update 44)
+
+The example was rendered through the actual motion menu with explicit
+`CREATE`: H.264 video verified by decoding 180 frames at 1080×1920, 60 fps,
+3.0 seconds, silent, no staged PNG frame files. The decoded frames had 155
+distinct frame hashes, including intended holds. The six-frame contact sheet
+was visually checked; a default-font scale-dash glyph issue was caught and
+corrected before the final render. Final MP4 SHA-256:
+`0e94d8299f3d6d25583930d449968c900218e6f946182497f9df22f953884445`.
+Cloud render wall time 37.061 s with other tests running; not a real-time
+render throughput claim. The exact manifest SHA-256 is
+`c4702b529e94b761282b394ef60311668cbf9650161a6b0bcf1fd4e659f526c5`.
+
+On the same scene, compose-only frames 136–179 inclusive, three alternating
+runs per mode, median was 2.709 s without the existing surface cache and
+1.919 s with it (29% lower for this observed subset). All six raw frame
+sequences had identical SHA-256
+`b22471b4f71dfc457c68b1f35ef8432d8394cfa32019f621b199ea20b6100cbb`.
+This is a held-state/layer composition measurement, not overall encode,
+other scenes, GPU or laptop performance. 36 scoped chart/motion/companion/HD
+regression tests passed; 15 chart layout/security/receipt tests rerun after
+the glyph correction passed, and the final menu rendered and verified again.
