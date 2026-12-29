@@ -103,8 +103,8 @@ def _inert(value, depth=0):
         raise ValueError("Example exceeds the corpus byte budget")
 
 
-def validate_cutter(prompt, candidate):
-    """A bounded multimodal decision format, not generated FFmpeg or scripts."""
+def validate_cutter_input(prompt):
+    """Validate the reviewed inventory and timing before any model call."""
     _fields(prompt, "brief format target_frames clips speech_beats beat_frames", "Cutter input")
     _text(prompt["brief"], 2500, "brief")
     _, _, fps = get_profile(prompt["format"])
@@ -129,6 +129,12 @@ def validate_cutter(prompt, candidate):
     previous = -1
     for frame in markers:
         previous = _int(frame, previous + 1, total - 1, "beat marker")
+    return fps, total, clips
+
+
+def validate_cutter(prompt, candidate):
+    """A bounded multimodal decision format, not generated FFmpeg or scripts."""
+    fps, total, clips = validate_cutter_input(prompt)
     _fields(candidate, "shots", "Cutter decision")
     shots = candidate["shots"]
     if not isinstance(shots, list) or not 2 <= len(shots) <= ed.MAX_SHOTS:

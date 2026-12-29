@@ -1744,6 +1744,28 @@ def build_parser() -> argparse.ArgumentParser:
     )
     council.set_defaults(func=cmd_council)
 
+    cutter = sub.add_parser(
+        "cutter-council", help="review exact model-proposed clip ranges (never renders or executes)"
+    )
+    cutter.add_argument("--config", help="TOML config path")
+    cutter.add_argument("--input", type=Path, required=True, help="reviewed cutter request JSON")
+    cutter.add_argument("--input-sha256", required=True, help="exact reviewed request hash captured before inference")
+    cutter.add_argument("--member", action="append", help="vendor:model; repeat for up to four members")
+    cutter.add_argument(
+        "--allow-hosted",
+        action="append",
+        default=[],
+        help="allow this exact member to receive reviewed input and peer decisions",
+    )
+    cutter.add_argument(
+        "--allow-api", action="append", default=[], help="allow API usage for this exact member; charges may apply"
+    )
+    cutter.add_argument("--timeout", type=float, default=90, help="seconds per call (1-180)")
+    cutter.add_argument(
+        "--plain-local", action="store_true", help="omit local decoding schema; the production validator still applies"
+    )
+    cutter.set_defaults(func=cmd_cutter_council)
+
     r = sub.add_parser("run", help="run the agent loop")
     common(r)
     r.add_argument("--provider", help="vendor:model, e.g. openrouter:anthropic/claude-haiku-5.5")
@@ -2334,6 +2356,40 @@ def cmd_council(args):
     receipt = asyncio.run(run())
     print(json.dumps(receipt, ensure_ascii=True, indent=2))
     return 0 if receipt["recommended_plan"] is not None else 2
+
+
+def cmd_cutter_council(args):
+    from .cutter_council import convene_cutter
+    from .providers._http import aclose_all
+    from .providers.chatgpt import close_all
+
+    async def run():
+        try:
+            return await convene_cutter(
+                args.input,
+                args.input_sha256,
+                args.member or ["ollama:qwen3:4b"],
+                load_config(args.config),
+                hosted=args.allow_hosted,
+                metered=args.allow_api,
+                timeout=args.timeout,
+                structured_local=not args.plain_local,
+            )
+        finally:
+            await aclose_all()
+            await close_all()
+
+    try:
+        receipt = asyncio.run(run())
+    except ConfigError:
+        raise
+    except (ValueError, OSError, TypeError, KeyError, RecursionError) as exc:
+        print(
+            f"Cutter council stopped: {type(exc).__name__}. Check the reviewed input and exact hash.", file=sys.stderr
+        )
+        return 2
+    print(json.dumps(receipt, ensure_ascii=True, indent=2))
+    return 0 if receipt["selected_candidate"] is not None else 2
 
 
 def cmd_mcp(args):

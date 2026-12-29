@@ -1,0 +1,133 @@
+{
+  "schema": "freefall.cutter_council.v1",
+  "status": "single_contract_valid_needs_review",
+  "input_sha256": "3d414d465260b3a64c4a5d2ec911e087bcccb273ac41d954d9139dacc3b720f4",
+  "members": [
+    {
+      "spec": "openai-compatible:qwen",
+      "route": "local"
+    },
+    {
+      "spec": "lmstudio:smol",
+      "route": "local"
+    }
+  ],
+  "calls": 2,
+  "max_calls": 8,
+  "checked": [
+    {
+      "id": "P1",
+      "member": "openai-compatible:qwen",
+      "schema": 1,
+      "role": "cutter",
+      "input_sha256": "3d414d465260b3a64c4a5d2ec911e087bcccb273ac41d954d9139dacc3b720f4",
+      "candidate_sha256": "a8b7e31203eebfc8b151fb74300925419ea2e8c5f4d8fd8dd4ee6302cee4b81c",
+      "pair_sha256": "bc86998b379273c42025a251c5568feab1281d04717c587d1252dd6a0fa32011",
+      "status": "contract_valid_needs_review",
+      "contract_valid": true,
+      "contract_issues": [],
+      "source_sha256s": [
+        "20bed1d202d2b4529baa19fb18c3ee04829fbc860c7ef8eb7af9e72cd9744ea6",
+        "eebdb10aeda122e06cb5c50dd6fbe1190758a07542f872cdd67c4eaf1760e71f"
+      ],
+      "artifact_verified": false,
+      "human_approved": false,
+      "approved_to_execute": false,
+      "approved_to_render": false,
+      "approved_to_publish": false,
+      "approved_for_training": false,
+      "note": "Contract validation only; inspect actual sources, artifact, rights and user approval separately."
+    },
+    {
+      "id": "P2",
+      "member": "lmstudio:smol",
+      "schema": 1,
+      "role": "cutter",
+      "input_sha256": "3d414d465260b3a64c4a5d2ec911e087bcccb273ac41d954d9139dacc3b720f4",
+      "candidate_sha256": "5acaf4170795cf0499c0544b375bb3d09fbbebe18339051ddc93c58e677adae4",
+      "pair_sha256": "0ec0f383c0facb5f9620c92cc5e1973e0704967fa14cffa9c860210687fe2971",
+      "status": "rejected",
+      "contract_valid": false,
+      "contract_issues": [
+        "Shot range exceeds its reviewed source"
+      ],
+      "source_sha256s": [],
+      "artifact_verified": false,
+      "human_approved": false,
+      "approved_to_execute": false,
+      "approved_to_render": false,
+      "approved_to_publish": false,
+      "approved_for_training": false,
+      "note": "Contract validation only; inspect actual sources, artifact, rights and user approval separately."
+    }
+  ],
+  "valid_candidates": [
+    {
+      "id": "P1",
+      "member": "openai-compatible:qwen",
+      "candidate": {
+        "shots": [
+          {
+            "source_id": "red",
+            "start_frame": 0,
+            "frames": 30,
+            "transition_frames": 0,
+            "transition_style": "cut",
+            "framing": "fit",
+            "grade": "neutral",
+            "purpose": "Silent sequence of red followed by blue, one second each, hard cut, neutral grade, fit framing"
+          },
+          {
+            "source_id": "blue",
+            "start_frame": 3,
+            "frames": 30,
+            "transition_frames": 0,
+            "transition_style": "cut",
+            "framing": "fit",
+            "grade": "neutral",
+            "purpose": "Silent sequence of blue followed by red, one second each, hard cut, neutral grade, fit framing"
+          }
+        ]
+      },
+      "candidate_json": "{\n  \"shots\": [\n    {\n      \"source_id\": \"red\",\n      \"start_frame\": 0,\n      \"frames\": 30,\n      \"transition_frames\": 0,\n      \"transition_style\": \"cut\",\n      \"framing\": \"fit\",\n      \"grade\": \"neutral\",\n      \"purpose\": \"Silent sequence of red followed by blue, one second each, hard cut, neutral grade, fit framing\"\n    },\n    {\n      \"source_id\": \"blue\",\n      \"start_frame\": 3,\n      \"frames\": 30,\n      \"transition_frames\": 0,\n      \"transition_style\": \"cut\",\n      \"framing\": \"fit\",\n      \"grade\": \"neutral\",\n      \"purpose\": \"Silent sequence of blue followed by red, one second each, hard cut, neutral grade, fit framing\"\n    }\n  ]\n}",
+      "pair_sha256": "bc86998b379273c42025a251c5568feab1281d04717c587d1252dd6a0fa32011"
+    }
+  ],
+  "reviews": [],
+  "failures": [],
+  "selected_candidate": {
+    "id": "P1",
+    "member": "openai-compatible:qwen",
+    "candidate": {
+      "shots": [
+        {
+          "source_id": "red",
+          "start_frame": 0,
+          "frames": 30,
+          "transition_frames": 0,
+          "transition_style": "cut",
+          "framing": "fit",
+          "grade": "neutral",
+          "purpose": "Silent sequence of red followed by blue, one second each, hard cut, neutral grade, fit framing"
+        },
+        {
+          "source_id": "blue",
+          "start_frame": 3,
+          "frames": 30,
+          "transition_frames": 0,
+          "transition_style": "cut",
+          "framing": "fit",
+          "grade": "neutral",
+          "purpose": "Silent sequence of blue followed by red, one second each, hard cut, neutral grade, fit framing"
+        }
+      ]
+    },
+    "candidate_json": "{\n  \"shots\": [\n    {\n      \"source_id\": \"red\",\n      \"start_frame\": 0,\n      \"frames\": 30,\n      \"transition_frames\": 0,\n      \"transition_style\": \"cut\",\n      \"framing\": \"fit\",\n      \"grade\": \"neutral\",\n      \"purpose\": \"Silent sequence of red followed by blue, one second each, hard cut, neutral grade, fit framing\"\n    },\n    {\n      \"source_id\": \"blue\",\n      \"start_frame\": 3,\n      \"frames\": 30,\n      \"transition_frames\": 0,\n      \"transition_style\": \"cut\",\n      \"framing\": \"fit\",\n      \"grade\": \"neutral\",\n      \"purpose\": \"Silent sequence of blue followed by red, one second each, hard cut, neutral grade, fit framing\"\n    }\n  ]\n}",
+    "pair_sha256": "bc86998b379273c42025a251c5568feab1281d04717c587d1252dd6a0fa32011"
+  },
+  "artifact_verified": false,
+  "human_approved": false,
+  "execution_authorized": false,
+  "executed": false,
+  "note": "Contract validation and advisory preferences only; source files, rights, output quality and user approval remain unverified."
+}

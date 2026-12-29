@@ -49,12 +49,25 @@ def review(role, input_path: Path, candidate_path: Path, expected_input_sha256: 
     """Inspect only; do not create, change or invoke a renderer or service."""
     if role not in cs.ROLES:
         raise ValueError("Choose a supported creative role")
-    expected = ct._sha(expected_input_sha256)
     raw_input, actual = _read(input_path)
+    if actual != ct._sha(expected_input_sha256):
+        raise ValueError("Selected input changed after review; recapture the request hash")
+    raw_candidate, _ = _read(candidate_path)
+    return review_bytes(role, raw_input, raw_candidate, expected_input_sha256)
+
+
+def review_bytes(role, raw_input: bytes, raw_candidate: bytes, expected_input_sha256: str):
+    """Apply the same exact-byte gate to an in-memory provider response."""
+    if role not in cs.ROLES:
+        raise ValueError("Choose a supported creative role")
+    if any(type(raw) is not bytes or not 0 < len(raw) <= ct.MAX_PACKET for raw in (raw_input, raw_candidate)):
+        raise ValueError("JSON packet exceeds the byte budget or is empty")
+    expected = ct._sha(expected_input_sha256)
+    actual = hashlib.sha256(raw_input).hexdigest()
     if actual != expected:
         raise ValueError("Selected input changed after review; recapture the request hash")
     request = _parse(raw_input)
-    raw_candidate, candidate_sha = _read(candidate_path)
+    candidate_sha = hashlib.sha256(raw_candidate).hexdigest()
     receipt = {
         "schema": 1,
         "role": role,

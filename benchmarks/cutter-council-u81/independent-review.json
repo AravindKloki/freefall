@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "role": "cutter",
+  "input_sha256": "3d414d465260b3a64c4a5d2ec911e087bcccb273ac41d954d9139dacc3b720f4",
+  "candidate_sha256": "a8b7e31203eebfc8b151fb74300925419ea2e8c5f4d8fd8dd4ee6302cee4b81c",
+  "pair_sha256": "bc86998b379273c42025a251c5568feab1281d04717c587d1252dd6a0fa32011",
+  "status": "contract_valid_needs_review",
+  "contract_valid": true,
+  "contract_issues": [],
+  "source_sha256s": [
+    "20bed1d202d2b4529baa19fb18c3ee04829fbc860c7ef8eb7af9e72cd9744ea6",
+    "eebdb10aeda122e06cb5c50dd6fbe1190758a07542f872cdd67c4eaf1760e71f"
+  ],
+  "artifact_verified": false,
+  "human_approved": false,
+  "approved_to_execute": false,
+  "approved_to_render": false,
+  "approved_to_publish": false,
+  "approved_for_training": false,
+  "note": "Contract validation only; inspect actual sources, artifact, rights and user approval separately."
+}

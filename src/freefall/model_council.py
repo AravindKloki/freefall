@@ -173,7 +173,9 @@ def _schema_for(stage: str, payload: dict) -> dict:
     }
 
 
-async def _ask(provider: Provider, instruction: str, payload: dict, timeout: float) -> dict:
+async def _ask_raw(
+    provider: Provider, instruction: str, payload: dict, timeout: float, *, max_tokens: int = MAX_TOKENS
+) -> str:
     # The existing Codex adapter can only return command-line strings via its
     # dynamic output tool; here they are inert and are NEVER sent to a parser
     # or executor. Strict JSON must succeed before any peer sees the answer.
@@ -183,7 +185,7 @@ async def _ask(provider: Provider, instruction: str, payload: dict, timeout: flo
         Message("user", json.dumps(payload, ensure_ascii=False)),
     ]
     async with asyncio.timeout(timeout):
-        async with aclosing(provider.stream(messages, images=(), tools=(), max_tokens=MAX_TOKENS)) as stream:
+        async with aclosing(provider.stream(messages, images=(), tools=(), max_tokens=max_tokens)) as stream:
             total = 0
             for_count = 0
             async for chunk in stream:
@@ -198,8 +200,34 @@ async def _ask(provider: Provider, instruction: str, payload: dict, timeout: flo
                     raise ValueError("untrusted or oversized stream")
     if guard.missing or guard.diverged or getattr(getattr(provider, "timing", None), "truncated", False):
         raise ValueError("incomplete response")
+    return guard.text
+
+
+async def _ask(provider: Provider, instruction: str, payload: dict, timeout: float) -> dict:
     # Known credential patterns are scrubbed before peer sharing or reporting.
-    return redact_value(_parse(guard.text.strip()))
+    return redact_value(_parse((await _ask_raw(provider, instruction, payload, timeout)).strip()))
+
+
+def _create_member_provider(member: Member, config: Config, factory: Callable[[str, Config], Provider]) -> Provider:
+    """Apply identical route restrictions for every council contract."""
+    provider = factory(member.spec, config)
+    if member.route == "chatgpt-plan":
+        from .providers.chatgpt import ChatGPTProvider
+
+        if isinstance(provider, ChatGPTProvider):
+            provider.require_chatgpt_account = True
+    elif member.spec.startswith("gemini:"):
+        from .providers.gemini import GeminiProvider
+
+        if isinstance(provider, GeminiProvider):
+            provider.allow_thinking_retry = False
+    elif member.spec.startswith("openrouter:"):
+        from .providers.openrouter import OpenRouterProvider
+
+        if isinstance(provider, OpenRouterProvider):
+            provider.allow_reasoning_retry = False
+            provider.free_only = member.route == "free-router"
+    return provider
 
 
 async def convene(
@@ -237,24 +265,7 @@ async def convene(
         nonlocal calls
         try:
             if member.spec not in providers:
-                provider = factory(member.spec, config)
-                if member.route == "chatgpt-plan":
-                    from .providers.chatgpt import ChatGPTProvider
-
-                    if isinstance(provider, ChatGPTProvider):
-                        provider.require_chatgpt_account = True
-                elif member.spec.startswith("gemini:"):
-                    from .providers.gemini import GeminiProvider
-
-                    if isinstance(provider, GeminiProvider):
-                        provider.allow_thinking_retry = False
-                elif member.spec.startswith("openrouter:"):
-                    from .providers.openrouter import OpenRouterProvider
-
-                    if isinstance(provider, OpenRouterProvider):
-                        provider.allow_reasoning_retry = False
-                        provider.free_only = member.route == "free-router"
-                providers[member.spec] = provider
+                providers[member.spec] = _create_member_provider(member, config, factory)
             provider = providers[member.spec]
             if member.route == "local" and structured_local:
                 from .providers.openai_compatible import OpenAICompatibleProvider

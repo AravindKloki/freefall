@@ -86,3 +86,18 @@ local decoding, then completed two critiques and synthesis (5 calls, 102.38 s).
 The final recommendation missed the required original-source hash verification;
 shape validation alone cannot ensure semantic completeness. No execution was
 allowed. Stronger local models and deterministic semantic checks are next.
+
+## U81 exact-input cutter council
+
+Added separately callable production-cutter council. It prevalidates input
+inventory and hash, uses existing U78 `specialist_proposal` and production
+`creative_specialists` validators for each exact raw candidate, refuses stale
+inputs and invalid source ranges, and restricts peer preferences to accepted
+candidate bytes. No peer vote can authorize execution. Details: [cutter council](cutter-council.md).
+
+The actual two local models were run on a measured 35/36-frame silent original
+red/blue source fixture: Qwen made a valid 30+30 frame hard-cut decision, while
+SmolLM2 exceeded source range and was rejected. 41.09 seconds for two calls,
+87 scoped regression tests passed; the separate U78 CLI independently matched
+Qwen's exact pair hash. No peer consensus, human approval or render. See
+[exact native evidence](../benchmarks/cutter-council-u81/README.md).

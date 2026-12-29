@@ -1,0 +1,24 @@
+{
+  "shots": [
+    {
+      "source_id": "red",
+      "start_frame": 0,
+      "frames": 30,
+      "transition_frames": 0,
+      "transition_style": "cut",
+      "framing": "fit",
+      "grade": "neutral",
+      "purpose": "Silent sequence of red followed by blue, one second each, hard cut, neutral grade, fit framing"
+    },
+    {
+      "source_id": "blue",
+      "start_frame": 3,
+      "frames": 30,
+      "transition_frames": 0,
+      "transition_style": "cut",
+      "framing": "fit",
+      "grade": "neutral",
+      "purpose": "Silent sequence of blue followed by red, one second each, hard cut, neutral grade, fit framing"
+    }
+  ]
+}
