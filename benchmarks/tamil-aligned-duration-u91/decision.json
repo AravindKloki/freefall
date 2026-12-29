@@ -1,0 +1,61 @@
+{
+  "schema": "freefall.u91.aligned-duration-decision.v1",
+  "actual_257_parameter_projection_trained": true,
+  "assistant_new_human_review": false,
+  "total_duration_mae_improvement": 0.12209711668172507,
+  "pseudo_token_mae_improvement": 0.010320843616782538,
+  "recognition_proxy_before": 28,
+  "recognition_proxy_after": 34,
+  "recognition_reference_characters": 264,
+  "matched": [
+    {
+      "case": "emotion-phrase",
+      "emotion": "happy",
+      "baseline": 9,
+      "candidate": 9,
+      "reference_characters": 41
+    },
+    {
+      "case": "emotion-phrase",
+      "emotion": "sad",
+      "baseline": 3,
+      "candidate": 5,
+      "reference_characters": 41
+    },
+    {
+      "case": "emotion-phrase",
+      "emotion": "surprise",
+      "baseline": 8,
+      "candidate": 7,
+      "reference_characters": 41
+    },
+    {
+      "case": "ta-retroflex",
+      "emotion": "happy",
+      "baseline": 0,
+      "candidate": 0,
+      "reference_characters": 47
+    },
+    {
+      "case": "ta-retroflex",
+      "emotion": "sad",
+      "baseline": 5,
+      "candidate": 13,
+      "reference_characters": 47
+    },
+    {
+      "case": "ta-retroflex",
+      "emotion": "surprise",
+      "baseline": 3,
+      "candidate": 0,
+      "reference_characters": 47
+    }
+  ],
+  "timing_pass": true,
+  "recognition_non_regression": false,
+  "production_replacement": false,
+  "human_speech_quality_review": false,
+  "voice_identity_modified": false,
+  "emotion_embedding_modified": false,
+  "eligible_for_further_human_review": false
+}

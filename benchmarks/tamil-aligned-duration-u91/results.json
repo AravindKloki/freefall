@@ -1,0 +1,82 @@
+{
+  "rows": [
+    {
+      "case": "emotion-phrase",
+      "text": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்.",
+      "emotion": "happy",
+      "duration_s": 2.8560544217687074,
+      "wav_sha256": "e62b02c4a51d9f34e24885af672758a67625c6fe6edb8cc22cb8ab95cff6f570",
+      "frames": 62976,
+      "mel_frames": 236,
+      "mel_sha256": "06059c0676c292f3738cfb6c92bb14bcee52b8a263f8e750ccf6e402dc0e9d99",
+      "peak": 0.23492108285427094,
+      "emotion_id": 3,
+      "tokenizer_exact_normalized_text": true
+    },
+    {
+      "case": "emotion-phrase",
+      "text": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்.",
+      "emotion": "sad",
+      "duration_s": 3.0882539682539685,
+      "wav_sha256": "b41d9320c10f1cb36e95ff93c7fa319270f08c5ff4a8bb8bf9a46dcb018040be",
+      "frames": 68096,
+      "mel_frames": 256,
+      "mel_sha256": "41618bab8b035220e3635789cd6d2665288eff0aa0c01aa98b2d3f7f263ea9fa",
+      "peak": 0.14754809439182281,
+      "emotion_id": 4,
+      "tokenizer_exact_normalized_text": true
+    },
+    {
+      "case": "emotion-phrase",
+      "text": "நாம் இன்று ஒரு நல்ல செய்தியைக் கேள்விப்பட்டோம்.",
+      "emotion": "surprise",
+      "duration_s": 2.8444444444444446,
+      "wav_sha256": "49e0903e481a8c6fdae507cfecb11f709bc5ab744073fedad0242d985d973746",
+      "frames": 62720,
+      "mel_frames": 235,
+      "mel_sha256": "ff7dcbf811a9ae985cfb9416044b200bc4a32591a298722892f707bfddca4b9d",
+      "peak": 0.20112492144107819,
+      "emotion_id": 5,
+      "tokenizer_exact_normalized_text": true
+    },
+    {
+      "case": "ta-retroflex",
+      "text": "பள்ளியில் பல பழங்கள் உள்ளன. வாழைப்பழம் மிகவும் இனிப்பு.",
+      "emotion": "happy",
+      "duration_s": 4.051882086167801,
+      "wav_sha256": "d98d706bfda9fb2ef088fa7076e3dc7c7b32dde5f435fc75047978002e1f57c4",
+      "frames": 89344,
+      "mel_frames": 339,
+      "mel_sha256": "179c000accbf510b6857888cc2adc575baffca4f79f386ccfa9db986eba52e98",
+      "peak": 0.2727157771587372,
+      "emotion_id": 3,
+      "tokenizer_exact_normalized_text": true
+    },
+    {
+      "case": "ta-retroflex",
+      "text": "பள்ளியில் பல பழங்கள் உள்ளன. வாழைப்பழம் மிகவும் இனிப்பு.",
+      "emotion": "sad",
+      "duration_s": 3.866122448979592,
+      "wav_sha256": "31668e17c0d7561a999679b26c2c00dd534dc4d5c0e8859b7d6a900cd035ff0c",
+      "frames": 85248,
+      "mel_frames": 323,
+      "mel_sha256": "e815e62dd9b89429f72a78f7f153a84e8523e9e4d575e6aaafb5850830bd4ac0",
+      "peak": 0.18054842948913574,
+      "emotion_id": 4,
+      "tokenizer_exact_normalized_text": true
+    },
+    {
+      "case": "ta-retroflex",
+      "text": "பள்ளியில் பல பழங்கள் உள்ளன. வாழைப்பழம் மிகவும் இனிப்பு.",
+      "emotion": "surprise",
+      "duration_s": 3.982222222222222,
+      "wav_sha256": "f8b8b1ed72c03b8470644ae144533326c44b7aac13bc490fde07a75af83cd97d",
+      "frames": 87808,
+      "mel_frames": 333,
+      "mel_sha256": "2aa91d55d3cbae544f41e82efab913c9507507d18060b06e0ecd533574d47fd4",
+      "peak": 0.24379952251911163,
+      "emotion_id": 5,
+      "tokenizer_exact_normalized_text": true
+    }
+  ]
+}

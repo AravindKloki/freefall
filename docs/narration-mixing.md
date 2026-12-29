@@ -322,3 +322,10 @@ timing acceptance gate despite improvement on validation and fresh utterances.
 The original U89 model remains the only supported Rasa bundle. See
 benchmarks/tamil-duration-u90/README.md for actual training and evaluation
 evidence; do not substitute these unaccepted weights.
+
+U91 trained a research duration projection using confidence-filtered frozen
+aligner pseudo labels from a larger neutral Tamil corpus. New third-shard
+heldout total timing MAE improved 12.21%, but independent recognition on
+six matched emotion auditions regressed from 28 to 34 codepoint edits.
+The candidate was not promoted. See benchmarks/tamil-aligned-duration-u91;
+the exact pinned U89 provider remains unchanged.

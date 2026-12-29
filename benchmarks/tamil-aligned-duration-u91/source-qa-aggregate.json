@@ -1,0 +1,34 @@
+{
+  "schema": "u91-alignment-qa.v1",
+  "source": "OpenSLR SLR65 CC BY-SA 4.0",
+  "mirror_revision": "ebc2d745a2a2331b2c1458cce00dd0482eb82bbf",
+  "parquet_sha256": [
+    "4e5ab82511a20a12eee65486ab322e3b4807263ce5d342fe83499a9b6a098446",
+    "dd10ed8475c33b4512d9b28a56a918e2a58285d98f8f0381345ccd58bd8eb4e7",
+    "bd99c4fec538545221b9427d05a16f51c704657d2f33940b676d228bdbf56195"
+  ],
+  "original_tsv_sha256": "533be052af53b1c52028a15dd4e41896d274de21bd84bb59e8bf6bbfe535be22",
+  "speaker_count": 25,
+  "split_seed": "u91-20261230-split-v1",
+  "counts": {
+    "test": 40,
+    "validation": 40,
+    "train": 150
+  },
+  "group_counts": {
+    "test": 5,
+    "validation": 5,
+    "train": 15
+  },
+  "source_publisher_consent_and_qc": true,
+  "new_human_listening_review": false,
+  "all_selected_exact_official_tsv": true,
+  "third_shard_untouched_by_previous_pilots": true,
+  "rejection_reasons": {
+    "vocabulary": 34,
+    "duplicate": 136,
+    "duration_rms": 57,
+    "missing": 5,
+    "clipped": 1
+  }
+}
