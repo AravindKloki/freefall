@@ -178,3 +178,86 @@ approval can be conferred by this interface. The 64 scoped regression tests
 passed, including an actual subprocess using the CLI over stdin with a local
 SSE transport fixture and multilingual task text, no hosted usage. This is
 interface/transport verification, not a new model quality benchmark.
+
+## U84: free consumer chat accounts, manual copy/paste
+
+A free consumer web account is not generally an API credential. As of Dec 30,
+2026, [Claude Code](https://support.claude.com/en/articles/14554922-claude-code-user-faq)
+requires a paid plan or Console access, [DeepSeek API](https://api-docs.deepseek.com/quick_start/pricing/)
+has metered pricing, and Google's [Gemini CLI terms](https://geminicli.com/docs/resources/tos-privacy/)
+prohibit directly accessing its underlying OAuth service through third-party
+tools. Gemini CLI also [announces a migration](https://geminicli.com/), so the
+former consumer CLI route should not be assumed to be a stable free API.
+The existing U79–83 local and explicitly approved official account/API routes
+remain unchanged.
+
+For people with ordinary free ChatGPT, Claude, Gemini or DeepSeek accounts,
+Freefall now supports **manual copy/paste council packets**. The user signs into
+the official sites themselves, selects what to share and pastes model responses
+back into the application. There is no subscription requirement in this mode,
+no special API key and no consumer-site automation. Availability and usage
+limits at each site are controlled by its provider. Freefall never logs in,
+reads cookies, contacts a provider, opens a site, captures the clipboard or
+spends API credits. It cannot verify a manually pasted reply's actual author.
+The model names in a receipt are operator-asserted labels, not authentication.
+
+The new command is a local JSON-in/JSON-out state machine:
+
+```sh
+freefall manual-council capabilities
+freefall manual-council start < start.json > proposals.json
+freefall manual-council proposals < proposal-replies.json > reviews.json
+freefall manual-council reviews < review-replies.json > synthesis.json
+freefall manual-council finish < synthesis-reply.json > receipt.json
+```
+
+Create `start.json` as:
+
+```json
+{"task":"Plan a safe edit on a copy; include observable checks.",
+ "members":["chatgpt","claude","gemini","deepseek"]}
+```
+
+For each packet in the output, manually open its fixed official chat URL if
+you wish, copy the `prompt` text, and copy back its JSON response. Keep the
+exact previous `state` object locally. The response format is
+`{"member":"...","packet_id":"...","answer":{...}}`; the packet's prompt
+specifies the exact member, digest and response schema. Do not copy the
+whole state to a provider. Avoid sharing personal or confidential data;
+the recognized-secret filter is not a complete privacy detector.
+
+- `proposals` takes `{"state": <previous state>, "replies": [<replies>],
+  "share_with": ["chatgpt","gemini"]}`. At least two distinct proposals
+  must be present; users explicitly name two to four responders eligible to
+  receive anonymous peer proposals. Others are omitted, not replaced.
+- `reviews` takes `{"state": <previous state>, "replies": [<reviews>],
+  "synthesize_with": "gemini"}`. At least two selected reviewers must reply;
+  the named synthesis member must be one of them. Only that packet contains
+  the peer critiques and proposals.
+- `finish` takes `{"state": <previous state>, "reply": <synthesis reply>}`.
+  It returns a recommendation and reports missing proposals/reviews. A
+  model rejected due to quota or invalid output is not silently substituted.
+
+These commands use bounded UTF-8 JSON via stdin (128 KiB, max depth 12), strict
+duplicate-field/answer schema checks, fresh session IDs and task, state and
+packet SHA-256 hashes. Exact stage, recipient and peer context are included in
+the packet digest. State corruption, wrong-stage/session/recipient replies,
+unknown votes, repeated members and recognized credentials are refused.
+The hashes prevent accidental mixing, not determined forgery; there is no
+signature or provider attestation. All accepted text is advice only.
+The output always has `execution_authorized=false` and `executed=false`;
+it does not go to the Freefall action loop. Clipboard/site GUI integration
+is a separate frontend step.
+
+**Test evidence:** actual local CLI subprocesses complete the four-member,
+nine-packet propose → review → synthesis workflow with deterministic test
+replies. A partial-quota path uses three proposals, two reviews and one
+synthesis, and explicitly reports the omitted fourth member. Tests cover
+recipient selection, wrong session/stage/member, state mutation, malformed
+or oversized input, duplicate fields, invalid votes, recognized credentials,
+replay across stages, and execution-field injection. No live model responses,
+website login, provider network request, API cost or creative-quality claim.
+
+The U84 scoped regression passed 75 tests and 5 subtests; Ruff passed. The
+actual four-member CLI packet round-trip proof is
+[here](../benchmarks/manual-council-u84/README.md).

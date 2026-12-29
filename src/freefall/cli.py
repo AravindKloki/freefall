@@ -1754,6 +1754,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     council.set_defaults(func=cmd_council)
 
+    manual = sub.add_parser(
+        "manual-council", help="offline copy/paste council for consumer chat accounts (never connects or executes)"
+    )
+    manual.add_argument("stage", choices=["capabilities", "start", "proposals", "reviews", "finish"])
+    manual.set_defaults(func=cmd_manual_council)
+
     cutter = sub.add_parser(
         "cutter-council", help="review exact model-proposed clip ranges (never renders or executes)"
     )
@@ -2408,6 +2414,24 @@ def cmd_council(args):
     receipt["local_only"] = args.local_only
     print(json.dumps(receipt, ensure_ascii=True, indent=2))
     return 0 if receipt["recommended_plan"] is not None else 2
+
+
+def cmd_manual_council(args):
+    from .manual_council import MAX_INPUT, capabilities, parse_input, process
+
+    if args.stage == "capabilities":
+        print(json.dumps(capabilities(), ensure_ascii=True, indent=2))
+        return 0
+    if sys.stdin.isatty():
+        raise ConfigError("Manual council requires a bounded UTF-8 JSON object piped to stdin")
+    try:
+        raw = sys.stdin.buffer.read(MAX_INPUT + 1)
+        result = process(args.stage, parse_input(raw))
+    except (ValueError, TypeError, KeyError, RecursionError, UnicodeError):
+        # Never echo arbitrary pasted model content, secrets or filesystem details.
+        raise ConfigError("Manual council rejected the input; check stage, schema, bounds, packet and state hashes") from None
+    print(json.dumps(result, ensure_ascii=True, indent=2))
+    return 0
 
 
 def cmd_cutter_council(args):
