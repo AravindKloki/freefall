@@ -46,3 +46,7 @@ See [direct application-server roadmap](mcp-integration-roadmap.md) for the boun
 ## U76 experimental planning model gate
 
 The U63 two-stage planning adapter was evaluated against 18 frozen unseen project exercises. Answer-token loss improved 3.326 to 2.077, but both base and adapter satisfied 0/18 reference schemas and core constraints. Do not deploy the adapter as an action planner; use a stronger validated model baseline and actual artifact-reviewed training data. See [comparison](../scripts/creative-instruction-pilot/EVALUATION.md). Acoustic training remains separate.
+
+## U77 constrained stronger-model pilot
+
+Pinned Qwen2.5-1.5B Q4_K_M with explicit role schemas passed 6/6 schema shapes and 2/6 narrow core checks on the first project of the existing frozen benchmark. The same six previously failed schema and core checks under both tiny model variants. These are combined model/prompt/grammar changes, not a clean model-only comparison. Do not deploy; stronger models and independent deterministic semantic validation are still needed. See [pilot](../scripts/creative-instruction-pilot/QWEN_BASELINE.md). No weight training or Windows hardware test.
