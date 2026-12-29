@@ -1,0 +1,93 @@
+{
+  "method": "same 40ms autocorrelation and level thresholds as U88; descriptive only",
+  "rows": [
+    {
+      "case": "en-neutral",
+      "peak_dbfs": -7.009,
+      "rms_dbfs": -28.067,
+      "clipped_samples": 0,
+      "quiet_frame_fraction": 0.2917,
+      "pitch_voiced_estimates": 90,
+      "f0_median_hz": 243.66,
+      "f0_p10_hz": 184.47,
+      "f0_p90_hz": 285.71
+    },
+    {
+      "case": "en-expressive",
+      "peak_dbfs": -4.795,
+      "rms_dbfs": -24.554,
+      "clipped_samples": 0,
+      "quiet_frame_fraction": 0.3224,
+      "pitch_voiced_estimates": 69,
+      "f0_median_hz": 296.3,
+      "f0_p10_hz": 193.24,
+      "f0_p90_hz": 394.75
+    },
+    {
+      "case": "calm",
+      "peak_dbfs": -9.437,
+      "rms_dbfs": -27.994,
+      "clipped_samples": 0,
+      "quiet_frame_fraction": 0.3272,
+      "pitch_voiced_estimates": 73,
+      "f0_median_hz": 230.77,
+      "f0_p10_hz": 179.1,
+      "f0_p90_hz": 305.41
+    },
+    {
+      "case": "bright",
+      "peak_dbfs": -4.744,
+      "rms_dbfs": -25.634,
+      "clipped_samples": 0,
+      "quiet_frame_fraction": 0.3017,
+      "pitch_voiced_estimates": 69,
+      "f0_median_hz": 222.22,
+      "f0_p10_hz": 199.34,
+      "f0_p90_hz": 264.92
+    },
+    {
+      "case": "plain",
+      "peak_dbfs": -5.111,
+      "rms_dbfs": -25.18,
+      "clipped_samples": 0,
+      "quiet_frame_fraction": 0.2798,
+      "pitch_voiced_estimates": 82,
+      "f0_median_hz": 240.0,
+      "f0_p10_hz": 187.8,
+      "f0_p90_hz": 320.0
+    },
+    {
+      "case": "chuckle",
+      "peak_dbfs": -3.557,
+      "rms_dbfs": -25.74,
+      "clipped_samples": 0,
+      "quiet_frame_fraction": 0.2557,
+      "pitch_voiced_estimates": 98,
+      "f0_median_hz": 218.18,
+      "f0_p10_hz": 194.19,
+      "f0_p90_hz": 263.74
+    },
+    {
+      "case": "happy-token",
+      "peak_dbfs": -7.618,
+      "rms_dbfs": -26.662,
+      "clipped_samples": 0,
+      "quiet_frame_fraction": 0.3095,
+      "pitch_voiced_estimates": 87,
+      "f0_median_hz": 235.29,
+      "f0_p10_hz": 188.39,
+      "f0_p90_hz": 303.8
+    },
+    {
+      "case": "angry-token",
+      "peak_dbfs": -3.756,
+      "rms_dbfs": -24.753,
+      "clipped_samples": 0,
+      "quiet_frame_fraction": 0.2683,
+      "pitch_voiced_estimates": 88,
+      "f0_median_hz": 222.22,
+      "f0_p10_hz": 209.98,
+      "f0_p90_hz": 339.48
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "revision": "71ccd1d0081b430592cea481f4307e764e07bc64",
+  "assets": [
+    {
+      "name": "added_tokens.json",
+      "size": 418,
+      "sha256": "72e4ab6acb0d9309ac3df4b526ae5fd80a2da5bc5ab7bb02d85096a374f69193",
+      "git_blob": "fd85325cdfafc690469b6f0e8aeb5cf4649c1450",
+      "lfs": false
+    },
+    {
+      "name": "conds.pt",
+      "size": 169454,
+      "sha256": "b1852099306fd6a7814eb9d0bd10186caba7249596cc23868f78a0eefbfa5033",
+      "git_blob": "a7f5dfc71c3a2cb450ef4fbda5a0a52c8d6102fe",
+      "lfs": true
+    },
+    {
+      "name": "merges.txt",
+      "size": 456318,
+      "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+      "git_blob": "226b0752cac7789c48f0cb3ec53eda48b7be36cc",
+      "lfs": false
+    },
+    {
+      "name": "s3gen_meanflow.safetensors",
+      "size": 1064875036,
+      "sha256": "d65cb687a2ed581ee6cc297e919ffefa63386944f42364ae13b78a594945514f",
+      "git_blob": "f6cfa2a96f3ac1f6c65f371c42b856c16409fe12",
+      "lfs": true
+    },
+    {
+      "name": "special_tokens_map.json",
+      "size": 470,
+      "sha256": "92ba8063bf40aa163eadebbfe0de07c2aebe44cf0d4a9e8726580b0781fd2640",
+      "git_blob": "b2d2dbc845800c78fe98656af927d831ab4ff7b7",
+      "lfs": false
+    },
+    {
+      "name": "t3_nano_v1.safetensors",
+      "size": 869899204,
+      "sha256": "72b110185087d945dbdf54dee4e333848e1811bdd5fd6cb16ceb8da50006f0c9",
+      "git_blob": "0aa6bda24f6d331c100686e506d6a640fb5d5fdc",
+      "lfs": true
+    },
+    {
+      "name": "t3_nano_v1.yaml",
+      "size": 8488,
+      "sha256": "e1aed076644bb64dbd534dedb6b94cb8ff9a1e30b564036d13fa353a729668eb",
+      "git_blob": "1a1c3c937c231ee4090fe8624d5e8c09a9cc14c1",
+      "lfs": false
+    },
+    {
+      "name": "tokenizer_config.json",
+      "size": 3878,
+      "sha256": "bca16a2ac1ddbd78b8d6228f0031884cc74b6ea54b967d6f6d2ebae9ccde23e6",
+      "git_blob": "58bc759ea7dab3dd5442f0500e493f170eeba67f",
+      "lfs": false
+    },
+    {
+      "name": "ve.safetensors",
+      "size": 5695784,
+      "sha256": "f0921cab452fa278bc25cd23ffd59d36f816d7dc5181dd1bef9751a7fb61f63c",
+      "git_blob": "0713f1587e627f23d93121e154a7de490d549dfb",
+      "lfs": true
+    },
+    {
+      "name": "vocab.json",
+      "size": 999186,
+      "sha256": "f6bd25a65e4e63ca31360e9fb11c7e4f9a391a78385d640acd814092dd6eee4f",
+      "git_blob": "a15dd0028acd1dd2c1c2394c80e1de8f3f12a0e4",
+      "lfs": false
+    }
+  ]
+}

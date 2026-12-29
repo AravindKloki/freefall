@@ -1,0 +1,52 @@
+{
+  "schema": "freefall.chatterbox-nano-integration.u93",
+  "actual_cpu_cli": true,
+  "doctor": {
+    "provider": "chatterbox-nano",
+    "ready": true,
+    "device": "cpu",
+    "revision": "71ccd1d0081b430592cea481f4307e764e07bc64",
+    "missing_dependencies": [],
+    "model_files_present": true,
+    "full_hash_verified_before_inference": true,
+    "inference_verified_in_this_readiness_call": false,
+    "voices": [
+      "builtin"
+    ],
+    "languages": [
+      "en"
+    ],
+    "paralinguistic_tags": [
+      "[chuckle]",
+      "[happy]",
+      "[angry]"
+    ],
+    "direction_is_review_metadata": true,
+    "official_watermark_required": true,
+    "voice_cloning": false
+  },
+  "receipt": {
+    "provider": "chatterbox-nano",
+    "generation_id": "7f1c64669dc7cf25a6fa5abc4ff834939ec9e3f7501b522be8a18c6506df53b1",
+    "profile_id": "builtin",
+    "direction": "excited",
+    "language": "en",
+    "duration": 3.52,
+    "sample_rate": 24000,
+    "sandbox": false,
+    "style_control": "Official built-in voice; explicit text marker: [chuckle]; direction is review metadata, not verified emotion; Perth watermark retained and detected",
+    "sha256": "e59c63eda82bf638e6fc1b8299f3b648fbac72e17d0321b2b6f2d5c004a23fa0",
+    "requires_listening_review": true
+  },
+  "take_sha256": "e59c63eda82bf638e6fc1b8299f3b648fbac72e17d0321b2b6f2d5c004a23fa0",
+  "benchmark_matching_sha256": "e59c63eda82bf638e6fc1b8299f3b648fbac72e17d0321b2b6f2d5c004a23fa0",
+  "same_size_modified_source_refused_no_output": true,
+  "unconfirmed_refused_no_output": true,
+  "unvalidated_mix_conversion_refused_no_output": true,
+  "test_scope": "nano, rasa, mithi, local_narration, narration_speech, speech_training",
+  "tests_passed": 53,
+  "tests_skipped": 1,
+  "human_review": false,
+  "physical_windows_test": false,
+  "hosted_or_paid_inference": false
+}

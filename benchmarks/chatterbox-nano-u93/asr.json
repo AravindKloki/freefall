@@ -1,0 +1,101 @@
+{
+  "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "rows": [
+    {
+      "case": "en-neutral",
+      "reference": "the final preview is ready check the timing before you export",
+      "hypothesis": "the final preview is ready check the timing before you export",
+      "exact": true,
+      "word_edits": 0,
+      "reference_words": 11,
+      "character_edits": 0,
+      "reference_characters": 51,
+      "asr_seconds": 2.6,
+      "audio_sha256": "ecf475dd00e24c4925791869873fc56dfd7babcdded1f7aa807da38c6cc0254f"
+    },
+    {
+      "case": "en-expressive",
+      "reference": "wait did you see that what a wonderful finish",
+      "hypothesis": "wait did you see that what a wonderful finish",
+      "exact": true,
+      "word_edits": 0,
+      "reference_words": 9,
+      "character_edits": 0,
+      "reference_characters": 37,
+      "asr_seconds": 2.327,
+      "audio_sha256": "2f87fa6dd5ea0081178b7c3bbcba21bd0e700a38c4a4c591695475fd00875de6"
+    },
+    {
+      "case": "calm",
+      "reference": "take a breath there s still time to make the right decision",
+      "hypothesis": "take a breath there s still time to make the right decision",
+      "exact": true,
+      "word_edits": 0,
+      "reference_words": 12,
+      "character_edits": 0,
+      "reference_characters": 48,
+      "asr_seconds": 2.305,
+      "audio_sha256": "86f70e7ff9754d22f37fc825578b45dbcaa1386e82f5b357148020fc59a21a41"
+    },
+    {
+      "case": "bright",
+      "reference": "we finally made it i knew you could do it",
+      "hypothesis": "we finally made it i knew you could do it",
+      "exact": true,
+      "word_edits": 0,
+      "reference_words": 10,
+      "character_edits": 0,
+      "reference_characters": 32,
+      "asr_seconds": 2.386,
+      "audio_sha256": "8aa819a2f308b0f8d2fc72df2a7ecc0108d0a8b76f99242276abc5da96d938bc"
+    },
+    {
+      "case": "plain",
+      "reference": "i didn t expect that to happen but i m glad we tried",
+      "hypothesis": "i didn t expect that to happen but i m glad we tried",
+      "exact": true,
+      "word_edits": 0,
+      "reference_words": 13,
+      "character_edits": 0,
+      "reference_characters": 40,
+      "asr_seconds": 2.401,
+      "audio_sha256": "4c768de3eb85b6f65c1922213826691c8c941d2327f3d69298ebc1d86679736b"
+    },
+    {
+      "case": "chuckle",
+      "reference": "i didn t expect that to happen but i m glad we tried",
+      "hypothesis": "i didn t expect that to happen but i m glad we tried",
+      "exact": true,
+      "word_edits": 0,
+      "reference_words": 13,
+      "character_edits": 0,
+      "reference_characters": 40,
+      "asr_seconds": 2.401,
+      "audio_sha256": "e59c63eda82bf638e6fc1b8299f3b648fbac72e17d0321b2b6f2d5c004a23fa0"
+    },
+    {
+      "case": "happy-token",
+      "reference": "i didn t expect that to happen but i m glad we tried",
+      "hypothesis": "i didn t expect that to happen but i m glad we tried",
+      "exact": true,
+      "word_edits": 0,
+      "reference_words": 13,
+      "character_edits": 0,
+      "reference_characters": 40,
+      "asr_seconds": 2.364,
+      "audio_sha256": "561c96bd570da77863f569b90cee029dad84e28c0c34e422fb31b7dd9ecc168f"
+    },
+    {
+      "case": "angry-token",
+      "reference": "i didn t expect that to happen but i m glad we tried",
+      "hypothesis": "i didn t expect that to happen but i m glad we tried",
+      "exact": true,
+      "word_edits": 0,
+      "reference_words": 13,
+      "character_edits": 0,
+      "reference_characters": 40,
+      "asr_seconds": 2.322,
+      "audio_sha256": "ea15e0ff55b631d13409045dc47d5d24f849edbc99a772786c6b8e79ff6cc2c4"
+    }
+  ]
+}

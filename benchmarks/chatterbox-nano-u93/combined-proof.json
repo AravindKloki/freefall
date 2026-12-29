@@ -1,0 +1,14 @@
+{
+  "sha256": "a3e1b48801bdefd03c11f2f1048730afe5f88db3ab69199f1e72548d258a150b",
+  "watermark_detection_score": 1.0,
+  "sample_rate": 24000,
+  "frames": 396480,
+  "duration_s": 16.52,
+  "sequence": [
+    "plain",
+    "chuckle",
+    "happy-token",
+    "angry-token"
+  ],
+  "gap_seconds": 1
+}

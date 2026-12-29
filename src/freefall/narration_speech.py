@@ -415,7 +415,15 @@ def main():
     p = argparse.ArgumentParser(description="Explicit local or VoiceLabs REST narration generation")
     p.add_argument(
         "--provider",
-        choices=["voicelabs-rest", "espeak-ng", "indic-parler", "mithi-flash", "mithi-edge", "rasa-tamil"],
+        choices=[
+            "voicelabs-rest",
+            "espeak-ng",
+            "indic-parler",
+            "mithi-flash",
+            "mithi-edge",
+            "rasa-tamil",
+            "chatterbox-nano",
+        ],
         default="voicelabs-rest",
     )
     p.add_argument("--espeak-path", type=Path)
@@ -424,6 +432,7 @@ def main():
     p.add_argument("--rasa-model-dir", type=Path)
     p.add_argument("--rasa-emotion", choices=["angry", "disgust", "fear", "happy", "sad", "surprise"])
     p.add_argument("--mithi-model-dir", type=Path)
+    p.add_argument("--nano-model-dir", type=Path)
     p.add_argument("--indic-model-dir", type=Path)
     p.add_argument("--indic-tokenizer-dir", type=Path)
     p.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
@@ -437,6 +446,10 @@ def main():
     p.add_argument("--mix-ffmpeg", type=Path, help="Trusted local FFmpeg for a separate mono 48k PCM16 take")
     p.add_argument("--confirm", choices=["GENERATE"])
     args = p.parse_args()
+    if args.provider == "chatterbox-nano" and args.mix_ffmpeg:
+        p.error("Nano preview emits only its native watermarked WAV; mix conversion not validated")
+    if args.provider != "chatterbox-nano" and args.nano_model_dir:
+        p.error("Nano model path requires --provider chatterbox-nano")
     if args.provider != "rasa-tamil" and (args.rasa_model_dir or args.rasa_emotion):
         p.error("Rasa options require --provider rasa-tamil")
     if args.provider not in ("mithi-flash", "mithi-edge") and args.mithi_model_dir:
@@ -457,6 +470,12 @@ def main():
         if args.rasa_model_dir is None:
             p.error("Select a prepared exact local Rasa model directory")
         provider = RasaTamilLocal(args.rasa_model_dir, device=args.device, emotion=args.rasa_emotion)
+    elif args.provider == "chatterbox-nano":
+        from .nano_speech import NanoLocal
+
+        if args.nano_model_dir is None:
+            p.error("Select the prepared exact local Chatterbox Nano bundle")
+        provider = NanoLocal(args.nano_model_dir, device=args.device)
     elif args.provider in ("mithi-flash", "mithi-edge"):
         from .mithi_speech import MithiLocal
 

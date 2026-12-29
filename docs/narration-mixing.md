@@ -329,3 +329,22 @@ heldout total timing MAE improved 12.21%, but independent recognition on
 six matched emotion auditions regressed from 28 to 34 codepoint edits.
 The candidate was not promoted. See benchmarks/tamil-aligned-duration-u91;
 the exact pinned U89 provider remains unchanged.
+
+### Optional English Chatterbox Nano preview (U93)
+
+The explicit CPU-only `chatterbox-nano` provider uses the pinned MIT
+Chatterbox built-in English voice; no voice reference, custom clone,
+download, account or fallback. `--nano-model-dir` must identify the
+exact prepared 10 model files and two verified source archives (see
+`benchmarks/chatterbox-nano-u93`). The worker verifies each asset before
+loading only the official source and Perth watermark; watermark detection
+on the native mono PCM16 24 kHz take is required. The user's cue may use
+at most one of the auditioned explicit text markers `[chuckle]`,
+`[happy]`, or `[angry]`; narration direction is review metadata,
+not automatic emotion conditioning. A short English cue, explicit
+profile `builtin` and generation confirmation are mandatory. The preview
+refuses unvalidated 48 kHz mix conversion to keep its native official
+watermarked take. 8/8 generated original takes had exact independent
+normalized English transcript, no clipping, and watermark score 1.0;
+human quality/expressiveness and native Windows use remain unverified.
+This provider was slower than prior Mithi previews on the tested cloud CPU.
