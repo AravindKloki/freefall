@@ -35,6 +35,7 @@ MENU = """\nFreefall for Windows (preview)
   16. Inspect Unreal project descriptor and Content file inventory
   17. Review and export local creative training examples
   18. Prepare an editable motion template (10 original designs)
+  19. Suggest a subject-following crop (local tracking review)
   Q. Quit this menu
 """
 MODES = {"1": "dry-run", "2": "guide", "3": "background"}
@@ -438,6 +439,26 @@ def editorial_timeline_menu() -> None:
         print(f"Timeline stopped: {exc}")
 
 
+def subject_tracking_menu() -> None:
+    from .subject_tracking import propose
+
+    print("Read-only tracking proposal; select a subject box on the shot's first frame.")
+    try:
+        manifest = Path(input("Local timeline JSON: ").strip().strip('"'))
+        shot = int(input("Zero-based shot index: ").strip())
+        box = [int(v) for v in input("Source-pixel box x y width height: ").split()]
+        ffmpeg = Path(input("Trusted installed FFmpeg path: ").strip().strip('"'))
+        ffprobe = Path(input("Trusted installed FFprobe path: ").strip().strip('"'))
+        if input("Analyze only this local shot? Type TRACK: ").strip() != "TRACK":
+            print("Cancelled. Nothing was created.")
+            return
+        report = propose(manifest, shot, box, ffmpeg, ffprobe)
+        print(json.dumps(report, indent=2))
+        print("Review candidate keys in a new timeline before option 11. Nothing applied or uploaded.")
+    except (ValueError, OSError, KeyError, TypeError, RecursionError, RuntimeError) as exc:
+        print(f"Subject tracking stopped: {exc}")
+
+
 def motion_template_menu() -> None:
     from .motion_templates import CATALOG, CONTENT_TEMPLATES, SCENE_PREFERENCES, prepare_manifest, select_template
 
@@ -650,8 +671,11 @@ def menu(client: Path) -> int:
             if choice == "18":
                 motion_template_menu()
                 continue
+            if choice == "19":
+                subject_tracking_menu()
+                continue
             if choice not in MODES:
-                print("Choose 1–18 or Q.")
+                print("Choose 1–19 or Q.")
                 continue
             mode = MODES[choice]
             if mode == "background":
