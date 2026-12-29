@@ -54,3 +54,15 @@ Pinned Qwen2.5-1.5B Q4_K_M with explicit role schemas passed 6/6 schema shapes a
 ## U78 model proposal review
 
 Existing production specialist contracts now validate untrusted exact JSON proposals against an input hash captured before inference (menu 23/CLI). A real Qwen native cutter answer was refused because its second source range exceeded the clip inventory; its retry overshot the target duration and was also refused. A manually constructed valid control passed contract checks only; no permissions or artifact quality were inferred. See [review gate](specialist-proposal-gate.md).
+
+## U79 free-first multi-model council
+
+The separate `freefall council` CLI uses existing provider adapters for bounded
+independent text proposals, peer critique and synthesis. A single local member
+works without an account; missing members never trigger paid fallback. Explicit
+hosted sharing and API-use flags, a constrained ChatGPT plan-only login route,
+and explicit OpenRouter free variants with zero price ceilings keep consent and
+cost separate. Outputs are always unapproved recommendations, not actions.
+See [model council](model-council.md) for account restrictions, setup and test
+scope. Native local and signed-in cloud model quality, accepted handoff and
+Windows/MGC UI integration remain unverified.

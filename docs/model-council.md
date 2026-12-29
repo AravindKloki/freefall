@@ -1,0 +1,118 @@
+# Free-first model council (U79)
+
+The council is an optional **text-only, planning-only** stage before Freefall's
+existing execution and verification loop. It is not an autonomous agent with
+access to other models' tools, screen, files, account sessions or credentials.
+It does not change the current default brain or the Android application.
+
+## Start without a subscription
+
+Start a model you already have installed in a local server (for example Ollama
+with `qwen3:4b`). Then run:
+
+```shell
+freefall council --text "Plan a safe, reversible edit of a copy of my project."
+```
+
+The default is `ollama:qwen3:4b`; an absent model or server fails clearly, with
+no cloud fallback. Use `--member` to select a different installed model, or
+repeat it to choose up to four. LM Studio, vLLM and OpenAI-compatible local
+servers are also supported. Local means an actual loopback endpoint; verify
+that your server executes locally rather than proxying to a cloud service.
+Known Ollama cloud-model names and remote endpoint overrides are refused.
+
+With two locally served models, they propose independently, critique each
+other's plans, then one synthesizes a revised recommendation:
+
+```shell
+freefall council --member ollama:qwen3:4b --member ollama:YOUR_OTHER_LOCAL_MODEL --text "Plan a non-destructive media edit."
+```
+
+Replace the example model with an installed model ID. A single available model
+returns a useful but explicitly unreviewed proposal. Two or more successful
+peer reviews are necessary for synthesis. Failure or disagreement is visible;
+no action is automatically executed, and review is not proof of correctness.
+
+## Connect optional accounts
+
+Cloud membership is opt-in per exact `vendor:model` on each council run. The
+user must choose to share the task **and other selected members' answers** with
+that provider, not just an isolated prompt. No screen capture, attached files,
+API keys, credentials, or other account state are included. Do not put sensitive
+information in hosted tasks; free services can have different data policies.
+Freefall uses existing provider adapters and the user's own official account
+connection. It does not scrape consumer chat websites or read their cookies.
+
+| Route | Connection | Free-first behaviour |
+|---|---|---|
+| Ollama/LM Studio/vLLM | Installed local model and loopback server | No account needed, default local route. |
+| ChatGPT | Official Codex CLI, `codex login` using an eligible ChatGPT plan | No API key fallback; plan availability/quota and any user-enabled extra usage are controlled by account. ChatGPT Free eligibility is not guaranteed. |
+| OpenRouter free model | Own OpenRouter key, explicit `:free` model or `openrouter/free` router | Zero prompt/completion/request price ceiling, no paid fallback model, no retry on mandatory reasoning. Free quotas may run out; router may choose different free models. |
+| Gemini | Own Google AI Studio developer API key | Some models have free quotas on eligible projects; use a non-billed project for zero spend. Freefall cannot verify the account's billing tier; explicit API-use permission required. |
+| Claude and DeepSeek | Own official developer API key | Optional metered routes; consumer chat sign-in does not grant free API usage. |
+| OpenAI API | Own official API key | Optional metered route, separate from the ChatGPT plan. |
+
+`--allow-hosted` is required for every hosted member; `--allow-api` is additionally
+required for API members other than the explicit OpenRouter free routes. This
+second flag acknowledges that API use may be billable; a provider-side free
+project/quota or hard billing limit is necessary for actual zero spend. Never
+use a paid fallback simply because a free member has exceeded its quota. The
+app cannot enforce a dollar budget at an arbitrary provider. ChatGPT plan usage
+can consume a user's quota; check plan limits and disable any metered extra
+usage at the provider. Keys stay in existing environment-based configuration,
+not CLI arguments, code, logs or receipts.
+
+Examples (use installed/eligible model IDs and preconfigured keys):
+
+```shell
+freefall council --member ollama:qwen3:4b --member chatgpt: --allow-hosted chatgpt: --text "Plan an edit on a copy."
+freefall council --member ollama:qwen3:4b --member openrouter:openrouter/free --allow-hosted openrouter:openrouter/free --text "Plan an edit on a copy."
+freefall council --member ollama:qwen3:4b --member gemini:gemini-3.1-flash-lite --allow-hosted gemini:gemini-3.1-flash-lite --allow-api gemini:gemini-3.1-flash-lite --text "Plan an edit on a copy."
+```
+
+Sources checked Dec 29, 2026: [Codex authentication](https://learn.chatgpt.com/docs/auth),
+[OpenAI sign-in eligibility](https://developers.openai.com/siwc/quickstart),
+[Gemini pricing and free project](https://ai.google.dev/gemini-api/docs/pricing),
+[Gemini CLI third-party terms](https://geminicli.com/docs/resources/tos-privacy/),
+[Claude authentication](https://platform.claude.com/docs/en/manage-claude/authentication),
+[Claude linked billing limits](https://platform.claude.com/docs/en/manage-claude/oauth-apps/linked-billing),
+[DeepSeek API pricing](https://api-docs.deepseek.com/quick_start/pricing/),
+[OpenRouter free routes](https://openrouter.ai/docs/guides/routing/model-variants/free),
+[OpenRouter price ceiling](https://openrouter.ai/docs/guides/routing/provider-selection).
+
+## Safety, performance and test status
+
+* Independent text proposals, strict bounded JSON schemas, anonymous peer
+  proposal IDs, critiques and one synthesis. At most nine logical model calls
+  (four proposals + four reviews + one synthesis), bounded response size and
+  per-call timeout. No automatic model substitution, no API-thinking retries
+  for Gemini/OpenRouter council use. Provider-internal processing is not a
+  guarantee of actual token totals; Codex does not expose an output-token cap
+  through this interface. Only the selected hosted participants receive data.
+* The JSON receipt reports which model routes were selected, failures, task
+  hashes, proposals, reviews and recommendation separately. Invalid, oversized,
+  truncated or inconsistent streamed replies are refused, not treated as
+  action commands. A `recommended_plan` is advice, not a claim of success or
+  confirmation. `execution_authorized` and `executed` are always false. An
+  operator may review the suggestion and submit their **own** scoped task to
+  the existing Freefall action loop; no automatic forwarding from council yet.
+* Tests use real provider adapter serialization/SSE parsing with isolated
+  transport fixtures; a four-route test performs all nine logical calls
+  without network or paid usage. Scripted failure paths cover API key fallback,
+  free router rate limits, multi-model failure, malformed proposals, duplicate
+  stream deltas, redaction and unapproved destinations. None demonstrate actual
+  frontier model quality or a live signed-in user session.
+* Next: actual local model-vs-model evaluation on unseen tasks; a trusted,
+  receipt-bound review-to-execution handoff, connection selection in the Windows
+  MGC interface, native Windows acceptance. No automatic installation, model
+  download or payment from the council.
+
+U79 regression evidence: 103 passing scoped Python tests (30 new council tests
+plus provider/SSE/CLI tests); Ruff and Git whitespace checks passed. An additional
+existing Codex subprocess timeout test failed identically on U78 and U79 in the
+cloud because the fixture's restricted process could not find `sleep`. That
+case is not a passing Windows acceptance test. On an installed Windows build,
+the direct equivalent of the Python CLI is PowerShell's
+`& 'C:\Program Files\Freefall\brain\python\python.exe' -I -B -m freefall.cli council ...`
+(adjust to the user's actual install directory). U75 installed earlier does not
+contain this U79 command; no upgrade is performed by the new CLI.

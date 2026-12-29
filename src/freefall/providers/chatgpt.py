@@ -1117,6 +1117,7 @@ class ChatGPTProvider:
         argv: list[str] | None = None,
         transport_factory: Callable[[list[str], str | None], Transport] | None = None,
         turn_timeout_s: float = 90.0,
+        require_chatgpt_account: bool = False,
     ):
         self.model = "" if model in ("", "default") else model
         self.name = f"chatgpt:{self.model or 'default'}"
@@ -1126,6 +1127,7 @@ class ChatGPTProvider:
         self._argv = argv
         self._factory = transport_factory
         self.turn_timeout_s = turn_timeout_s
+        self.require_chatgpt_account = require_chatgpt_account
         self.timing = StreamTiming()
 
     def _launch(self) -> list[str]:
@@ -1142,6 +1144,10 @@ class ChatGPTProvider:
         client = await shared_client(argv, self.workdir, self._factory)
         if not client.account:
             raise ProviderError(f"the Codex CLI is not signed in. {SIGN_IN_HINT}")
+        if self.require_chatgpt_account and (
+            not isinstance(client.account, dict) or client.account.get("type") != "chatgpt"
+        ):
+            raise ProviderError("The council requires a ChatGPT plan sign-in; API-key fallback is disabled.")
         return client
 
     async def warm(self) -> None:

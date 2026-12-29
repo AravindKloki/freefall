@@ -37,6 +37,8 @@ class OpenRouterProvider(OpenAICompatibleProvider):
     vendor = "openrouter"
     # Set after OpenRouter said reasoning cannot be disabled for this model.
     reasoning_required = False
+    allow_reasoning_retry = True
+    free_only = False
 
     def headers(self) -> dict[str, str]:
         if not self._key:
@@ -54,6 +56,9 @@ class OpenRouterProvider(OpenAICompatibleProvider):
             # Keep latency low: no reasoning tokens unless the model requires them.
             p["reasoning"] = {"enabled": False}
         p["usage"] = {"include": True}
+        if self.free_only:
+            # Explicit free variant, zero price ceiling, no paid-model fallback.
+            p["provider"] = {"max_price": {"prompt": 0, "completion": 0, "request": 0}, "allow_fallbacks": False}
         return p
 
     async def stream(
@@ -70,7 +75,7 @@ class OpenRouterProvider(OpenAICompatibleProvider):
             return
         except ProviderError as exc:
             # An HTTP 400 comes before any text, so nothing was yielded yet.
-            if self.reasoning_required or not reasoning_mandatory(exc):
+            if not self.allow_reasoning_retry or self.reasoning_required or not reasoning_mandatory(exc):
                 raise
         self.reasoning_required = True
         log.warning("openrouter: %s refused reasoning off; asking once more with low reasoning effort", self.model)

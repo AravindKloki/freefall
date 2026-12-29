@@ -1723,6 +1723,22 @@ def build_parser() -> argparse.ArgumentParser:
         )
         sp.add_argument("--capture-backend", default="auto", choices=["auto", "sck", "mss"])
 
+    council = sub.add_parser("council", help="text-only multi-model proposal and peer review (never executes)")
+    council.add_argument("--config", help="TOML config path")
+    council.add_argument("--member", action="append", help="vendor:model; repeat for up to four members")
+    council.add_argument(
+        "--allow-hosted", action="append", default=[], help="allow this exact member to receive task and peer text"
+    )
+    council.add_argument(
+        "--allow-api",
+        action="append",
+        default=[],
+        help="allow API usage for this exact hosted member; charges may apply",
+    )
+    council.add_argument("--text", required=True, help="task to deliberate; do not include secrets")
+    council.add_argument("--timeout", type=float, default=90, help="seconds per model call (1-180)")
+    council.set_defaults(func=cmd_council)
+
     r = sub.add_parser("run", help="run the agent loop")
     common(r)
     r.add_argument("--provider", help="vendor:model, e.g. openrouter:anthropic/claude-haiku-5.5")
@@ -2288,6 +2304,30 @@ def cmd_speech_model(args):
         return 1
     print("ready", flush=True)
     return 0
+
+
+def cmd_council(args):
+    from .model_council import convene
+    from .providers._http import aclose_all
+    from .providers.chatgpt import close_all
+
+    async def run():
+        try:
+            return await convene(
+                args.text,
+                args.member or ["ollama:qwen3:4b"],
+                load_config(args.config),
+                hosted=args.allow_hosted,
+                metered=args.allow_api,
+                timeout=args.timeout,
+            )
+        finally:
+            await aclose_all()
+            await close_all()
+
+    receipt = asyncio.run(run())
+    print(json.dumps(receipt, ensure_ascii=True, indent=2))
+    return 0 if receipt["recommended_plan"] is not None else 2
 
 
 def cmd_mcp(args):

@@ -162,6 +162,7 @@ class GeminiProvider:
     # Gemini writes points on a 0-1000 grid whatever the prompt asks; the brain
     # converts them to the frame's pixels (commands.grid_to_frame).
     coordinate_space = "norm1000"
+    allow_thinking_retry = True
 
     def __init__(self, model: str, api_key: str | None, base_url: str, thinking: dict | None | str = "auto"):
         self.model = model.removeprefix("models/")
@@ -220,7 +221,8 @@ class GeminiProvider:
                 # Some models reject a thinking setting with HTTP 400: drop it
                 # once and retry, reusing the frames encoded for this turn.
                 if (
-                    not yielded
+                    self.allow_thinking_retry
+                    and not yielded
                     and not retried
                     and is_thinking_rejection(exc)
                     and _drop_thinking_for_retry(payload, exc)
