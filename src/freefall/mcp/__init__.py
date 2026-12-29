@@ -213,6 +213,41 @@ def build(bridge=None, host="127.0.0.1", port=8766, *, http=False):
         return review_narrative_script(profile, script, narrative)
 
     @m.tool()
+    async def freefall_motion_template_catalog() -> dict:
+        """List the ten original editable local motion templates and selection roles."""
+        from ..motion_templates import CATALOG, CONTENT_TEMPLATES, SCENE_PREFERENCES
+
+        return {"templates": CATALOG, "content_types": CONTENT_TEMPLATES, "scene_roles": SCENE_PREFERENCES,
+                "external_calls": False}
+
+    @m.tool()
+    async def freefall_choose_motion_template(content_type: str, scene_role: str, previous: str | None = None) -> dict:
+        """Recommend a compatible native template without repeating the previous scene.
+        No rendering, file access or network request.
+        """
+        from ..motion_templates import select_template
+
+        return select_template(content_type, scene_role, previous=previous)
+
+    @m.tool()
+    async def freefall_review_camera_previs(plan: dict) -> dict:
+        """Review an original camera-first shot plan and return bounded Blender
+        camera-transform manifests. Never execute code or modify a project.
+        """
+        from ..cinematic_previs import review
+
+        return review(plan)
+
+    @m.tool()
+    async def freefall_prepare_reference_video_handoff(plan: dict, reference: dict) -> dict:
+        """Prepare an authorized reference-video generation intent for review.
+        No upload, hosted inference, charge, credential or account access.
+        """
+        from ..cinematic_previs import reference_handoff
+
+        return reference_handoff(plan, reference)
+
+    @m.tool()
     async def freefall_review_music_score(score_json: str) -> dict:
         """Validate inline declarative original or exact user-supplied note data.
         No protected-work reconstruction, file access, music rendering, downloads,
