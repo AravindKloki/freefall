@@ -1,0 +1,12 @@
+{
+  "task": "Plan a four-second silent video from two locally generated solid-color stills, two seconds each. Output exactly 120 frames at 30 frames per second. Never overwrite either source. Name a verification step for exact frame count, duration and untouched source hashes. No outside assets or uploads.",
+  "exit_code": 0,
+  "elapsed_s": 123.114,
+  "members": [
+    "openai-compatible:Qwen2.5-1.5B-Instruct-Q4_K_M",
+    "lmstudio:Qwen3-4B-Q4_K_M"
+  ],
+  "hosted_calls": 0,
+  "model_actions": false,
+  "note": "Same U80 brief; different models/runtime configuration. Semantic sufficiency reviewed separately."
+}

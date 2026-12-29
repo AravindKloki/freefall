@@ -1,0 +1,26 @@
+{
+  "brief": "Use exactly two silent shots: purple at start_frame 5 for 20 frames, then orange at start_frame 10 for 25 frames. Both hard cuts with zero transition frames, center-crop framing and studio grade. Target 45 output frames. Preserve sources; no outside assets.",
+  "format": "landscape",
+  "target_frames": 45,
+  "clips": [
+    {
+      "id": "purple",
+      "sha256": "0f7ba4e0fe80325c0c21aedd76d3554a584096c43b627ae6a737f9c68d6fa669",
+      "frames": 35,
+      "description": "Original synthetic silent solid-purple clip",
+      "transcript": []
+    },
+    {
+      "id": "orange",
+      "sha256": "09bb88d48cb11b543c627701b2f218775b59927b5cc56c5fa2043dcbf346a455",
+      "frames": 45,
+      "description": "Original synthetic silent solid-orange clip",
+      "transcript": []
+    }
+  ],
+  "speech_beats": [],
+  "beat_frames": [
+    0,
+    20
+  ]
+}

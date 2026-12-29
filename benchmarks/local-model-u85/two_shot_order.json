@@ -1,0 +1,26 @@
+{
+  "brief": "Create a two-second silent sequence: red first then blue. Exactly two shots of 30 frames each, no overlap, hard cut, neutral grade, fit framing. Start at any valid frame. Preserve both original clips. No outside assets.",
+  "format": "landscape",
+  "target_frames": 60,
+  "clips": [
+    {
+      "id": "red",
+      "sha256": "15ab2ad14d0a94679af515b7dbefce8159b00bfe5b9f425050a9dbc910fe317e",
+      "frames": 35,
+      "description": "Original synthetic silent solid-red clip",
+      "transcript": []
+    },
+    {
+      "id": "blue",
+      "sha256": "4b841b3347b0f06e0f099f79d2123f46e9e0dd3ee34c1ac0f5990429d1aefac7",
+      "frames": 36,
+      "description": "Original synthetic silent solid-blue clip",
+      "transcript": []
+    }
+  ],
+  "speech_beats": [],
+  "beat_frames": [
+    0,
+    30
+  ]
+}

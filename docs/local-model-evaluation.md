@@ -15,3 +15,20 @@ Once a model is already installed and a local Ollama service is available:
 The benchmark uses only the fixed 127.0.0.1:11434 service, no proxy or redirect, and checks the existing exact model name and digest. It will not pull a model, start another server, pass API keys, send screenshots, use personal information or execute the model's suggested actions. It tests six synthetic, objectively scored text cases for arithmetic, metric units, Tamil, code-switching, read-only planning and a simple untrusted-page scope conflict. The JSON report records pass counts and per-case response latency, no user content. It is a narrow text benchmark, not evidence of fluent Tamil voice, screen grounding, multimodal quality, or safe autonomous PC operation. A real Windows test must still cover owned application identity, screenshot grounding, interruption, artifact verification and resource pressure, and compare output quality honestly.
 
 Regression tests use a mock loopback HTTP transport only. Neither the chosen model nor an altered model has been downloaded or run in cloud development.
+
+## U85 paired measured inference (Dec 30)
+
+[Actual local benchmark](../benchmarks/local-model-u85/README.md): pinned
+Qwen2.5-1.5B and Qwen3-4B Q4_K_M, same 12 original text and three cutter tasks
+on Linux CPU. Both 12/12 schema-valid; 8/12 vs 10/12 exact text correctness,
+2/3 vs 2/3 cutter contract and brief correctness. The 4B is over twice as
+slow there; neither solved the three-shot range constraint. Actual two-model
+deliberation completed five calls but still missed required source-hash
+verification. Bounded reasoning-on Qwen3 recovered one of two failed
+arithmetic questions on the six-case subset, 5/6 vs 4/6, with 88.420 vs
+18.214 seconds and the same rejected cutter. These are model/configuration
+inference measurements, **not new training weights, Windows GPU acceptance
+or a production promotion**. The user's later measured laptop has 24 GB
+system RAM and RTX 4050 6 GB VRAM; actual local consumption remains to be
+benchmarked on that machine. Keep deterministic range/arithmetic and human
+approval independent of which model is chosen.

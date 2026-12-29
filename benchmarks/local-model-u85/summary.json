@@ -1,0 +1,44 @@
+{
+  "schema": "freefall.local-model-u85.v1",
+  "runtime_archive_sha256": "20bc773e5520fd593df1cd7f51d9845f4b7e565296fbda940db739727358ba83",
+  "runtime_executable_sha256": "83e9fb9dc312deff07f9fc13b8d1d1bba6c0f4831e0120f48ce020832ab2b006",
+  "threads": 4,
+  "context": 4096,
+  "reasoning": "off",
+  "temperature": 0,
+  "gpu_layers": 0,
+  "source_fixture_type": "native-generated silent solid-color original clips; ffprobe count checked",
+  "all_sources_unchanged": true,
+  "model_results": [
+    {
+      "model": "Qwen2.5-1.5B-Instruct-Q4_K_M",
+      "model_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+      "startup_s": 3.112,
+      "text_schema_valid": 12,
+      "text_core_pass": 8,
+      "text_total": 12,
+      "cutter_contract_valid": 2,
+      "cutter_semantic_pass": 2,
+      "cutter_total": 3,
+      "text_elapsed_s": 15.153,
+      "cutter_elapsed_s": 65.485
+    },
+    {
+      "model": "Qwen3-4B-Q4_K_M",
+      "model_sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+      "startup_s": 6.048,
+      "text_schema_valid": 12,
+      "text_core_pass": 10,
+      "text_total": 12,
+      "cutter_contract_valid": 2,
+      "cutter_semantic_pass": 2,
+      "cutter_total": 3,
+      "text_elapsed_s": 34.406,
+      "cutter_elapsed_s": 147.094
+    }
+  ],
+  "hosted_calls": 0,
+  "api_charges": false,
+  "model_actions": false,
+  "production_training": false
+}

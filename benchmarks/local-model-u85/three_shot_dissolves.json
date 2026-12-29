@@ -1,0 +1,34 @@
+{
+  "brief": "Silent original sequence: green first, then yellow, then cyan; exactly three 30-frame shots. The first is a cut with zero overlap. Use a 6-frame dissolve into the second and a 6-frame dissolve into the third, fit framing and neutral grade throughout. Target exactly 78 output frames. Any valid in-point. Keep sources unchanged.",
+  "format": "landscape",
+  "target_frames": 78,
+  "clips": [
+    {
+      "id": "green",
+      "sha256": "1f3de4ca5baa1a49d5ee7cdcc11f8f92ed3600974668c6b3149d244c6f55b385",
+      "frames": 40,
+      "description": "Original synthetic silent solid-green clip",
+      "transcript": []
+    },
+    {
+      "id": "yellow",
+      "sha256": "dc6a06ac920588e943fd1ef012b4f44ff9d23b9a8f7123895b5f200beeb5d977",
+      "frames": 42,
+      "description": "Original synthetic silent solid-yellow clip",
+      "transcript": []
+    },
+    {
+      "id": "cyan",
+      "sha256": "d18b4afe56859552ebb1f59293c9c011880cfe7e972d7e77c09680e2b023250e",
+      "frames": 38,
+      "description": "Original synthetic silent solid-cyan clip",
+      "transcript": []
+    }
+  ],
+  "speech_beats": [],
+  "beat_frames": [
+    0,
+    24,
+    48
+  ]
+}
