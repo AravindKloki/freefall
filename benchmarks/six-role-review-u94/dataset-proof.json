@@ -1,0 +1,22 @@
+{
+  "records": 780,
+  "roles": [
+    "director",
+    "cutter",
+    "animator",
+    "voice",
+    "composer",
+    "reviewer"
+  ],
+  "per_role": {
+    "train": 100,
+    "validation": 15,
+    "test": 15
+  },
+  "sha256": "da9d90adc76332e4ea3c45ead966eea347bfdd50162cbbc9cb8243460e3a1b81",
+  "authored_synthetic": true,
+  "external_data": false,
+  "disjoint_prompt_templates": true,
+  "unique_semantic_cases": 780,
+  "oracle_agree": true
+}

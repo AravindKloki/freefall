@@ -1,0 +1,83 @@
+# U94: six experimental creative-review adapters (preregistered pilot)
+
+This is a **narrow supervised LoRA research experiment**, not six full
+production-grade creative models, an autonomous editor, a visual-quality
+score, or action authority. No user recordings, copyrighted media, personal
+data, external training dataset, API keys, paid providers or hosted inference.
+Deterministic verified acceptance checks remain authoritative; model advice can
+never authorize action, upload, rendering or publication.
+
+## Frozen base and original task material
+
+Official Apache-2.0 [HuggingFaceTB/SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct/tree/12fd25f77366fa6b3b4b768ec3050bf629380bac)
+base pinned to revision `12fd25f77366fa6b3b4b768ec3050bf629380bac`; verified
+safetensors SHA-256
+`5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c`,
+269,060,552 bytes. Exact other assets and Git/LFS metadata in
+`model-proof.json`. No base weight copy is published.
+
+`dataset.py` authors 780 synthetic creative-review contract/candidate
+pairs, with independently computed single-violation labels, balanced
+five categories per role. There are 600 train, 90 separate validation and 90
+held-out tests (100/15/15 per role). Each semantic contract+candidate and
+prompt is distinct, and validation/test wording templates and project-name
+groups are disjoint from training. Dataset SHA-256:
+`da9d90adc76332e4ea3c45ead966eea347bfdd50162cbbc9cb8243460e3a1b81`.
+These are structured numeric/metadata review exercises, not actual creative
+reference projects or human editorial ratings.
+
+| Role | Four single-violation categories (plus valid) |
+|---|---|
+| Director | verified sources, hook timing, payoff, audience |
+| Cutter | clip bounds, timeline duration, shot order, framing |
+| Animator | output format, keyframe bounds, safe area, continuity |
+| Voice | transcript, clipping, duration, local provider |
+| Composer | rights, voice/music levels, duration, stems |
+| Reviewer | asset digest, decoded frame count, approval, claim evidence |
+
+`prose_cases.py` predeclares 30 separately hand-authored short natural-language
+cases (five per role, one valid plus four respective violations); SHA-256
+`3b086c9302fb21c032c6fba8c07a8a3fb5303103115db55ec65a192eed2c23d8`.
+These are never used for optimization, validation selection or retuning.
+
+## Training/evaluation plan
+
+Each role independently initializes rank-8 LoRA q/v adapters (460,800
+trainable parameters per adapter) on the same frozen base. CPU, four threads,
+float32, two epochs, minibatch four, AdamW 1e-3, fixed per-role initialization
+and training order. Cross entropy includes only response tokens; validation
+loss chooses the checkpoint. Free greedy generation (max 40 new tokens)
+evaluates each unadapted baseline on its own exact same test cases before
+optimization and selected adapter after. Record exact JSON decision/issue,
+decision accuracy, structural JSON parse and erroneous accept count. Baseline
+invalid JSON is not counted as a false accept; it is counted as a failure in
+exact and decision accuracy. Test reports are never used for checkpoint
+selection. All roles and their failures are reported, rather than only best.
+
+Independent prose evaluation repeats exact baseline versus each finished
+adapter, without updating weights. Further human review would require at
+least 12/15 exact structured tests and 4/5 exact prose tests, no erroneous
+accept in either, and lower validation loss. This stringent research filter
+does not authorize production usage. A passing classifier would still not
+demonstrate creative quality, professional editing ability or model safety
+across open-ended requests. An otherwise improved result can be rejected.
+
+Resume only interrupted roles using identical inputs/seed; never retrain a
+completed evaluated role. `--resume` verifies prior experiment metadata and
+finished adapter hashes. It restarts unfinished roles from their original
+initialization, leaving completed roles untouched.
+
+## Reproduce
+
+Fresh chosen research directory, copy these scripts and manifests. Explicitly
+run `python prepare.py` to obtain only pinned public official model assets,
+never runtime download. Create an isolated Python 3.12 environment with
+Torch 2.6.0+cpu, numpy 1.26.4, transformers 5.2.0, tokenizers 0.22.2,
+huggingface-hub 1.33.0 and safetensors 0.5.3. Run
+`python dataset.py`, `python prose_cases.py`, `pytest test_dataset.py`,
+then `python -I train.py` and `python -I evaluate_prose.py`.
+The local audit guard blocks ordinary Python network calls, not an OS sandbox.
+Save checkpoint weights only as safetensors; keep each adapter separate.
+
+**This checkpoint preregisters the experiment and corpus; it does not claim
+completed training or accuracy results.**
