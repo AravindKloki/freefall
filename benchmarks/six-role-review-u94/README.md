@@ -96,3 +96,11 @@ false accepts, but its apparent improvement is output-format learning,
 not adequate semantic review. The further-review threshold failed and
 the trained research weights are **not approved for deployment**.
 See `director-checkpoint-proof.json`; no adapter files are published.
+
+An interrupted role may reuse its already-observed **unadapted baseline**
+only when the frozen base/protocol manifest and the full exact held-out
+record IDs/expected outputs match the saved checkpoint, and no trained
+after-result was observed. Its partially trained weights are discarded.
+Restart training from the identical preregistered seed/order/epochs; this
+avoids spending CPU on a redundant baseline while preserving the locked
+test and selection rules.

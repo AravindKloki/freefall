@@ -1,4 +1,4 @@
-# ruff: noqa: E402 -- offline audit guard before model imports
+# ruff: noqa: E402 -- offline guard before model imports
 """Actual CPU LoRA pilot for six narrow creative review roles.
 Frozen common SmolLM2-135M base; one independent rank-8 adapter per role.
 No provider calls, user data, external material, action dispatch, or human acceptance.
@@ -246,6 +246,7 @@ summary = {
     "mode": "CPU research-only review adapters, not execution or full specialist models",
     "roles": {},
 }
+resume_baselines = {}
 if resume:
     saved = json.loads((out / "summary.json").read_text())
     for key in (
@@ -266,8 +267,18 @@ if resume:
         if row["status"] == "complete":
             assert sha(out / (role + ".safetensors")) == row["adapter_sha256"]
         else:
-            # Never use partially trained weights or retune a completed test.
-            # Restart only an interrupted role from exactly its original seed.
+            # Restart weights only, from the original seed. The baseline is
+            # the unchanged base (zero B) and does not depend on training.
+            # An already observed baseline for the exact same frozen model and
+            # held-out records can be reused without retuning or re-testing it.
+            previous = row.get("baseline")
+            expected = {x["id"]: x["answer"] for x in records if x["role"] == role and x["split"] == "test"}
+            if isinstance(previous, dict) and row.get("after") is None:
+                prior_rows = previous.get("rows", [])
+                if len(prior_rows) == len(expected) and {x["id"]: x["expected"] for x in prior_rows} == expected:
+                    loss = row.get("baseline_validation_loss")
+                    if isinstance(loss, (float, int)) and math.isfinite(loss):
+                        resume_baselines[role] = (previous, loss)
             (out / (role + ".safetensors")).unlink(missing_ok=True)
             del summary["roles"][role]
     summary["status"] = "running"
@@ -294,10 +305,15 @@ for index, role in enumerate(ROLES):
     assert len(train) == 100 and len(val) == len(test) == 15
     reset(9001 + index)
     initial = snapshot()
-    before = evaluate(test)
-    baseline_val = validation(val)
+    reused = role in resume_baselines
+    before, baseline_val = resume_baselines[role] if reused else (evaluate(test), validation(val))
     print(role, "baseline", before["exact"], before["valid_json"], "val-loss", baseline_val, flush=True)
-    summary["roles"][role] = {"status": "training", "baseline": before, "baseline_validation_loss": baseline_val}
+    summary["roles"][role] = {
+        "status": "training",
+        "baseline": before,
+        "baseline_validation_loss": baseline_val,
+        "baseline_reused_from_interruption": reused,
+    }
     write()
     opt = torch.optim.AdamW(list(trainable.values()), lr=LR, weight_decay=0.01)
     best = None
