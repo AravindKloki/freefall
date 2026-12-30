@@ -81,3 +81,18 @@ Save checkpoint weights only as safetensors; keep each adapter separate.
 
 **This checkpoint preregisters the experiment and corpus; it does not claim
 completed training or accuracy results.**
+
+## First completed role checkpoint (Director)
+
+Actual CPU training completed for the first role; the other five are not
+represented as trained at this checkpoint. The selected epoch-2 Director
+adapter reduced validation response cross-entropy 3.120215 to 0.247664 and
+changed its actual weight tensors (L2 9.907303). Structural JSON results
+improved 0/15 to 15/15, but the exact held-out answer improved only to 3/15
+and five independent original prose cases improved only to 1/5. The
+adapter returned the **same revise/payoff answer for every structured
+held-out sample**, including all three valid plans. It therefore had no
+false accepts, but its apparent improvement is output-format learning,
+not adequate semantic review. The further-review threshold failed and
+the trained research weights are **not approved for deployment**.
+See `director-checkpoint-proof.json`; no adapter files are published.

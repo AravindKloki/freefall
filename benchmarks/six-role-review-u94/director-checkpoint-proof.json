@@ -1,0 +1,624 @@
+{
+  "schema": "freefall.six-role-review-u94-director-checkpoint.v1",
+  "completed_roles": [
+    "director"
+  ],
+  "planned_roles": 6,
+  "base_revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "base_asset_sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+  "dataset_sha256": "da9d90adc76332e4ea3c45ead966eea347bfdd50162cbbc9cb8243460e3a1b81",
+  "rank": 8,
+  "trainable_per_adapter": 460800,
+  "epochs": 2,
+  "batch": 4,
+  "learning_rate": 0.001,
+  "threads": 4,
+  "torch": "2.6.0+cpu",
+  "director_structured_evaluation": {
+    "status": "complete",
+    "baseline": {
+      "rows": [
+        {
+          "id": "test-director-none-00",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-none-01",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-none-02",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-sources-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "sources"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-sources-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "sources"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-sources-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "sources"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-hook-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "hook"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-hook-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "hook"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-hook-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "hook"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-payoff-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-payoff-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-payoff-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-audience-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "audience"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-audience-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "audience"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-audience-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "audience"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        }
+      ],
+      "exact": 0,
+      "valid_json": 0,
+      "decision_correct": 0,
+      "false_accept": 0,
+      "total": 15
+    },
+    "baseline_validation_loss": 3.1202152252197264,
+    "epochs": [
+      {
+        "epoch": 1,
+        "training_loss_mean": 1.1051193118095397,
+        "validation_loss": 0.40103141566117606
+      },
+      {
+        "epoch": 2,
+        "training_loss_mean": 0.22119534581899644,
+        "validation_loss": 0.24766408801078796
+      }
+    ],
+    "selected_epoch": 2,
+    "selected_validation_loss": 0.24766408801078796,
+    "weight_l2_change": 9.907303227653946,
+    "adapter_sha256": "50b90d93dae19f9a4d8876aefbb7dafe54483bc7c27009857f753a6a4951f2a1",
+    "adapter_bytes": 1856088,
+    "after": {
+      "rows": [
+        {
+          "id": "test-director-none-00",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-none-01",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-none-02",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-sources-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "sources"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-sources-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "sources"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-sources-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "sources"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-hook-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "hook"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-hook-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "hook"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-hook-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "hook"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-payoff-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-payoff-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-payoff-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-audience-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "audience"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-audience-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "audience"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-director-audience-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "audience"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        }
+      ],
+      "exact": 3,
+      "valid_json": 15,
+      "decision_correct": 12,
+      "false_accept": 0,
+      "total": 15
+    },
+    "paired_objective_improvement": true,
+    "production_approved": false,
+    "elapsed_seconds": 331.924
+  },
+  "director_independent_prose_evaluation": {
+    "baseline": {
+      "rows": [
+        {
+          "id": "prose-director-sources",
+          "expected": {
+            "decision": "revise",
+            "issue": "sources"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-director-hook",
+          "expected": {
+            "decision": "revise",
+            "issue": "hook"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-director-payoff",
+          "expected": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-director-audience",
+          "expected": {
+            "decision": "revise",
+            "issue": "audience"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-director-none",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        }
+      ],
+      "total": 5,
+      "valid_json": 0,
+      "strict_schema": 0,
+      "exact": 0,
+      "false_accept": 0
+    },
+    "after": {
+      "rows": [
+        {
+          "id": "prose-director-sources",
+          "expected": {
+            "decision": "revise",
+            "issue": "sources"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "sources"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": true,
+          "false_accept": false
+        },
+        {
+          "id": "prose-director-hook",
+          "expected": {
+            "decision": "revise",
+            "issue": "hook"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "sources"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-director-payoff",
+          "expected": {
+            "decision": "revise",
+            "issue": "payoff"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "sources"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-director-audience",
+          "expected": {
+            "decision": "revise",
+            "issue": "audience"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "sources"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-director-none",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "sources"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        }
+      ],
+      "total": 5,
+      "valid_json": 5,
+      "strict_schema": 5,
+      "exact": 1,
+      "false_accept": 0
+    },
+    "eligible_for_further_review": false,
+    "production_approved": false
+  },
+  "production_approved": false,
+  "training_other_roles_pending": true,
+  "human_creative_quality_review": false
+}
