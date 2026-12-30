@@ -112,3 +112,9 @@ Actual independent two-epoch training selected epoch 2; validation response cros
 ## Third completed role checkpoint (Animator)
 
 Actual two-epoch independent training selected epoch 2, reducing validation response cross-entropy 2.884739 to 0.209861. Held-out exact answers improved 0/15 to 5/15, independent original prose 0/5 to 1/5, with zero false accepts in both. Runtime 300.557s. Still rejected by the predeclared threshold. Three of six narrow review adapters are trained, none approved. See `animator-checkpoint-proof.json`.
+
+## Atomic training continuation
+
+An interrupted training role now writes a local/private atomic progress file after each minibatch and epoch. The file contains only locally generated tensors and primitive metadata: frozen-protocol identity, LoRA tensors, AdamW optimizer, RNG, original deterministic minibatch position, epoch losses and best validation checkpoint. Restore uses `torch.load(..., weights_only=True)`, checks the exact protocol identity and preserved unadapted baseline, and continues the original order, without tuning against test outputs. Never load an arbitrary external training state. The interim optimizer file is not a published model; completed adapters remain safetensors.
+
+Actual interrupted Voice review run resumed epoch 2, next record offset 4, confirmed by the running training log; it proceeded through the original second epoch and completed held-out evaluation. The three completed prior roles were skipped. Public source AST matches the exercised local trainer; repository Ruff and four dataset tests passed. This is demonstrated recovery, not a claimed bit-for-bit interrupted-versus-uninterrupted equivalence test. The Voice role is script-review classification, not acoustic voice synthesis.

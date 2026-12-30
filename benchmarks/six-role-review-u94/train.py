@@ -1,4 +1,4 @@
-# ruff: noqa: E402 -- offline guard before model imports
+# ruff: noqa: E402, B023 -- offline guard; checkpoint callback is called synchronously within its role loop
 """Actual CPU LoRA pilot for six narrow creative review roles.
 Frozen common SmolLM2-135M base; one independent rank-8 adapter per role.
 No provider calls, user data, external material, action dispatch, or human acceptance.
@@ -109,7 +109,10 @@ assert len(trainable) == 120 and params == 460800, (len(trainable), params)
 
 def prompt(rec):
     return tokenizer.apply_chat_template(
-        [{"role": "system", "content": SYSTEM}, {"role": "user", "content": rec["prompt"]}],
+        [
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": rec["prompt"]},
+        ],
         tokenize=False,
         add_generation_prompt=True,
     )
@@ -161,7 +164,12 @@ def evaluate(rows):
     tokenizer.padding_side = "left"
     for i in range(0, len(rows), 5):
         batch = rows[i : i + 5]
-        inputs = tokenizer([prompt(x) for x in batch], padding=True, return_tensors="pt", add_special_tokens=False)
+        inputs = tokenizer(
+            [prompt(x) for x in batch],
+            padding=True,
+            return_tensors="pt",
+            add_special_tokens=False,
+        )
         with torch.inference_mode():
             generated = model.generate(
                 **inputs,
@@ -247,6 +255,7 @@ summary = {
     "roles": {},
 }
 resume_baselines = {}
+resume_progress = {}
 if resume:
     saved = json.loads((out / "summary.json").read_text())
     for key in (
@@ -279,8 +288,30 @@ if resume:
                     loss = row.get("baseline_validation_loss")
                     if isinstance(loss, (float, int)) and math.isfinite(loss):
                         resume_baselines[role] = (previous, loss)
+            progress = out / (role + ".training.pt")
+            if progress.exists() and role in resume_baselines:
+                # Only locally generated, protocol-bound tensors and primitives.
+                state = torch.load(progress, map_location="cpu", weights_only=True)
+                identity = {
+                    "role": role,
+                    "base_revision": summary["base_revision"],
+                    "model_sha256": summary["model_sha256"],
+                    "dataset_sha256": summary["dataset_sha256"],
+                    "rank": RANK,
+                    "epochs": EPOCHS,
+                    "batch": BATCH,
+                    "learning_rate": LR,
+                    "seed": 9001 + ROLES.index(role),
+                }
+                assert state["identity"] == identity, "training checkpoint identity mismatch"
+                assert (
+                    1 <= state["epoch"] <= EPOCHS + 1 and 0 <= state["next_k"] <= 100 and state["next_k"] % BATCH == 0
+                )
+                assert len(state["losses"]) == state["next_k"] // BATCH
+                assert len(state["epoch_history"]) == state["epoch"] - 1
+                resume_progress[role] = state
             (out / (role + ".safetensors")).unlink(missing_ok=True)
-            del summary["roles"][role]
+            # Keep the observed baseline durable until the resumed role updates it.
     summary["status"] = "running"
 prior_elapsed = float(summary.get("elapsed_seconds", 0)) if resume else 0
 
@@ -307,7 +338,15 @@ for index, role in enumerate(ROLES):
     initial = snapshot()
     reused = role in resume_baselines
     before, baseline_val = resume_baselines[role] if reused else (evaluate(test), validation(val))
-    print(role, "baseline", before["exact"], before["valid_json"], "val-loss", baseline_val, flush=True)
+    print(
+        role,
+        "baseline",
+        before["exact"],
+        before["valid_json"],
+        "val-loss",
+        baseline_val,
+        flush=True,
+    )
     summary["roles"][role] = {
         "status": "training",
         "baseline": before,
@@ -319,11 +358,62 @@ for index, role in enumerate(ROLES):
     best = None
     best_loss = float("inf")
     epochs = []
-    for epoch in range(1, EPOCHS + 1):
+    identity = {
+        "role": role,
+        "base_revision": summary["base_revision"],
+        "model_sha256": summary["model_sha256"],
+        "dataset_sha256": summary["dataset_sha256"],
+        "rank": RANK,
+        "epochs": EPOCHS,
+        "batch": BATCH,
+        "learning_rate": LR,
+        "seed": 9001 + index,
+    }
+    progress = out / (role + ".training.pt")
+    epoch_start = 1
+    next_k = 0
+    prior_losses = []
+    if role in resume_progress:
+        state = resume_progress.pop(role)
+        restore(state["weights"])
+        opt.load_state_dict(state["optimizer"])
+        torch.set_rng_state(state["rng"])
+        best = state["best"]
+        best_loss = state["best_loss"]
+        best_epoch = state["best_epoch"]
+        epochs = state["epoch_history"]
+        epoch_start = state["epoch"]
+        next_k = state["next_k"]
+        prior_losses = state["losses"]
+        print(role, "exact training resume", epoch_start, next_k, flush=True)
+    else:
+        best_epoch = 0
+
+    def save_progress(epoch, k, losses):
+        tmp = progress.with_suffix(".tmp")
+        torch.save(
+            {
+                "identity": identity,
+                "epoch": epoch,
+                "next_k": k,
+                "losses": losses,
+                "epoch_history": epochs,
+                "weights": snapshot(),
+                "optimizer": opt.state_dict(),
+                "rng": torch.get_rng_state(),
+                "best": best,
+                "best_loss": best_loss,
+                "best_epoch": best_epoch,
+            },
+            tmp,
+        )
+        tmp.replace(progress)
+
+    for epoch in range(epoch_start, EPOCHS + 1):
         order = train.copy()
         random.Random(1900 + index * 100 + epoch).shuffle(order)
-        losses = []
-        for k in range(0, len(order), BATCH):
+        losses = prior_losses.copy() if epoch == epoch_start else []
+        for k in range(next_k if epoch == epoch_start else 0, len(order), BATCH):
             batch = order[k : k + BATCH]
             opt.zero_grad(set_to_none=True)
             loss = loss_batch(batch)
@@ -331,14 +421,31 @@ for index, role in enumerate(ROLES):
             torch.nn.utils.clip_grad_norm_(list(trainable.values()), 1.0)
             opt.step()
             losses.append(float(loss.detach()))
+            save_progress(epoch, k + BATCH, losses)
             if k % 20 == 0:
-                print(role, epoch, k, "loss", losses[-1], "elapsed", round(time.monotonic() - start, 2), flush=True)
+                print(
+                    role,
+                    epoch,
+                    k,
+                    "loss",
+                    losses[-1],
+                    "elapsed",
+                    round(time.monotonic() - start, 2),
+                    flush=True,
+                )
         v = validation(val)
-        epochs.append({"epoch": epoch, "training_loss_mean": sum(losses) / len(losses), "validation_loss": v})
+        epochs.append(
+            {
+                "epoch": epoch,
+                "training_loss_mean": sum(losses) / len(losses),
+                "validation_loss": v,
+            }
+        )
         if v < best_loss:
             best_loss = v
             best = snapshot()
             best_epoch = epoch
+        save_progress(epoch + 1, 0, [])
         summary["roles"][role]["epochs"] = epochs
         write()
         print(role, "epoch", epoch, "val", v, flush=True)
@@ -376,6 +483,7 @@ for index, role in enumerate(ROLES):
         elapsed_seconds=round(time.monotonic() - t, 3),
     )
     write()
+    progress.unlink(missing_ok=True)
     print(
         role,
         "DONE",
