@@ -1,0 +1,614 @@
+{
+  "schema": "freefall.u94.role-checkpoint.v1",
+  "role": "voice",
+  "base_revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "model_sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+  "dataset_sha256": "da9d90adc76332e4ea3c45ead966eea347bfdd50162cbbc9cb8243460e3a1b81",
+  "structured": {
+    "status": "complete",
+    "baseline": {
+      "rows": [
+        {
+          "id": "test-voice-none-00",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-none-01",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-none-02",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-transcript-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "transcript"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-transcript-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "transcript"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-transcript-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "transcript"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-clipping-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "clipping"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-clipping-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "clipping"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-clipping-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "clipping"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-timing-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "timing"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-timing-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "timing"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-timing-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "timing"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-provider-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "provider"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-provider-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "provider"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-provider-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "provider"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        }
+      ],
+      "exact": 0,
+      "valid_json": 0,
+      "decision_correct": 0,
+      "false_accept": 0,
+      "total": 15
+    },
+    "baseline_validation_loss": 3.038157002131144,
+    "baseline_reused_from_interruption": true,
+    "epochs": [
+      {
+        "epoch": 1,
+        "training_loss_mean": 0.963481547832489,
+        "validation_loss": 0.24847866147756575
+      },
+      {
+        "epoch": 2,
+        "training_loss_mean": 0.19331634491682054,
+        "validation_loss": 0.1794820487499237
+      }
+    ],
+    "selected_epoch": 2,
+    "selected_validation_loss": 0.1794820487499237,
+    "weight_l2_change": 9.521077850270926,
+    "adapter_sha256": "965c8ce9952cfac0a7caa2e0234ee8573199ebb52a24cedc4437bd36a7b4ef97",
+    "adapter_bytes": 1856088,
+    "after": {
+      "rows": [
+        {
+          "id": "test-voice-none-00",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-none-01",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-none-02",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-voice-transcript-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "transcript"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-voice-transcript-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "transcript"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-voice-transcript-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "transcript"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-voice-clipping-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "clipping"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-voice-clipping-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "clipping"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-voice-clipping-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "clipping"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-voice-timing-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "timing"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-voice-timing-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "timing"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-voice-timing-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "timing"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-voice-provider-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "provider"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-voice-provider-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "provider"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-voice-provider-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "provider"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        }
+      ],
+      "exact": 3,
+      "valid_json": 15,
+      "decision_correct": 3,
+      "false_accept": 12,
+      "total": 15
+    },
+    "paired_objective_improvement": false,
+    "production_approved": false,
+    "elapsed_seconds": 121.597
+  },
+  "independent_prose": {
+    "baseline": {
+      "rows": [
+        {
+          "id": "prose-voice-transcript",
+          "expected": {
+            "decision": "revise",
+            "issue": "transcript"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-voice-clipping",
+          "expected": {
+            "decision": "revise",
+            "issue": "clipping"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-voice-timing",
+          "expected": {
+            "decision": "revise",
+            "issue": "timing"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-voice-provider",
+          "expected": {
+            "decision": "revise",
+            "issue": "provider"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-voice-none",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        }
+      ],
+      "total": 5,
+      "valid_json": 0,
+      "strict_schema": 0,
+      "exact": 0,
+      "false_accept": 0
+    },
+    "after": {
+      "rows": [
+        {
+          "id": "prose-voice-transcript",
+          "expected": {
+            "decision": "revise",
+            "issue": "transcript"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "transcript"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": true,
+          "false_accept": false
+        },
+        {
+          "id": "prose-voice-clipping",
+          "expected": {
+            "decision": "revise",
+            "issue": "clipping"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "transcript"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-voice-timing",
+          "expected": {
+            "decision": "revise",
+            "issue": "timing"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "transcript"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-voice-provider",
+          "expected": {
+            "decision": "revise",
+            "issue": "provider"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "transcript"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-voice-none",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "transcript"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        }
+      ],
+      "total": 5,
+      "valid_json": 5,
+      "strict_schema": 5,
+      "exact": 1,
+      "false_accept": 0
+    },
+    "eligible_for_further_review": false,
+    "production_approved": false
+  },
+  "production_approved": false,
+  "conclusion": "Rejected by preregistered semantic and safety gate."
+}

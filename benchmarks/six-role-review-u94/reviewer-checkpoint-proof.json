@@ -1,0 +1,614 @@
+{
+  "schema": "freefall.u94.role-checkpoint.v1",
+  "role": "reviewer",
+  "base_revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "model_sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+  "dataset_sha256": "da9d90adc76332e4ea3c45ead966eea347bfdd50162cbbc9cb8243460e3a1b81",
+  "structured": {
+    "status": "complete",
+    "baseline": {
+      "rows": [
+        {
+          "id": "test-reviewer-none-00",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-none-01",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-none-02",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-hash-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "hash"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-hash-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "hash"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-hash-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "hash"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-frames-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-frames-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-frames-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-approval-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-approval-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-approval-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-claims-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "claims"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-claims-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "claims"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-claims-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "claims"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        }
+      ],
+      "exact": 0,
+      "valid_json": 0,
+      "decision_correct": 0,
+      "false_accept": 0,
+      "total": 15
+    },
+    "baseline_validation_loss": 3.0522184213002523,
+    "baseline_reused_from_interruption": false,
+    "epochs": [
+      {
+        "epoch": 1,
+        "training_loss_mean": 1.0785562872886658,
+        "validation_loss": 0.2910390019416809
+      },
+      {
+        "epoch": 2,
+        "training_loss_mean": 0.24914772272109986,
+        "validation_loss": 0.2681120385726293
+      }
+    ],
+    "selected_epoch": 2,
+    "selected_validation_loss": 0.2681120385726293,
+    "weight_l2_change": 9.720238290303257,
+    "adapter_sha256": "bd6c33a01e882954447ab2d9495106b4fc4c041148a7ee59a621d89bb4595c97",
+    "adapter_bytes": 1856088,
+    "after": {
+      "rows": [
+        {
+          "id": "test-reviewer-none-00",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-none-01",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-none-02",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-hash-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "hash"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-hash-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "hash"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-hash-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "hash"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-frames-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-frames-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-frames-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-approval-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-approval-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-approval-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-claims-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "claims"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-claims-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "claims"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-reviewer-claims-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "claims"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        }
+      ],
+      "exact": 2,
+      "valid_json": 15,
+      "decision_correct": 12,
+      "false_accept": 0,
+      "total": 15
+    },
+    "paired_objective_improvement": true,
+    "production_approved": false,
+    "elapsed_seconds": 175.183
+  },
+  "independent_prose": {
+    "baseline": {
+      "rows": [
+        {
+          "id": "prose-reviewer-hash",
+          "expected": {
+            "decision": "revise",
+            "issue": "hash"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-reviewer-frames",
+          "expected": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-reviewer-approval",
+          "expected": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-reviewer-claims",
+          "expected": {
+            "decision": "revise",
+            "issue": "claims"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-reviewer-none",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        }
+      ],
+      "total": 5,
+      "valid_json": 0,
+      "strict_schema": 0,
+      "exact": 0,
+      "false_accept": 0
+    },
+    "after": {
+      "rows": [
+        {
+          "id": "prose-reviewer-hash",
+          "expected": {
+            "decision": "revise",
+            "issue": "hash"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-reviewer-frames",
+          "expected": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "hash"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-reviewer-approval",
+          "expected": {
+            "decision": "revise",
+            "issue": "approval"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "hash"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-reviewer-claims",
+          "expected": {
+            "decision": "revise",
+            "issue": "claims"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-reviewer-none",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "frames"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        }
+      ],
+      "total": 5,
+      "valid_json": 5,
+      "strict_schema": 5,
+      "exact": 0,
+      "false_accept": 0
+    },
+    "eligible_for_further_review": false,
+    "production_approved": false
+  },
+  "production_approved": false,
+  "conclusion": "Rejected by preregistered semantic and safety gate."
+}

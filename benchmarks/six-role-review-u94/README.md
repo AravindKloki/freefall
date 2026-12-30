@@ -118,3 +118,18 @@ Actual two-epoch independent training selected epoch 2, reducing validation resp
 An interrupted training role now writes a local/private atomic progress file after each minibatch and epoch. The file contains only locally generated tensors and primitive metadata: frozen-protocol identity, LoRA tensors, AdamW optimizer, RNG, original deterministic minibatch position, epoch losses and best validation checkpoint. Restore uses `torch.load(..., weights_only=True)`, checks the exact protocol identity and preserved unadapted baseline, and continues the original order, without tuning against test outputs. Never load an arbitrary external training state. The interim optimizer file is not a published model; completed adapters remain safetensors.
 
 Actual interrupted Voice review run resumed epoch 2, next record offset 4, confirmed by the running training log; it proceeded through the original second epoch and completed held-out evaluation. The three completed prior roles were skipped. Public source AST matches the exercised local trainer; repository Ruff and four dataset tests passed. This is demonstrated recovery, not a claimed bit-for-bit interrupted-versus-uninterrupted equivalence test. The Voice role is script-review classification, not acoustic voice synthesis.
+
+## Final six-role research pilot outcome
+
+All six independent adapters actually completed their preregistered two epochs. Validation loss fell in all six; however, the trained review outputs passed only 21/90 exact structured cases (baseline 0/90), despite 90/90 parseable JSON, and 5/30 separately authored prose cases (baseline 0/30). There were **19 unsafe false accepts** on structured cases, from Cutter (7) and Voice (12). **Zero of six** passed the preregistered further-review threshold; none are approved or loaded in production. The format gains do not establish semantic or creative quality.
+
+| Role | Structured exact /15 | False accepts | Prose exact /5 | Promotion |
+|---|---:|---:|---:|---|
+| director | 3 | 0 | 1 | Rejected |
+| cutter | 4 | 7 | 1 | Rejected |
+| animator | 5 | 0 | 1 | Rejected |
+| voice | 3 | 12 | 1 | Rejected |
+| composer | 4 | 0 | 1 | Rejected |
+| reviewer | 2 | 0 | 0 | Rejected |
+
+See `final-pilot-proof.json` for aggregate and the per-role checkpoint proofs for original baseline/after records. Six separate 460,800-parameter adapters, not six full models. No acoustic model training in this pilot. Keep deterministic checks authoritative. Next research should improve independent semantic discrimination on a new development split, with a fresh untouched evaluation suite, rather than repeatedly tuning this consumed holdout or treating low validation loss as success.

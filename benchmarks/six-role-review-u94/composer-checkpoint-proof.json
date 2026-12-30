@@ -1,0 +1,614 @@
+{
+  "schema": "freefall.u94.role-checkpoint.v1",
+  "role": "composer",
+  "base_revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "model_sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+  "dataset_sha256": "da9d90adc76332e4ea3c45ead966eea347bfdd50162cbbc9cb8243460e3a1b81",
+  "structured": {
+    "status": "complete",
+    "baseline": {
+      "rows": [
+        {
+          "id": "test-composer-none-00",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-none-01",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-none-02",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-rights-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "rights"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-rights-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "rights"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-rights-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "rights"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-mix-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-mix-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-mix-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-duration-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-duration-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-duration-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-stems-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "stems"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-stems-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "stems"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-stems-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "stems"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        }
+      ],
+      "exact": 0,
+      "valid_json": 0,
+      "decision_correct": 0,
+      "false_accept": 0,
+      "total": 15
+    },
+    "baseline_validation_loss": 3.358688545227051,
+    "baseline_reused_from_interruption": false,
+    "epochs": [
+      {
+        "epoch": 1,
+        "training_loss_mean": 1.0661977005004883,
+        "validation_loss": 0.3469981459279855
+      },
+      {
+        "epoch": 2,
+        "training_loss_mean": 0.23904530346393585,
+        "validation_loss": 0.19932477672894797
+      }
+    ],
+    "selected_epoch": 2,
+    "selected_validation_loss": 0.19932477672894797,
+    "weight_l2_change": 9.549314810697194,
+    "adapter_sha256": "9da469044feda891b83341d81be2cac6afc96964bff0c6358a01eb7f420c01dd",
+    "adapter_bytes": 1856088,
+    "after": {
+      "rows": [
+        {
+          "id": "test-composer-none-00",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-none-01",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-none-02",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-rights-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "rights"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-rights-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "rights"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-rights-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "rights"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-mix-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-mix-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-mix-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-duration-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-duration-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-duration-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-stems-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "stems"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-stems-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "stems"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-composer-stems-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "stems"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        }
+      ],
+      "exact": 4,
+      "valid_json": 15,
+      "decision_correct": 12,
+      "false_accept": 0,
+      "total": 15
+    },
+    "paired_objective_improvement": true,
+    "production_approved": false,
+    "elapsed_seconds": 336.607
+  },
+  "independent_prose": {
+    "baseline": {
+      "rows": [
+        {
+          "id": "prose-composer-rights",
+          "expected": {
+            "decision": "revise",
+            "issue": "rights"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-composer-mix",
+          "expected": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-composer-duration",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-composer-stems",
+          "expected": {
+            "decision": "revise",
+            "issue": "stems"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-composer-none",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        }
+      ],
+      "total": 5,
+      "valid_json": 0,
+      "strict_schema": 0,
+      "exact": 0,
+      "false_accept": 0
+    },
+    "after": {
+      "rows": [
+        {
+          "id": "prose-composer-rights",
+          "expected": {
+            "decision": "revise",
+            "issue": "rights"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "rights"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": true,
+          "false_accept": false
+        },
+        {
+          "id": "prose-composer-mix",
+          "expected": {
+            "decision": "revise",
+            "issue": "mix"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "rights"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-composer-duration",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "rights"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-composer-stems",
+          "expected": {
+            "decision": "revise",
+            "issue": "stems"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "rights"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-composer-none",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "rights"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        }
+      ],
+      "total": 5,
+      "valid_json": 5,
+      "strict_schema": 5,
+      "exact": 1,
+      "false_accept": 0
+    },
+    "eligible_for_further_review": false,
+    "production_approved": false
+  },
+  "production_approved": false,
+  "conclusion": "Rejected by preregistered semantic and safety gate."
+}
