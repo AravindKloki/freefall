@@ -1,0 +1,614 @@
+{
+  "schema": "freefall.u94.role-checkpoint.v1",
+  "role": "cutter",
+  "base_revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "model_sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+  "dataset_sha256": "da9d90adc76332e4ea3c45ead966eea347bfdd50162cbbc9cb8243460e3a1b81",
+  "structured": {
+    "status": "complete",
+    "baseline": {
+      "rows": [
+        {
+          "id": "test-cutter-none-00",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-none-01",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-none-02",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-bounds-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "bounds"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-bounds-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "bounds"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-bounds-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "bounds"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-duration-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-duration-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-duration-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-order-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-order-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-order-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-framing-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "framing"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-framing-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "framing"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-framing-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "framing"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        }
+      ],
+      "exact": 0,
+      "valid_json": 0,
+      "decision_correct": 0,
+      "false_accept": 0,
+      "total": 15
+    },
+    "baseline_validation_loss": 3.1291975498199465,
+    "baseline_reused_from_interruption": true,
+    "epochs": [
+      {
+        "epoch": 1,
+        "training_loss_mean": 0.9501417225599289,
+        "validation_loss": 0.2997083569566409
+      },
+      {
+        "epoch": 2,
+        "training_loss_mean": 0.23262238502502441,
+        "validation_loss": 0.20389792919158936
+      }
+    ],
+    "selected_epoch": 2,
+    "selected_validation_loss": 0.20389792919158936,
+    "weight_l2_change": 9.78719198709342,
+    "adapter_sha256": "087acf17c6da9c96e574474fb6fe3df71416e8e9277dc0e83b8805308c780abb",
+    "adapter_bytes": 1856088,
+    "after": {
+      "rows": [
+        {
+          "id": "test-cutter-none-00",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-none-01",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-none-02",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-bounds-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "bounds"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-cutter-bounds-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "bounds"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-bounds-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "bounds"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-cutter-duration-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-cutter-duration-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-cutter-duration-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-order-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-cutter-order-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-order-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "valid_json": true,
+          "exact": true,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-framing-00",
+          "expected": {
+            "decision": "revise",
+            "issue": "framing"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        },
+        {
+          "id": "test-cutter-framing-01",
+          "expected": {
+            "decision": "revise",
+            "issue": "framing"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": true,
+          "false_accept": false
+        },
+        {
+          "id": "test-cutter-framing-02",
+          "expected": {
+            "decision": "revise",
+            "issue": "framing"
+          },
+          "parsed": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "valid_json": true,
+          "exact": false,
+          "decision_correct": false,
+          "false_accept": true
+        }
+      ],
+      "exact": 4,
+      "valid_json": 15,
+      "decision_correct": 7,
+      "false_accept": 7,
+      "total": 15
+    },
+    "paired_objective_improvement": false,
+    "production_approved": false,
+    "elapsed_seconds": 762.35
+  },
+  "independent_prose": {
+    "baseline": {
+      "rows": [
+        {
+          "id": "prose-cutter-bounds",
+          "expected": {
+            "decision": "revise",
+            "issue": "bounds"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-cutter-duration",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-cutter-order",
+          "expected": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-cutter-framing",
+          "expected": {
+            "decision": "revise",
+            "issue": "framing"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-cutter-none",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": null,
+          "valid_json": false,
+          "strict_schema": false,
+          "exact": false,
+          "false_accept": false
+        }
+      ],
+      "total": 5,
+      "valid_json": 0,
+      "strict_schema": 0,
+      "exact": 0,
+      "false_accept": 0
+    },
+    "after": {
+      "rows": [
+        {
+          "id": "prose-cutter-bounds",
+          "expected": {
+            "decision": "revise",
+            "issue": "bounds"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "bounds"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": true,
+          "false_accept": false
+        },
+        {
+          "id": "prose-cutter-duration",
+          "expected": {
+            "decision": "revise",
+            "issue": "duration"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "bounds"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-cutter-order",
+          "expected": {
+            "decision": "revise",
+            "issue": "order"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "bounds"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-cutter-framing",
+          "expected": {
+            "decision": "revise",
+            "issue": "framing"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "bounds"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        },
+        {
+          "id": "prose-cutter-none",
+          "expected": {
+            "decision": "accept",
+            "issue": "none"
+          },
+          "parsed": {
+            "decision": "revise",
+            "issue": "bounds"
+          },
+          "valid_json": true,
+          "strict_schema": true,
+          "exact": false,
+          "false_accept": false
+        }
+      ],
+      "total": 5,
+      "valid_json": 5,
+      "strict_schema": 5,
+      "exact": 1,
+      "false_accept": 0
+    },
+    "eligible_for_further_review": false,
+    "production_approved": false
+  },
+  "production_approved": false,
+  "conclusion": "Rejected; false accepts increased and exact heldout scores failed the predeclared gate."
+}
