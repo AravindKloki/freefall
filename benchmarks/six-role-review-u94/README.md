@@ -108,3 +108,7 @@ test and selection rules.
 ## Second completed role checkpoint (Cutter)
 
 Actual independent two-epoch training selected epoch 2; validation response cross-entropy 3.129198 to 0.203898. The unadapted baseline was preserved from the exact interrupted run. Held-out exact answers improved from 0/15 to 4/15, but false accepts increased from zero to 7. Independent prose exact answers improved from 0/5 to 1/5, with zero false accepts. Runtime 762.35s. This adapter is rejected and cannot be promoted. Two of six roles have now completed; neither passed the predeclared further-review gate. See `cutter-checkpoint-proof.json`. No public adapter binaries or production changes.
+
+## Third completed role checkpoint (Animator)
+
+Actual two-epoch independent training selected epoch 2, reducing validation response cross-entropy 2.884739 to 0.209861. Held-out exact answers improved 0/15 to 5/15, independent original prose 0/5 to 1/5, with zero false accepts in both. Runtime 300.557s. Still rejected by the predeclared threshold. Three of six narrow review adapters are trained, none approved. See `animator-checkpoint-proof.json`.
